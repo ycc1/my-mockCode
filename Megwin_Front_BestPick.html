@@ -113,15 +113,48 @@
     .sgp-odds del { color:#a1a7aa; }
     .sgp-odds strong { color:var(--teal); font-size:19px; }
     .sgp-plus { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:#303b3a; color:#b9d1ce; font-size:16px; }
+    .event-link { color:inherit; text-decoration:none; cursor:pointer; }
+    .event-link:hover { color:var(--teal); text-decoration:underline; }
+    .event-detail[hidden], #homeView[hidden] { display:none; }
+    .event-back { display:inline-block; margin:4px 0 14px; color:#b5c8c6; text-decoration:none; }
+    .event-back:hover { color:var(--teal); }
+    .event-header { padding:18px; border-radius:12px; background:linear-gradient(110deg,#202a25,#1b1c1e); }
+    .event-league { color:#b7c0bf; font-size:12px; }
+    .event-teams { display:flex; align-items:center; justify-content:center; gap:24px; margin:20px 0 8px; font-size:18px; font-weight:700; text-align:center; overflow-wrap:anywhere; }
+    .event-teams span { flex:1; }
+    .event-teams small { color:#99aaa8; font-size:12px; }
+    .event-layout { display:grid; gap:12px; margin-top:12px; }
+    .event-market { padding:16px; border-radius:10px; background:#1b1c1e; }
+    .event-market + .event-market { margin-top:10px; }
+    .event-market h2 { margin:0 0 12px; }
+    .event-section-title { display:flex; align-items:baseline; gap:10px; margin:4px 0 10px; }
+    .event-section-title small { color:var(--muted); font-weight:400; }
+    .event-markets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .event-markets .event-market + .event-market { margin-top:0; }
+    .event-offer + .event-offer { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+    .event-offer-title { margin-bottom:8px; font-weight:700; overflow-wrap:anywhere; }
+    .event-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:6px; }
+    .event-options .price-row { min-width:0; margin:0; flex-direction:column; align-items:stretch; overflow-wrap:anywhere; }
+    .event-options .price { white-space:normal; }
+    .event-options del { color:var(--muted); margin-right:5px; font-size:10px; }
+    .event-leg { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; }
+    .event-leg small { display:block; margin-top:3px; color:var(--muted); }
+    .event-leg-price { flex:none; text-align:right; color:var(--teal); }
+    .event-leg-price del { color:var(--muted); margin-right:5px; }
+    .event-offer .sgp-odds { width:100%; margin-top:8px; }
+    .event-empty { color:var(--muted); line-height:1.5; }
     .upcoming-tabs { margin-bottom:12px; }
     .dates { display:flex; gap:25px; overflow:auto; padding:9px 0; border-bottom:1px solid var(--line); color:#999a9f; white-space:nowrap; font-size:11px; }
     .dates .selected { color:#fff; border-bottom:2px solid var(--teal); padding-bottom:9px; }
     .league-group { margin-top:12px; border-radius:7px; overflow:hidden; background:#1b1c1e; }
     .league-heading { display:flex; align-items:center; gap:8px; padding:10px 12px; color:#dedee0; font-weight:700; }
     .league-heading span:last-child { margin-left:auto; color:#939498; font-size:10px; }
+    .league-heading a { color:inherit; text-decoration:none; }
+    .league-heading a:hover, .league-heading a:focus-visible { color:var(--teal); text-decoration:underline; }
     .match { display:grid; grid-template-columns:150px minmax(120px,1fr) repeat(3,minmax(80px,1fr)); gap:8px; padding:9px 12px; border-top:1px solid #303134; align-items:center; font-size:11px; }
     .match-time { color:#a8a9ae; }
     .match-teams { display:grid; gap:9px; font-weight:700; }
+    .match-teams .event-link { display:grid; gap:9px; }
     .match-option { display:flex; justify-content:space-between; gap:8px; align-items:center; min-height:39px; padding:8px; border:1px solid transparent; border-radius:4px; background:#2b2c2e; color:#c7c7c9; cursor:pointer; }
     .match-option:hover,.match-option.selected { border-color:#53d5c6; background:#203b38; }
     .games { display:grid; grid-auto-columns:minmax(125px,1fr); grid-auto-flow:column; gap:8px; overflow-x:auto; scrollbar-width:none; }
@@ -170,6 +203,7 @@
     @media (max-width:1100px) { .nav-item:nth-child(n+4) { display:none; } }
     @media (max-width:760px) { .utility { height:25px; padding:0 10px; font-size:10px; } .utility-right { gap:10px; } .header { gap:10px; height:46px; padding:0 10px; } .logo { width:116px; } .nav { display:none; } .header-actions { gap:5px; } .header-icon { width:29px; height:29px; } .login,.join { padding:7px; font-size:10px; } .shell { display:block; } .sidebar { display:none; } .content { padding:10px 10px 30px; } .banners img { width:min(320px,86vw); height:auto; aspect-ratio:320/104; } .sport { flex-basis:72px; min-width:72px; } .empty-live { height:180px; } .empty-live img { width:95px; height:95px; } .picks, .picks.sgp-picks, .picks.parlay-picks, .picks.super-picks { grid-auto-columns:minmax(230px,76%); } .match { grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr)); gap:5px; padding:8px; } .match-time { grid-column:1 / -1; } .match-teams,.match-option { overflow-wrap:anywhere; } .match-option { flex-direction:column; justify-content:center; text-align:center; min-height:47px; font-size:10px; } .games { grid-auto-columns:125px; } .betslip { inset:auto 8px 8px; width:auto; max-height:75vh; } .betslip-launch { right:10px; bottom:10px; } }
     @media (max-width:500px) { .header-icon { display:none; } }
+    @media (max-width:760px) { .event-markets { grid-template-columns:minmax(0,1fr); } .event-teams { gap:8px; font-size:15px; } }
     @media (max-width:350px) { .header { gap:5px; } .logo { width:94px; } .utility-right span:first-child { display:none; } }
     .picks:has(> .pick-empty) { grid-auto-columns:1fr; }
   </style>
@@ -209,6 +243,7 @@
     <div class="content">
       <div class="layout">
         <main class="main">
+          <div id="homeView">
           <div class="strip banners" aria-label="Promociones">
             <img src="https://image.digicrea.ai/promotion/7220558db5067a472d8b6ae62f626b52/public" alt="Promoción deportiva">
             <img src="https://image.digicrea.ai/promotion/2b2ecb8bdd6a4616cab5fafb27a12177/public" alt="Promoción MEGWIN">
@@ -236,6 +271,8 @@
           <section class="section"><div class="section-head"><h2>Popular Game</h2><span class="see-all">Ver todo ›</span></div><div class="games" id="popularGames"></div></section>
           <section class="section"><div class="section-head"><h2>Slots</h2><span class="see-all">Ver todo ›</span></div><div class="games" id="slotGames"></div></section>
           <footer class="footer"><strong>MEGWIN · Deportes y Casino</strong>Juega con responsabilidad. Solo para mayores de 18 años.<div class="demo-note">Vista de demostración: los eventos, las cuotas y las cifras son ejemplos; no están conectados a apuestas ni a datos en vivo.</div></footer>
+          </div>
+          <section class="event-detail" id="eventDetail" aria-label="Detalle del evento" hidden></section>
         </main>
         <aside class="promo" aria-label="Promociones destacadas"><h2>Promociones destacadas</h2>
           <div class="promo-card"><img src="https://image.digicrea.ai/promotion/7220558db5067a472d8b6ae62f626b52/public" alt=""><strong>Promociones especiales</strong><small>Descubre nuestras ofertas</small></div>
@@ -260,6 +297,7 @@
     </div>
   </aside>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="Megwin_BestPick_Odds.js"></script>
   <script>
     const imageBase = "https://image.digicrea.ai/";
     const leagues = [
@@ -280,7 +318,7 @@
     const BEST_PICK_KEY = "megwin_best_pick_setting_v1";
     const MODULE_KEY = "megwin_sport_homepage_best_picks_demo_v1";
     const SYNC_CHANNEL = "megwin-best-pick-sync-v1";
-    const categoryNames = { hot:"HOT LIVE", outright:"OUTRIGHT", props:"PLAYER PROPS", super:"SUPERODDS", sgp:"SGP BOOST", parlay:"PARLAY BOOST" };
+    const categoryNames = { hot:"HOT LIVE", outright:"OUTRIGHT", props:"PLAYER PROPS", super:"MegwinOdds", sgp:"SGP BOOST", parlay:"PARLAY BOOST" };
     const defaultModuleConfig = {
       order:["hot","outright","props","super","sgp","parlay"],
       enabled:{ hot:true, outright:true, props:true, super:true, sgp:true, parlay:true },
@@ -291,7 +329,8 @@
       },
     };
     let moduleConfig = readStored(MODULE_KEY, defaultModuleConfig);
-    let boostItems = readStored(BEST_PICK_KEY, []);
+    let sourceBoostItems = readStored(BEST_PICK_KEY, []);
+    let boostItems = sourceBoostItems;
     let activeCategory = null;
     let activeParlayGroup = null;
     const expandedOffers = new Set();
@@ -339,6 +378,54 @@
       if (!Number.isFinite(odd) || odd <= 1) return "—";
       return odd >= 2 ? `+${Math.round((odd - 1) * 100)}` : `${Math.round(-100 / (odd - 1))}`;
     }
+    function refreshMegwinOdds() {
+      const period = Math.floor(Date.now() / 30000);
+      boostItems = sourceBoostItems.map((item) => {
+        if (item.type !== "super" || !item.superBuilder) return item;
+        const factor = item.boostFactor ?? 1;
+        return { ...item, legs:item.legs.map((leg, index) => {
+          const original = Number(leg.oldOdds);
+          if (!Number.isFinite(original) || original <= 1) {
+            console.error("Invalid MegwinOdds original odds.", item.id, leg.candidateId);
+            return { ...leg, newOdds:"—" };
+          }
+          const key = String(leg.candidateId || `${item.id}:${index}`);
+          const hash = [...key].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 0);
+          const change = ((hash % 5) + 1) / 100;
+          // Keep the simulated prices consistent across tabs without changing the saved configuration.
+          const simulated = Math.max(1.01, original + ((period + hash) % 2 ? change : -change));
+          const oldOdds = formatMegwinOdds(simulated);
+          const boosted = megwinBoostedOdds({ ...leg, oldOdds, market:leg.market || item.market }, factor);
+          if (boosted === null) {
+            console.error("Invalid MegwinOdds boost factor.", item.id);
+            return { ...leg, oldOdds, newOdds:"—" };
+          }
+          return { ...leg, oldOdds, newOdds:formatMegwinOdds(boosted) };
+        }) };
+      });
+    }
+    function scheduleMegwinOddsUpdate() {
+      const delay = 30000 - Date.now() % 30000;
+      setTimeout(() => {
+        refreshMegwinOdds();
+        if (!document.getElementById("eventDetail").hidden) {
+          renderEventDetail();
+        } else if (activeCategory === "super") {
+          const picks = document.getElementById("picks");
+          const scrollLeft = picks.scrollLeft;
+          const focusedId = picks.contains(document.activeElement) ? document.activeElement.dataset.pickId : null;
+          renderPicks();
+          picks.scrollLeft = scrollLeft;
+          if (focusedId) [...picks.querySelectorAll("[data-pick-id]")].find((button) => button.dataset.pickId === focusedId)?.focus({ preventScroll:true });
+        }
+        if (slip.some((entry) => entry.superOfferId && !activeBoostItems(entry.placement || "home").some((offer) => offer.id === entry.superOfferId && Number(offer.legs[entry.superLegIndex]?.newOdds) === entry.odd))) {
+          notify("Una cuota de MegwinOdds cambió. Retírala del boleto y vuelve a seleccionarla.");
+        } else if (slip.some((entry) => entry.originalOfferId && !activeBoostItems("event").some((offer) => offer.id === entry.originalOfferId && Number(offer.legs[entry.originalLegIndex]?.oldOdds) === entry.odd))) {
+          notify("Una cuota cambió. Retírala del boleto y vuelve a seleccionarla.");
+        }
+        scheduleMegwinOddsUpdate();
+      }, delay);
+    }
     function selectionId(category, row, index) {
       return `${category}:${row.id || row.eventId || row.name}:${index}`;
     }
@@ -354,9 +441,106 @@
       const parsed = String(row.outcome || "").match(/^(.*?)\s*\(@?([\d.]+)\)$/);
       return [{ label:parsed?.[1] || row.outcome || row.market, odd:Number(parsed?.[2] || 2) }];
     }
-    function activeBoostItems() {
+    function activeBoostItems(placement = "home") {
       const now = Date.now();
-      return boostItems.filter((item) => item.enabled && item.placements?.includes("home") && (!item.start || new Date(item.start).getTime() <= now) && (!item.end || new Date(item.end).getTime() > now)).sort((a,b) => Number(a.sort) - Number(b.sort));
+      return boostItems.filter((item) => item.enabled && (item.placements?.includes(placement) || (placement === "event" && (item.superBuilder || item.sgpBuilder) && item.placements?.includes("home"))) && (!item.start || new Date(item.start).getTime() <= now) && (!item.end || new Date(item.end).getTime() > now)).sort((a,b) => Number(a.sort) - Number(b.sort));
+    }
+    function eventHref(event, eventId, league) {
+      const params = new URLSearchParams({ event });
+      if (eventId) params.set("id", eventId);
+      if (league) params.set("league", league);
+      return `#event?${params}`;
+    }
+    function eventLink(event, eventId, league) {
+      return `<a class="event-link" href="${esc(eventHref(event, eventId, league))}">${esc(event)}</a>`;
+    }
+    function offerEventId(item) {
+      return item.eventId || (item.type === "sgp" ? item.legs?.[0]?.eventId : "");
+    }
+    function matchesEvent(item, event, eventId) {
+      const itemId = offerEventId(item);
+      if (itemId && eventId && !itemId.startsWith("demo-") && !eventId.startsWith("demo-")) return itemId === eventId;
+      return String(item.event || "").trim().toLowerCase() === event.trim().toLowerCase();
+    }
+    function superSelectionButton(item, leg, index, label, placement = "home") {
+      const id = `boost:${item.id}:${index}`;
+      return `<button class="price-row ${slip.some((pick) => pick.id === id) ? "selected" : ""}" type="button" data-placement="${placement}" data-super-offer-id="${esc(item.id)}" data-super-leg-index="${index}" data-pick-id="${esc(id)}" data-pick-label="${esc(leg.selection)}" data-pick-event="${esc(item.event)}" data-pick-market="${esc(item.market || item.subtitle)}" data-pick-odd="${esc(leg.newOdds)}" aria-label="${esc(`${leg.selection}: ${leg.oldOdds} to ${leg.newOdds}`)}" ${!Number.isFinite(Number(leg.newOdds)) || Number(leg.newOdds) <= 1 ? "disabled" : ""}><span>${esc(label)}</span><span><del>${esc(leg.oldOdds)}</del><strong class="price">${esc(leg.newOdds)}</strong></span></button>`;
+    }
+    function eventMarkets(event, eventId, offers) {
+      const teams = event.split(/\s+vs\s+/i);
+      const match = matches.find((item) => item.teams.join(" vs ").toLowerCase() === event.toLowerCase());
+      const rows = Object.entries(moduleConfig.lists || {}).flatMap(([category, items]) =>
+        items.filter((row) => row.event && matchesEvent(row, event, eventId)).map((row) => ({ ...row, category })));
+      const soccer = match || rows.some((row) => row.sport === "Soccer") || offers.some((item) => item.superBuilder || item.sgpBuilder);
+      const markets = new Map();
+      const add = (market, selection, odd, originalOfferId, originalLegIndex) => {
+        if (!market || !selection || !Number.isFinite(Number(odd)) || Number(odd) <= 1) return;
+        const key = market.toLowerCase();
+        if (!markets.has(key)) markets.set(key, { name:market, selections:new Map() });
+        let selectionKey = selection.toLowerCase();
+        if (key === "full time result") {
+          if (teams[0] && selectionKey === `${teams[0].toLowerCase()} to win`) selectionKey = teams[0].toLowerCase();
+          if (teams[1] && selectionKey === `${teams[1].toLowerCase()} to win`) selectionKey = teams[1].toLowerCase();
+        }
+        markets.get(key).selections.set(selectionKey, { selection, odd:Number(odd), originalOfferId, originalLegIndex });
+      };
+      if (soccer && teams.length === 2) {
+        const hot = rows.find((row) => row.category === "hot");
+        const result = match ? match.odds.map(([label, price]) => ({ label, odd:Number(price) > 0 ? 1 + Number(price) / 100 : 1 - 100 / Number(price) })) :
+          hot ? categorySelections(hot, "hot") : [{ label:teams[0], odd:1.85 }, { label:"Draw", odd:3.4 }, { label:teams[1], odd:4.2 }];
+        result.forEach(({ label, odd }) => add("Full Time Result", label === "Empate" ? "Draw" : label, odd));
+        add("Total Goals", "Over 2.5 Goals", 1.85);
+        add("Total Goals", "Under 2.5 Goals", 1.95);
+        add("Both Teams to Score", "Both teams to score — Yes", 1.85);
+        add("Both Teams to Score", "Both teams to score — No", 1.95);
+      } else {
+        rows.filter((row) => !row.inactive).forEach((row) => categorySelections(row, row.category).forEach(({ label, odd }) => add(row.market, label, odd)));
+      }
+      offers.filter((item) => item.type === "sgp").forEach((item) =>
+        (item.legs || []).forEach((leg) => add(leg.market, leg.selection || leg.label, leg.oldOdds)));
+      offers.filter((item) => item.type === "super").forEach((item) =>
+        (item.legs || []).forEach((leg, index) => add(item.market || item.subtitle || leg.market, leg.selection || leg.label, leg.oldOdds, item.superBuilder ? item.id : undefined, index)));
+      return [...markets.values()];
+    }
+    function eventMarketMarkup(event, eventId, offers) {
+      const labels = { "full time result":"Resultado Final", "total goals":"Goles Más/Menos", "both teams to score":"Ambos Equipos Anotarán" };
+      return eventMarkets(event, eventId, offers).map((market) => {
+        const options = [...market.selections.values()].map(({ selection, odd, originalOfferId, originalLegIndex }) => {
+          const id = `event-market:${encodeURIComponent(eventId || event)}:${encodeURIComponent(market.name)}:${encodeURIComponent(selection)}`;
+          return `<button class="price-row ${slip.some((pick) => pick.id === id) ? "selected" : ""}" type="button" data-pick-id="${esc(id)}" data-pick-label="${esc(selection)}" data-pick-event="${esc(event)}" data-pick-market="${esc(market.name)}" data-pick-odd="${odd}" ${originalOfferId ? `data-original-offer-id="${esc(originalOfferId)}" data-original-leg-index="${originalLegIndex}"` : ""}><span>${esc(selection)}</span><strong class="price">${decimalToAmerican(odd)}</strong></button>`;
+        }).join("");
+        return `<section class="event-market"><h2>${esc(labels[market.name.toLowerCase()] || market.name)}</h2><div class="event-options">${options}</div></section>`;
+      }).join("");
+    }
+    function renderEventDetail() {
+      const detail = document.getElementById("eventDetail");
+      const focusedId = detail.contains(document.activeElement) ? document.activeElement.dataset.pickId : null;
+      const isEvent = location.hash.startsWith("#event?");
+      detail.hidden = !isEvent;
+      document.getElementById("homeView").hidden = isEvent;
+      if (!isEvent) return;
+      const params = new URLSearchParams(location.hash.slice(7));
+      const event = params.get("event") || "";
+      const eventId = params.get("id") || "";
+      const league = params.get("league") || "";
+      if (!event) {
+        detail.innerHTML = '<a class="event-back" href="#">‹ Volver a Best Picks</a><p class="event-empty">No se encontró el evento.</p>';
+        return;
+      }
+      const offers = activeBoostItems("event").filter((item) => ["super", "sgp"].includes(item.type) && matchesEvent(item, event, eventId));
+      const superOffers = offers.filter((item) => item.type === "super");
+      const sgpOffers = offers.filter((item) => item.type === "sgp");
+      const teams = event.split(/\s+vs\s+/i);
+      const heading = teams.length === 2 ? `<span>${esc(teams[0])}</span><small>VS</small><span>${esc(teams[1])}</span>` : `<span>${esc(event)}</span>`;
+      const superMarkup = superOffers.map((item) => `<div class="event-offer"><div class="event-offer-title">${esc(item.market || item.subtitle || "MegwinOdds")}</div><div class="event-options">${item.legs.map((leg, index) => superSelectionButton(item, leg, index, leg.selection, "event")).join("")}</div></div>`).join("");
+      const sgpMarkup = sgpOffers.map((item) => {
+        const selected = slip.some((pick) => pick.id === `boost:${item.id}`);
+        const legs = item.legs.map((leg) => `<div class="event-leg"><span>${esc(leg.selection || leg.label)}<small>${esc(leg.market || "")}</small></span><span class="event-leg-price"><del>${esc(leg.oldOdds || "—")}</del>${esc(leg.newOdds || "—")}</span></div>`).join("");
+        return `<div class="event-offer"><div class="event-offer-title">${esc(item.cardTitle || item.name)}</div>${legs}<button class="sgp-odds ${selected ? "selected" : ""}" type="button" data-placement="event" data-offer-id="${esc(item.id)}" data-pick-id="boost:${esc(item.id)}" data-pick-label="${esc(item.cardTitle || item.name)}" data-pick-event="${esc(item.event)}" data-pick-market="Same Game Parlay" data-pick-odd="${esc(item.newOdds)}"><span class="sgp-odds-label">Boosted SGP odds</span><span class="sgp-prices"><del>${esc(item.oldOdds)}</del><strong>${esc(item.newOdds)}</strong></span><span class="sgp-plus" aria-hidden="true">${selected ? "✓" : "+"}</span></button></div>`;
+      }).join("");
+      const markets = eventMarketMarkup(event, eventId, offers);
+      detail.innerHTML = `<a class="event-back" href="#">‹ Volver a Best Picks</a><div class="event-header"><div class="event-league">⚽ ${esc(league || "Evento deportivo")}</div><div class="event-teams">${heading}</div></div><div class="event-layout"><div><div class="event-section-title"><h2>Best Picks</h2></div><section class="event-market"><h2>MegwinOdds</h2>${superMarkup || '<div class="event-empty">No hay selecciones de MegwinOdds para este evento.</div>'}</section><section class="event-market"><h2>SGP Odds</h2>${sgpMarkup || '<div class="event-empty">No hay selecciones de SGP Odds para este evento.</div>'}</section></div><div><div class="event-section-title"><h2>Mercados Principales</h2><small>Cuotas de demostración</small></div><div class="event-markets">${markets || '<div class="event-empty">No hay mercados de demostración para este evento.</div>'}</div></div></div>`;
+      if (focusedId) [...detail.querySelectorAll("[data-pick-id]")].find((button) => button.dataset.pickId === focusedId)?.focus({ preventScroll:true });
     }
     function categories() {
       const order = [...(moduleConfig.order || [])];
@@ -373,6 +557,7 @@
     }
     function renderPicks() {
       clearTimeout(boostExpiryTimer);
+      renderEventDetail();
       const expandableIds = new Set(boostItems.filter((item) => (item.legs?.length || 0) > 4).map((item) => item.id));
       for (const id of expandedOffers) if (!expandableIds.has(id)) expandedOffers.delete(id);
       const now = Date.now();
@@ -421,16 +606,15 @@
             const expanded = expandedOffers.has(item.id);
             const shown = expanded ? legs : legs.slice(0, 4);
             const selected = slip.some((pick) => pick.id === `boost:${item.id}`);
-            return `<article class="pick sgp-card ${expanded ? "expanded" : ""}" style="--extra-legs:${Math.max(1, legs.length - 4)}"><div class="boost-meta"><span>SGP BOOST</span>${offerExpandButton(item, expanded)}</div><div class="sgp-event">${esc(item.event)}</div><div class="sgp-subtitle">Same Game Parlay · ${legs.length} legs</div>${shown.map((leg) => `<div class="sgp-leg"><span class="sgp-selection">${esc(leg.selection || leg.label)}</span><small>${esc(leg.market || "")}</small></div>`).join("")}<button class="sgp-odds ${selected ? "selected" : ""}" type="button" data-offer-id="${esc(item.id)}" data-pick-id="boost:${esc(item.id)}" data-pick-label="${esc(item.cardTitle || item.name)}" data-pick-event="${esc(item.event)}" data-pick-market="Same Game Parlay" data-pick-odd="${esc(item.newOdds)}" aria-label="${esc(`Add SGP Boost: ${item.event}, ${item.oldOdds} to ${item.newOdds}`)}"><span class="sgp-odds-label">Boosted SGP odds</span><span class="sgp-prices"><del>${esc(item.oldOdds)}</del><strong>${esc(item.newOdds)}</strong></span><span class="sgp-plus" aria-hidden="true">${selected ? "✓" : "+"}</span></button></article>`;
+            return `<article class="pick sgp-card ${expanded ? "expanded" : ""}" style="--extra-legs:${Math.max(1, legs.length - 4)}"><div class="boost-meta"><span>SGP BOOST</span>${offerExpandButton(item, expanded)}</div><div class="sgp-event">${eventLink(item.event, offerEventId(item), item.groupTitle)}</div><div class="sgp-subtitle">Same Game Parlay · ${legs.length} legs</div>${shown.map((leg) => `<div class="sgp-leg"><span class="sgp-selection">${esc(leg.selection || leg.label)}</span><small>${esc(leg.market || "")}</small></div>`).join("")}<button class="sgp-odds ${selected ? "selected" : ""}" type="button" data-offer-id="${esc(item.id)}" data-pick-id="boost:${esc(item.id)}" data-pick-label="${esc(item.cardTitle || item.name)}" data-pick-event="${esc(item.event)}" data-pick-market="Same Game Parlay" data-pick-odd="${esc(item.newOdds)}" aria-label="${esc(`Add SGP Boost: ${item.event}, ${item.oldOdds} to ${item.newOdds}`)}"><span class="sgp-odds-label">Boosted SGP odds</span><span class="sgp-prices"><del>${esc(item.oldOdds)}</del><strong>${esc(item.newOdds)}</strong></span><span class="sgp-plus" aria-hidden="true">${selected ? "✓" : "+"}</span></button></article>`;
           }
           if (item.type === "super" && item.mode === "full") {
             const resultMarket = item.market === "Full Time Result" || item.marketType === "1X2";
             const options = item.legs.map((leg, index) => {
               const label = resultMarket ? ["1", "X", "2"][index] || leg.selection : leg.selection;
-              const id = `boost:${item.id}:${index}`;
-              return `<button class="price-row ${slip.some((pick) => pick.id === id) ? "selected" : ""}" type="button" data-super-offer-id="${esc(item.id)}" data-super-leg-index="${index}" data-pick-id="${esc(id)}" data-pick-label="${esc(leg.selection)}" data-pick-event="${esc(item.event)}" data-pick-market="${esc(item.market || item.subtitle)}" data-pick-odd="${esc(leg.newOdds)}" aria-label="${esc(`${leg.selection}: ${leg.oldOdds} to ${leg.newOdds}`)}"><span>${esc(label)}</span><span><del>${esc(leg.oldOdds)}</del><strong class="price">${esc(leg.newOdds)}</strong></span></button>`;
+              return superSelectionButton(item, leg, index, label);
             }).join("");
-            return `<article class="pick boost-card super-card"><div class="boost-meta">SUPERODDS</div><div class="super-event">${esc(item.event)}</div><div class="boost-note">${esc(item.groupTitle)}${item.end ? ` · ${esc(item.end.replace("T", " "))}` : ""}</div><div class="super-market-label">${esc(item.market || item.subtitle)}</div><div class="super-options">${options}</div></article>`;
+            return `<article class="pick boost-card super-card"><div class="boost-meta">MegwinOdds</div><div class="super-event">${eventLink(item.event, offerEventId(item), item.groupTitle)}</div><div class="boost-note">${esc(item.groupTitle)}${item.end ? ` · ${esc(item.end.replace("T", " "))}` : ""}</div><div class="super-market-label">${esc(item.market || item.subtitle)}</div><div class="super-options">${options}</div></article>`;
           }
           const isBundle = item.type !== "super" || item.legs?.length > 1 && item.mode !== "full";
           const options = isBundle
@@ -440,16 +624,21 @@
         }).join("") : '<div class="pick-empty">Este módulo no tiene selecciones publicadas.</div>';
       } else {
         const rows = moduleConfig.lists?.[activeCategory] || [];
-        document.getElementById("picks").innerHTML = rows.length ? rows.map((row) => `<article class="pick"><div class="pick-kind">${activeCategory === "outright" ? "🏆 Ganador absoluto" : activeCategory === "props" ? "👤 Player Props" : "⚽ HOT LIVE"}${row.inactive ? '<span class="pick-badge">INACTIVO</span>' : ""}</div><div class="pick-title">${esc(row.event || row.league)}<small>${esc(row.league || "")} · ${esc(row.market)}</small></div>${categorySelections(row, activeCategory).map((selection, index) => cardSelectionButton(selection, row, activeCategory, index)).join("")}</article>`).join("") : '<div class="pick-empty">Este módulo no tiene selecciones publicadas.</div>';
+        document.getElementById("picks").innerHTML = rows.length ? rows.map((row) => `<article class="pick"><div class="pick-kind">${activeCategory === "outright" ? "🏆 Ganador absoluto" : activeCategory === "props" ? "👤 Player Props" : "⚽ HOT LIVE"}${row.inactive ? '<span class="pick-badge">INACTIVO</span>' : ""}</div><div class="pick-title">${row.event ? eventLink(row.event, row.eventId, row.league) : esc(row.league)}<small>${esc(row.league || "")} · ${esc(row.market)}</small></div>${categorySelections(row, activeCategory).map((selection, index) => cardSelectionButton(selection, row, activeCategory, index)).join("")}</article>`).join("") : '<div class="pick-empty">Este módulo no tiene selecciones publicadas.</div>';
       }
     }
     function addPick(button) {
       const id = button.dataset.pickId;
+      const placement = button.dataset.placement || "home";
+      if (button.dataset.superOfferId || button.dataset.originalOfferId) refreshMegwinOdds();
       const offer = button.dataset.offerId ? boostItems.find((item) => item.id === button.dataset.offerId) : null;
       const superOffer = button.dataset.superOfferId ? boostItems.find((item) => item.id === button.dataset.superOfferId) : null;
       const superLeg = superOffer?.legs[Number(button.dataset.superLegIndex)];
-      if ((button.dataset.offerId && (!offer || !activeBoostItems().some((item) => item.id === offer.id))) ||
-          (button.dataset.superOfferId && (!superOffer || !superLeg || !activeBoostItems().some((item) => item.id === superOffer.id) || Number(superLeg.newOdds) !== Number(button.dataset.pickOdd)))) {
+      const originalOffer = button.dataset.originalOfferId ? activeBoostItems("event").find((item) => item.id === button.dataset.originalOfferId) : null;
+      const originalLeg = originalOffer?.legs[Number(button.dataset.originalLegIndex)];
+      if ((button.dataset.offerId && (!offer || !activeBoostItems(placement).some((item) => item.id === offer.id))) ||
+          (button.dataset.superOfferId && (!superOffer || !superLeg || !activeBoostItems(placement).some((item) => item.id === superOffer.id) || Number(superLeg.newOdds) !== Number(button.dataset.pickOdd))) ||
+          (button.dataset.originalOfferId && (!originalLeg || Number(originalLeg.oldOdds) !== Number(button.dataset.pickOdd)))) {
         notify("Esta selección ya no está disponible.");
         renderPicks();
         return;
@@ -459,7 +648,7 @@
         slip.splice(existing, 1);
         notify("Selección eliminada del boleto.");
       } else {
-        slip.push({ id, label:button.dataset.pickLabel, event:button.dataset.pickEvent, market:button.dataset.pickMarket, odd:Number(button.dataset.pickOdd), ...(offer ? { offerId:offer.id, offerType:offer.type, legs:offer.legs, boost:offer.boost, oldOdds:offer.oldOdds, end:offer.end } : {}), ...(superOffer ? { superOfferId:superOffer.id, superLegIndex:Number(button.dataset.superLegIndex), oldOdds:superLeg.oldOdds, end:superOffer.end } : {}) });
+        slip.push({ id, label:button.dataset.pickLabel, event:button.dataset.pickEvent, market:button.dataset.pickMarket, odd:Number(button.dataset.pickOdd), ...((offer || superOffer) ? { placement } : {}), ...(offer ? { offerId:offer.id, offerType:offer.type, legs:offer.legs, boost:offer.boost, oldOdds:offer.oldOdds, end:offer.end } : {}), ...(superOffer ? { superOfferId:superOffer.id, superLegIndex:Number(button.dataset.superLegIndex), oldOdds:superLeg.oldOdds, end:superOffer.end } : {}), ...(originalOffer ? { originalOfferId:originalOffer.id, originalLegIndex:Number(button.dataset.originalLegIndex), end:originalOffer.end } : {}) });
         notify("Selección añadida al boleto.");
       }
       receipt = null;
@@ -472,10 +661,10 @@
       const odd = count ? slip.reduce((total, item) => total * item.odd, 1) : 0;
       const stake = Number(document.getElementById("stake").value);
       document.getElementById("slipCount").textContent = `(${count})`;
-      document.getElementById("combinedOdds").textContent = count ? `${odd.toFixed(2)} · ${decimalToAmerican(odd)}` : "—";
+      document.getElementById("combinedOdds").textContent = count ? `${slip.some((item) => item.superOfferId) ? formatMegwinOdds(odd) : odd.toFixed(2)} · ${decimalToAmerican(odd)}` : "—";
       document.getElementById("potentialReturn").textContent = `$${(Number.isFinite(stake) ? stake * odd : 0).toLocaleString("es-MX", { minimumFractionDigits:2, maximumFractionDigits:2 })}`;
       document.getElementById("placeBet").disabled = !count || !Number.isFinite(stake) || stake <= 0 || stake > 10000;
-      document.getElementById("slipBody").innerHTML = `${receipt ? `<div class="receipt">${esc(receipt)}</div>` : ""}${count ? slip.map((item) => `<div class="slip-item"><strong>${esc(item.label)}</strong><span>${esc(item.event)}<br>${esc(item.market)}${item.superOfferId ? "<br>Superodds" : ""}${item.legs ? `<br>${item.offerType === "sgp" ? "SGP Boost" : "Parlay Boost"} · +${esc(item.boost)}% · ${item.legs.length} legs${item.legs.map((leg) => `<br>• ${esc(leg.selection || leg.label)}<br>${esc(leg.event || item.event)} · ${esc(leg.market || "")}`).join("")}` : ""}</span><b class="slip-odd">${item.legs || item.superOfferId ? `<del>${esc(item.oldOdds)}</del> ${item.odd.toFixed(2)}` : decimalToAmerican(item.odd)}</b><button class="remove-slip" type="button" data-remove-pick="${esc(item.id)}" aria-label="Eliminar selección">×</button></div>`).join("") : '<div class="slip-empty">Selecciona una cuota para comenzar tu apuesta.</div>'}`;
+      document.getElementById("slipBody").innerHTML = `${receipt ? `<div class="receipt">${esc(receipt)}</div>` : ""}${count ? slip.map((item) => `<div class="slip-item"><strong>${esc(item.label)}</strong><span>${esc(item.event)}<br>${esc(item.market)}${item.superOfferId ? "<br>MegwinOdds" : ""}${item.legs ? `<br>${item.offerType === "sgp" ? "SGP Boost" : "Parlay Boost"} · +${esc(item.boost)}% · ${item.legs.length} legs${item.legs.map((leg) => `<br>• ${esc(leg.selection || leg.label)}<br>${esc(leg.event || item.event)} · ${esc(leg.market || "")}`).join("")}` : ""}</span><b class="slip-odd">${item.legs || item.superOfferId ? `<del>${esc(item.oldOdds)}</del> ${item.superOfferId ? formatMegwinOdds(item.odd) : item.odd.toFixed(2)}` : decimalToAmerican(item.odd)}</b><button class="remove-slip" type="button" data-remove-pick="${esc(item.id)}" aria-label="Eliminar selección">×</button></div>`).join("") : '<div class="pick-empty">Selecciona una cuota para comenzar tu apuesta.</div>'}`;
       document.getElementById("openBetslip").classList.toggle("hidden", document.getElementById("betslip").classList.contains("open"));
     }
     function openSlip() {
@@ -512,7 +701,15 @@
       const button = event.target.closest("[data-pick-id]");
       if (button && !button.disabled) addPick(button);
     });
-    document.getElementById("upcoming").innerHTML = matches.map((match, matchIndex) => `<div class="league-group"><div class="league-heading"><span>⚽</span>${match.league}<span>${match.count}　 Ver todo ›</span></div><div class="match"><div class="match-time">${match.time}<br>Seguimiento del partido</div><div class="match-teams">${match.teams.map((team) => `<span>◉ &nbsp;${team}</span>`).join("")}</div>${match.odds.map(([team, price], optionIndex) => { const odd = Number(price) > 0 ? 1 + Number(price) / 100 : 1 - 100 / Number(price); const event = match.teams.join(" vs "); const id = `match:${matchIndex}:${optionIndex}`; return `<button class="match-option ${slip.some((pick) => pick.id === id) ? "selected" : ""}" type="button" data-pick-id="${id}" data-pick-label="${team}" data-pick-event="${event}" data-pick-market="Resultado final" data-pick-odd="${odd}"><span>${team}</span><span class="price">${price}</span></button>`; }).join("")}</div></div>`).join("");
+    document.getElementById("eventDetail").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-pick-id]");
+      if (button && !button.disabled) addPick(button);
+    });
+    window.addEventListener("hashchange", () => {
+      renderEventDetail();
+      window.scrollTo(0, 0);
+    });
+    document.getElementById("upcoming").innerHTML = matches.map((match, matchIndex) => `<div class="league-group"><div class="league-heading"><span>⚽</span>${match.league}<span>${match.count}　 <a href="${esc(eventHref(match.teams.join(" vs "), "", match.league))}" aria-label="${esc(`Ver detalle de ${match.teams.join(" vs ")}`)}">Ver todo ›</a></span></div><div class="match"><div class="match-time">${match.time}<br>Seguimiento del partido</div><div class="match-teams"><a class="event-link" href="${esc(eventHref(match.teams.join(" vs "), "", match.league))}">${match.teams.map((team) => `<span>◉ &nbsp;${esc(team)}</span>`).join("")}</a></div>${match.odds.map(([team, price], optionIndex) => { const odd = Number(price) > 0 ? 1 + Number(price) / 100 : 1 - 100 / Number(price); const event = match.teams.join(" vs "); const id = `match:${matchIndex}:${optionIndex}`; return `<button class="match-option ${slip.some((pick) => pick.id === id) ? "selected" : ""}" type="button" data-pick-id="${id}" data-pick-label="${team}" data-pick-event="${event}" data-pick-market="Resultado final" data-pick-odd="${odd}"><span>${team}</span><span class="price">${price}</span></button>`; }).join("")}</div></div>`).join("");
     document.getElementById("upcoming").addEventListener("click", (event) => {
       const button = event.target.closest("[data-pick-id]");
       if (button) addPick(button);
@@ -534,16 +731,21 @@
     document.getElementById("placeBet").addEventListener("click", () => {
       const stake = Number(document.getElementById("stake").value);
       if (!slip.length || !Number.isFinite(stake) || stake <= 0 || stake > 10000) return;
+      if (slip.some((item) => item.superOfferId || item.originalOfferId)) refreshMegwinOdds();
       if (slip.some((item) => item.end && new Date(item.end).getTime() <= Date.now())) {
         notify("Una selección ya no está disponible. Retírala del boleto.");
         return;
       }
-      if (slip.some((item) => item.offerId && !activeBoostItems().some((offer) => offer.id === item.offerId && Number(offer.newOdds) === item.odd && JSON.stringify(offer.legs) === JSON.stringify(item.legs)))) {
+      if (slip.some((item) => item.offerId && !activeBoostItems(item.placement || "home").some((offer) => offer.id === item.offerId && Number(offer.newOdds) === item.odd && JSON.stringify(offer.legs) === JSON.stringify(item.legs)))) {
         notify("Una recomendación cambió o ya no está disponible. Retírala del boleto y vuelve a seleccionarla.");
         return;
       }
-      if (slip.some((item) => item.superOfferId && !activeBoostItems().some((offer) => offer.id === item.superOfferId && offer.event === item.event && (offer.market || offer.subtitle) === item.market && offer.legs[item.superLegIndex]?.selection === item.label && Number(offer.legs[item.superLegIndex]?.newOdds) === item.odd))) {
-        notify("Una cuota de Superodds cambió o ya no está disponible. Retírala del boleto y vuelve a seleccionarla.");
+      if (slip.some((item) => item.superOfferId && !activeBoostItems(item.placement || "home").some((offer) => offer.id === item.superOfferId && offer.event === item.event && (offer.market || offer.subtitle) === item.market && offer.legs[item.superLegIndex]?.selection === item.label && Number(offer.legs[item.superLegIndex]?.newOdds) === item.odd))) {
+        notify("Una cuota de MegwinOdds cambió o ya no está disponible. Retírala del boleto y vuelve a seleccionarla.");
+        return;
+      }
+      if (slip.some((item) => item.originalOfferId && !activeBoostItems("event").some((offer) => offer.id === item.originalOfferId && offer.event === item.event && (offer.market || offer.subtitle) === item.market && offer.legs[item.originalLegIndex]?.selection === item.label && Number(offer.legs[item.originalLegIndex]?.oldOdds) === item.odd))) {
+        notify("Una cuota cambió o ya no está disponible. Retírala del boleto y vuelve a seleccionarla.");
         return;
       }
       const combined = slip.reduce((total, item) => total * item.odd, 1);
@@ -556,7 +758,10 @@
     });
     function reloadConfiguration(key) {
       if (key === MODULE_KEY) moduleConfig = readStored(MODULE_KEY, defaultModuleConfig);
-      if (key === BEST_PICK_KEY) boostItems = readStored(BEST_PICK_KEY, []);
+      if (key === BEST_PICK_KEY) {
+        sourceBoostItems = readStored(BEST_PICK_KEY, []);
+        refreshMegwinOdds();
+      }
       renderPicks();
       document.getElementById("syncStatus").textContent = `Sincronizado ${new Date().toLocaleTimeString("es-MX", { hour:"2-digit", minute:"2-digit" })}`;
     }
@@ -571,13 +776,19 @@
       channel.addEventListener("message", (event) => {
         if (event.data?.type === "published") {
           if (event.data.moduleConfig) moduleConfig = event.data.moduleConfig;
-          if (event.data.boostItems) boostItems = event.data.boostItems;
+          if (event.data.boostItems) {
+            sourceBoostItems = event.data.boostItems;
+            refreshMegwinOdds();
+          }
           renderPicks();
           document.getElementById("syncStatus").textContent = `Actualizado ${new Date().toLocaleTimeString("es-MX", { hour:"2-digit", minute:"2-digit" })}`;
           notify("La configuración fue actualizada desde Admin.");
         } else if (event.data?.type === "state") {
           moduleConfig = event.data.moduleConfig || moduleConfig;
-          boostItems = event.data.boostItems || boostItems;
+          if (event.data.boostItems) {
+            sourceBoostItems = event.data.boostItems;
+            refreshMegwinOdds();
+          }
           renderPicks();
         }
       });
@@ -590,6 +801,8 @@
     }
     renderGames("popularGames", games);
     renderGames("slotGames", games.slice(1).concat([games[0]]));
+    refreshMegwinOdds();
+    scheduleMegwinOddsUpdate();
     renderPicks();
     renderSlip();
     function updateClock() { document.getElementById("clock").textContent = new Date().toLocaleTimeString("es-MX", { hour12:false }); }
