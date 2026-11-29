@@ -282,6 +282,8 @@
       .sgp-price { flex: 0 0 135px; color: #667085; font-size: 11px; }
       .sgp-price .input { margin-top: 4px; }
       .super-odds-row { display: grid; grid-template-columns: minmax(0, 1fr) 100px 140px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+      .super-boosted-odds { display: grid; gap: 4px; color: #667085; font-size: 11px; }
+      .super-boosted-odds output { color: #101828; font-size: 13px; font-weight: 600; }
       .boost-factor-field { max-width: 220px; margin: 12px 0; }
       #candidateModal { z-index: 120; }
       .filters {
@@ -1475,7 +1477,7 @@
         const rows = superMarketOutcomes().map((row) => {
           const calculated = megwinBoostedOdds(row, superBoostFactor);
           const value = calculated === null ? "" : formatMegwinOdds(calculated);
-          return `<div class="super-odds-row"><strong>${esc(row.outcome)}</strong><span>Original: ${esc(row.oldOdds)}</span><label>Boosted odds<input class="input" data-super-price="${esc(row.id)}" value="${esc(value)}" aria-label="Boosted odds for ${esc(row.outcome)}" readonly></label></div>`;
+          return `<div class="super-odds-row"><strong>${esc(row.outcome)}</strong><span>Original: ${esc(row.oldOdds)}</span><div class="super-boosted-odds"><span>Boosted odds</span><output data-super-price="${esc(row.id)}" aria-label="Boosted odds for ${esc(row.outcome)}">${esc(value || "—")}</output></div></div>`;
         }).join("");
         return factor + rows;
       }
