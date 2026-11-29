@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MEGWIN | Casino</title>
+  <style>
+    :root { color-scheme:dark; --bg:#0b0c0d; --panel:#191a1c; --soft:#252629; --muted:#93969d; --line:#2c2d30; --green:#41d1b3; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:90px; }
+    body { margin:0; background:var(--bg); color:#f4f4f5; font:13px/1.4 Arial,sans-serif; }
+    button,input { font:inherit; }
+    button { color:inherit; cursor:pointer; }
+    a { color:inherit; text-decoration:none; }
+    :focus-visible { outline:2px solid var(--green); outline-offset:3px; }
+    .utility { height:30px; padding:0 20px; display:flex; align-items:center; justify-content:space-between; color:#a4a5aa; background:#17181a; font-size:11px; }
+    .utility-right { display:flex; gap:20px; }
+    .header { height:56px; padding:0 20px; display:flex; align-items:center; gap:20px; background:#101112; border-bottom:1px solid #252627; position:sticky; top:0; z-index:20; }
+    .icon-button { display:grid; place-items:center; width:34px; height:34px; border:0; border-radius:6px; background:#202124; color:#bfc1c4; }
+    .logo { display:block; width:130px; height:auto; }
+    .main-nav { display:flex; align-items:center; gap:3px; white-space:nowrap; }
+    .main-nav a { padding:9px 11px; border-radius:6px; color:#a2a3a8; font-size:12px; font-weight:700; }
+    .main-nav a.active { background:#292a2d; color:#fff; }
+    .header-actions { display:flex; gap:8px; align-items:center; margin-left:auto; }
+    .header-pill { padding:9px 12px; border:0; border-radius:6px; background:#26272a; color:#e7e7e8; font-size:11px; font-weight:700; }
+    .header-pill span { color:#ffd646; }
+    .shell { display:grid; grid-template-columns:230px minmax(0,1fr); }
+    .sidebar { position:sticky; top:56px; height:calc(100vh - 56px); overflow:auto; padding:12px 10px 24px; background:#101112; border-right:1px solid #242527; scrollbar-width:thin; }
+    .side-link { display:flex; align-items:center; gap:12px; min-height:38px; padding:0 12px; border-radius:6px; color:#a1a3a8; font-weight:600; }
+    .side-link:hover,.side-link.active { background:#292a2d; color:#fff; }
+    .side-icon { width:17px; color:#8f959a; text-align:center; font-size:15px; }
+    .side-title { margin:18px 12px 8px; color:#ececef; font-size:11px; font-weight:700; }
+    .side-plus { margin-left:auto; color:#72767b; }
+    main { min-width:0; padding:12px 18px 42px; }
+    .content { max-width:1420px; margin:auto; }
+    .hero { display:block; position:relative; overflow:hidden; width:100%; padding:0; border:0; border-radius:9px; background:#1b1b1e; text-align:left; }
+    .hero img { display:block; width:100%; aspect-ratio:1168 / 200; object-fit:cover; }
+    .hero-mobile { display:none; }
+    .winner-toast { position:absolute; top:14px; left:37%; padding:8px 18px; border:1px solid #225f55; border-radius:24px; background:#07362fef; color:#fff; font-size:11px; box-shadow:0 5px 16px #0005; }
+    .winner-toast b { color:#ffe45c; }
+    .category-bar { display:flex; gap:7px; overflow:auto; margin:16px 0 22px; scrollbar-width:none; }
+    .category-bar::-webkit-scrollbar,.scroll-row::-webkit-scrollbar { display:none; }
+    .category { flex:none; padding:9px 14px; border:0; border-radius:20px; background:#26272a; color:#a8aaae; font-size:11px; font-weight:700; }
+    .category.active,.category:hover { color:#17191a; background:#f6f7f7; }
+    section { margin-top:26px; }
+    .section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:11px; }
+    .section-heading h2 { margin:0; font-size:16px; }
+    .section-heading h2 .dot { color:var(--green); }
+    .view-all { padding:3px 0; border:0; background:none; color:#a4a5aa; font-size:11px; white-space:nowrap; }
+    .view-all:hover { color:#fff; }
+    .scroll-row { display:flex; gap:9px; overflow-x:auto; scrollbar-width:none; }
+    .game-card { position:relative; display:block; min-width:0; overflow:hidden; border-radius:7px; background:#222428; }
+    .game-open { display:block; width:100%; height:100%; padding:0; border:0; background:#222428; text-align:left; }
+    .game-open img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .2s; }
+    .game-open:hover img { transform:scale(1.05); }
+    .game-name-fallback { display:none; position:absolute; inset:0; place-items:center; padding:10px; text-align:center; color:#e5e7eb; font-weight:700; }
+    .game-card.image-error .game-name-fallback { display:grid; }
+    .game-count { position:absolute; right:5px; bottom:5px; padding:2px 5px; border-radius:3px; background:#111b; color:#fff; font-size:9px; pointer-events:none; }
+    .game-tag { position:absolute; top:0; left:0; z-index:1; padding:3px 6px; border-radius:4px 0 4px 0; background:#ed323b; color:#fff; font-size:9px; font-weight:800; }
+    .game-tag.new { background:#11a477; }
+    .favorite { position:absolute; z-index:2; top:5px; right:5px; width:25px; height:25px; padding:0; border:0; border-radius:50%; background:#151719aa; color:#fff; opacity:0; font-size:17px; }
+    .game-card:hover .favorite,.favorite:focus-visible,.favorite[aria-pressed="true"] { opacity:1; }
+    .favorite[aria-pressed="true"] { color:#ffd748; }
+    .top10 { padding-left:22px; gap:24px; }
+    .ranked { position:relative; flex:0 0 calc((100% - 96px) / 5); min-width:150px; }
+    .ranked .game-card { aspect-ratio:1 / 1.13; }
+    .rank-number { position:absolute; z-index:3; top:13px; left:-23px; color:#096858; font-size:75px; font-style:italic; font-weight:900; line-height:1; -webkit-text-stroke:2px #b4f1d8; filter:drop-shadow(3px 3px 0 #152120); pointer-events:none; }
+    .win-card { flex:0 0 105px; min-width:0; }
+    .win-card .game-card { aspect-ratio:1 / 1.07; }
+    .win-meta { overflow:hidden; margin-top:5px; color:#a6a8ad; font-size:9px; text-overflow:ellipsis; white-space:nowrap; }
+    .win-meta strong { display:block; color:#4ad7af; }
+    .feature-grid { display:grid; grid-template-columns:3fr repeat(3,1fr); gap:8px; }
+    .feature-grid .game-card { aspect-ratio:1 / 1.02; }
+    .feature-grid .game-card:first-child { aspect-ratio:auto; }
+    .feature-grid .game-card:first-child img { position:absolute; inset:0; }
+    .game-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; }
+    .game-grid .game-card { aspect-ratio:1 / 1.13; }
+    .game-grid .game-card.featured { grid-column:span 2; grid-row:span 2; aspect-ratio:auto; }
+    .game-grid .game-card.featured img { position:absolute; inset:0; }
+    .game-grid .extra[hidden] { display:none; }
+    .providers { display:grid; grid-template-rows:repeat(2,42px); grid-auto-flow:column; grid-auto-columns:calc((100% - 64px) / 9); gap:8px; overflow-x:auto; scrollbar-width:thin; }
+    .provider { display:grid; place-items:center; min-height:42px; border:0; border-radius:6px; background:#252629; color:#e7e8e9; font-size:15px; font-style:italic; font-weight:900; }
+    .provider:nth-child(3n+2) { color:#ffd32d; }
+    .provider:nth-child(3n) { color:#44c397; }
+    .rank-table { width:100%; border-collapse:collapse; overflow:hidden; border-radius:7px; background:#1b1c1e; font-size:12px; }
+    .rank-table th,.rank-table td { padding:11px 14px; border-bottom:1px solid #2c2d30; text-align:left; }
+    .rank-table th { background:#252629; color:#b9bbc0; font-size:11px; }
+    .rank-table td:first-child { width:38%; font-weight:700; }
+    .rank-medal { display:inline-grid; place-items:center; width:25px; height:25px; margin-right:8px; border-radius:50%; background:#454a50; color:#eee; }
+    tr:nth-child(1) .rank-medal { background:#dca72d; }
+    tr:nth-child(2) .rank-medal { background:#919aa7; }
+    tr:nth-child(3) .rank-medal { background:#a55d3c; }
+    .rank-rtp { color:#56d6c6; }
+    .rank-money { color:#ffe15b; }
+    .rank-more { width:100%; margin-top:8px; padding:10px; border:0; border-radius:6px; background:#252629; color:#a3a5ab; font-size:11px; }
+    .trends { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .trend { padding:15px; border-radius:9px; background:#202124; }
+    .trend-head { display:flex; align-items:center; justify-content:space-between; }
+    .trend h2 { margin:0; color:#fe4545; font-size:26px; }
+    .trend.cold h2 { color:#54adff; }
+    .trend-head span { font-size:30px; }
+    .trend p { margin:1px 0 12px; color:#a9aaaf; font-size:11px; }
+    .trend-item { display:flex; gap:12px; align-items:center; min-height:80px; padding:8px; border:1px solid #303236; border-radius:6px; background:#1b1c1e; }
+    .trend-item img { width:64px; height:64px; object-fit:cover; border-radius:5px; }
+    .trend-item small,.trend-item strong { display:block; }
+    .trend-item small { color:#93969a; font-size:10px; }
+    .trend-item strong { margin:3px 0; font-size:11px; }
+    .trend-item b { color:#ff4545; font-size:10px; }
+    .cold .trend-item b { color:#54adff; }
+    .jackpot { display:flex; align-items:center; gap:14px; padding:16px; border-radius:10px; background:#1b1c1e; overflow:hidden; }
+    .jackpot-summary { position:relative; flex:0 0 230px; min-height:125px; }
+    .jackpot-summary h2 { margin:0; color:#ff9e38; font-size:25px; }
+    .jackpot-summary p { margin:10px 0; color:#a8a9ae; font-size:10px; }
+    .jackpot-summary strong { display:block; padding:10px; border-radius:5px; background:#101112; color:#ffe046; font-size:18px; text-align:center; }
+    .jackpot-summary img { position:absolute; width:85px; right:0; top:0; }
+    .mini-games { display:flex; flex:1; gap:8px; min-width:0; overflow:auto; scrollbar-width:none; }
+    .mini-game { flex:0 0 110px; text-align:center; font-size:10px; }
+    .mini-game .game-card { height:90px; margin-bottom:5px; }
+    .jackpot-more { flex:none; color:#bec2c4; font-size:11px; }
+    .drops { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .drop-banner { display:flex; align-items:center; gap:14px; overflow:hidden; min-width:0; padding:18px; border-radius:10px; background:linear-gradient(130deg,#1d5147,#133e37 45%,#255c51); }
+    .drop-banner.wide { grid-column:1 / -1; }
+    .drop-brand { flex:0 0 150px; color:#fff; font-size:25px; font-style:italic; font-weight:900; line-height:.9; text-align:center; text-shadow:0 2px 3px #0004; }
+    .drop-brand small { display:block; margin-top:5px; font-size:11px; letter-spacing:2px; }
+    .drop-banner:not(.wide) { flex-wrap:wrap; justify-content:center; }
+    .drop-banner:not(.wide) .drop-brand { flex-basis:100%; }
+    .drop-banner:not(.wide) .mini-games { justify-content:center; }
+    .drop-banner:not(.wide) .mini-game { flex-basis:30%; }
+    footer { padding:40px 10px 15px; color:#8c8f95; font-size:11px; }
+    footer .logo { width:140px; margin-bottom:25px; }
+    .footer-columns { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+    .footer-columns h3 { margin:0 0 10px; color:#eee; font-size:12px; }
+    .footer-columns a { display:block; margin:6px 0; }
+    .footer-columns a:hover { color:#fff; }
+    .socials { display:flex; gap:8px; margin:12px 0 24px; }
+    .socials span { display:grid; place-items:center; width:29px; height:29px; border-radius:5px; background:#282a2d; color:#fff; font-weight:700; }
+    .payments { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .payments span { padding:10px; border-radius:5px; background:#252629; color:#a5a8ad; font-weight:700; text-align:center; }
+    .legal { margin-top:22px; padding-top:14px; border-top:1px solid #292a2d; color:#71747a; line-height:1.6; }
+    .mobile-nav { display:none; }
+    .dialog-backdrop { position:fixed; z-index:50; inset:0; display:grid; place-items:start center; padding:10vh 16px 20px; background:#000b; }
+    .dialog-backdrop[hidden] { display:none; }
+    .dialog { width:min(580px,100%); max-height:80vh; overflow:auto; padding:20px; border:1px solid #35373b; border-radius:12px; background:#1c1e20; }
+    .dialog-head { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .dialog-head h2 { margin:0; font-size:18px; }
+    .search-input { width:100%; margin:16px 0; padding:12px; border:1px solid #46494d; border-radius:6px; background:#111214; color:#fff; }
+    .search-results { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+    .search-results .game-card { aspect-ratio:1 / 1.13; }
+    .empty { grid-column:1 / -1; color:#a3a6ab; }
+    .toast { position:fixed; z-index:60; bottom:26px; left:50%; max-width:calc(100% - 30px); padding:11px 16px; border:1px solid #396b60; border-radius:8px; background:#193a34; color:#fff; transform:translateX(-50%); }
+    .toast[hidden] { display:none; }
+    @media (max-width:1100px) {
+      .shell { grid-template-columns:68px minmax(0,1fr); }
+      .sidebar { padding-inline:8px; }
+      .side-link { justify-content:center; padding:0; }
+      .side-link .side-text,.side-plus,.side-title { display:none; }
+      .header { gap:10px; }
+      .main-nav a { padding:9px 7px; }
+      .main-nav a:nth-child(n+4),.header-pill { display:none; }
+      .providers { grid-auto-columns:calc((100% - 40px) / 6); }
+    }
+    @media (max-width:700px) {
+      html { scroll-padding-top:64px; }
+      .utility,.main-nav,.header-pill,.sidebar { display:none; }
+      .header { height:54px; padding:0 12px; }
+      .header .logo { width:105px; }
+      .header-actions { gap:5px; }
+      .shell { display:block; }
+      main { padding:10px 12px 95px; }
+      .hero img { height:142px; aspect-ratio:auto; object-position:right center; }
+      .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#18191b 4%,#18191bd9 35%,transparent 80%); }
+      .hero-mobile { position:absolute; z-index:1; display:block; top:17px; left:14px; font-size:10px; }
+      .hero-mobile strong { display:block; color:#ffd62c; font-size:22px; line-height:1.2; }
+      .hero-mobile span { display:inline-block; margin-top:10px; padding:5px 9px; border-radius:4px; background:#fff; color:#151515; font-weight:700; }
+      .winner-toast { display:none; }
+      .category-bar { margin:12px 0 18px; }
+      section { margin-top:22px; }
+      .section-heading h2 { font-size:15px; }
+      .top10 { padding-left:18px; gap:19px; }
+      .ranked { flex-basis:36%; min-width:120px; }
+      .rank-number { left:-19px; font-size:58px; }
+      .win-card { flex-basis:83px; }
+      .feature-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+      .feature-grid .game-card:first-child { grid-column:span 2; }
+      .feature-grid .game-card:last-child { display:none; }
+      .game-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+      .providers { grid-auto-columns:calc((100% - 12px) / 3); gap:6px; }
+      .rank-table th,.rank-table td { padding:9px 6px; font-size:10px; }
+      .rank-medal { width:21px; height:21px; margin-right:3px; }
+      .trends { gap:8px; }
+      .trend { padding:10px; min-width:0; }
+      .trend h2 { font-size:21px; }
+      .trend-head span { font-size:22px; }
+      .trend p { min-height:30px; font-size:9px; }
+      .trend-item { min-height:62px; gap:6px; padding:5px; }
+      .trend-item img { width:48px; height:48px; }
+      .jackpot { flex-wrap:wrap; gap:10px; }
+      .jackpot-summary { flex-basis:100%; min-height:96px; }
+      .jackpot-summary strong { max-width:210px; }
+      .mini-game { flex-basis:86px; }
+      .mini-game .game-card { height:75px; }
+      .drops { grid-template-columns:1fr; gap:8px; }
+      .drop-banner.wide { grid-column:auto; }
+      .drop-banner { padding:14px; }
+      .drop-brand { flex-basis:100px; font-size:19px; }
+      .footer-columns { grid-template-columns:repeat(2,1fr); }
+      .payments { grid-template-columns:repeat(2,1fr); }
+      .mobile-nav { position:fixed; z-index:30; bottom:0; left:0; right:0; display:flex; justify-content:space-around; padding:8px 0 max(8px,env(safe-area-inset-bottom)); border-top:1px solid #303236; background:#161719; }
+      .mobile-nav button { display:grid; gap:2px; justify-items:center; min-width:50px; border:0; background:none; color:#999da2; font-size:10px; }
+      .mobile-nav button span { font-size:18px; }
+      .mobile-nav button.active { color:var(--green); }
+      .toast { bottom:76px; }
+      .search-results { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="utility"><span>▣ &nbsp; Deposit</span><div class="utility-right"><span>English⌄</span><span>Decimal⌄</span><span id="clock"></span><span>◐ &nbsp; ♧</span></div></div>
+  <header class="header">
+    <button class="icon-button" id="menuButton" type="button" aria-label="Open menu">☰</button>
+    <a href="#lobby" aria-label="MEGWIN casino home"><img class="logo" src="https://www-test1-mx.helix.city/img/logo/main.dark.svg" alt="MEGWIN"></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="#lobby">⚽ &nbsp;Sports</a><a href="#lobby">◉ &nbsp;Live</a><a class="active" href="#lobby">▣ &nbsp;Casino</a><a href="#providers">▣ &nbsp;Live Casino</a><a href="#ranks">▤ &nbsp;My Bets</a></nav>
+    <div class="header-actions"><button class="icon-button" type="button" data-open-search aria-label="Search games">⌕</button><button class="header-pill" type="button" data-demo="Promotions">🟡 &nbsp;Promotion</button><button class="header-pill" type="button" data-demo="Account">$12,000.00 &nbsp; <span>▣</span></button><button class="icon-button" type="button" data-demo="Account" aria-label="Account">●</button></div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Casino categories">
+      <a class="side-link active" href="#lobby"><span class="side-icon">▦</span><span class="side-text">All Games</span></a>
+      <a class="side-link" href="#top10"><span class="side-icon">♧</span><span class="side-text">Popular</span></a>
+      <a class="side-link" href="#favorites" data-open-favorites><span class="side-icon">♡</span><span class="side-text">Favourites</span></a>
+      <a class="side-link" href="#top-win"><span class="side-icon">◷</span><span class="side-text">Recent</span></a>
+      <a class="side-link" href="#jackpot"><span class="side-icon">♢</span><span class="side-text">VIP Club</span></a>
+      <a class="side-link" href="#jackpot"><span class="side-icon">♧</span><span class="side-text">Promotions</span></a>
+      <a class="side-link" href="#ranks"><span class="side-icon">♜</span><span class="side-text">Sports Leaderboard</span></a>
+      <div class="side-title">Casino</div>
+      <a class="side-link" href="#slots"><span class="side-icon">▦</span><span class="side-text">Slots</span><span class="side-plus">✦</span></a>
+      <a class="side-link" href="#providers"><span class="side-icon">♠</span><span class="side-text">Live Casino</span><span class="side-plus">✦</span></a>
+      <a class="side-link" href="#providers"><span class="side-icon">▣</span><span class="side-text">Baccarat</span><span class="side-plus">✦</span></a>
+      <a class="side-link" href="#new"><span class="side-icon">✦</span><span class="side-text">New Releases</span><span class="side-plus">✦</span></a>
+      <a class="side-link" href="#slots"><span class="side-icon">♧</span><span class="side-text">Bingo</span></a>
+      <a class="side-link" href="#slots"><span class="side-icon">◉</span><span class="side-text">Roulette</span><span class="side-plus">✦</span></a>
+      <a class="side-link" href="#slots"><span class="side-icon">▧</span><span class="side-text">Megaways</span><span class="side-plus">✦</span></a>
+      <a class="side-link" href="#hot"><span class="side-icon">♠</span><span class="side-text">Crash Games</span><span class="side-plus">✦</span></a>
+      <a class="side-link" href="#providers"><span class="side-icon">▦</span><span class="side-text">Tables</span><span class="side-plus">✦</span></a>
+    </aside>
+    <main id="lobby">
+      <div class="content">
+        <button class="hero" type="button" data-demo="Chicken Goal" aria-label="Explore Chicken Goal">
+          <img src="https://image.digicrea.ai/sidebar/icon/378cceaa91a294b46b1e5267a7c00439/public" alt="Chicken Goal — Desperte sua fortuna">
+          <span class="hero-mobile">✦ Desperte sua fortuna<strong>Chicken Goal</strong>Play the hottest games<span>Play Now</span></span>
+          <span class="winner-toast">📣 &nbsp; ped***35 just won <b>R$ 2,493</b></span>
+        </button>
+        <nav class="category-bar" aria-label="Casino sections">
+          <a class="category active" href="#lobby">⌂ &nbsp;Lobby</a><a class="category" href="#top10">♜ &nbsp;Top10</a><a class="category" href="#slots">▦ &nbsp;Slots</a><a class="category" href="#jackpot">♧ &nbsp;Promo</a><a class="category" href="#hot">♨ &nbsp;Hot</a><a class="category" href="#new">✦ &nbsp;New Releases</a>
+        </nav>
+        <section id="top10"><div class="section-heading"><h2><span class="dot">•</span> Top10</h2></div><div class="scroll-row top10" id="topGames"></div></section>
+        <section id="top-win"><div class="section-heading"><h2>Top Win</h2><button class="view-all" type="button" data-scroll="topWins">Scroll to see more ›</button></div><div class="scroll-row" id="topWins"></div></section>
+        <section><div class="section-heading"><h2>Slots</h2><a class="view-all" href="#slots">View All ›</a></div><div class="feature-grid" id="featureGames"></div></section>
+        <section id="slots"><div class="section-heading"><h2>Slots</h2><button class="view-all" type="button" data-expand="slotGames" aria-expanded="false">View All ›</button></div><div class="game-grid" id="slotGames"></div></section>
+        <section id="hot"><div class="section-heading"><h2>Hot</h2><button class="view-all" type="button" data-expand="hotGames" aria-expanded="false">View All ›</button></div><div class="game-grid" id="hotGames"></div></section>
+        <section id="new"><div class="section-heading"><h2>New Releases</h2><button class="view-all" type="button" data-expand="newGames" aria-expanded="false">View All ›</button></div><div class="game-grid" id="newGames"></div></section>
+        <section id="providers"><div class="section-heading"><h2>Our Providers</h2><button class="view-all" type="button" data-scroll="providerGrid">View All ›</button></div><div class="providers" id="providerGrid"></div></section>
+        <section id="ranks"><div class="section-heading"><h2>Game Ranks</h2></div><table class="rank-table"><thead><tr><th>Game</th><th>RTP</th><th>Turnover</th></tr></thead><tbody id="rankRows"></tbody></table><button class="rank-more" type="button" id="rankMore" aria-expanded="false">More ⌄</button></section>
+        <section class="trends" aria-label="Hot and cold games"><div class="trend"><div class="trend-head"><h2>HOT!</h2><span>🔥</span></div><p>Impressive winning streak in the last 30 minutes.</p><div id="hotTrends"></div></div><div class="trend cold"><div class="trend-head"><h2>COLD!</h2><span>❄️</span></div><p>Impressive winning streak in the last 30 minutes.</p><div id="coldTrends"></div></div></section>
+        <section class="jackpot" id="jackpot"><div class="jackpot-summary"><h2>Jackpot</h2><p>Total co. jackpot</p><img src="https://www-test1-mx.helix.city/assets/jackpot-chest-figma-CTZJQuCd.png" alt=""><strong>62,408.56 R$</strong></div><div class="mini-games" id="jackpotGames"></div><button class="view-all jackpot-more" type="button" data-demo="Jackpot games">30<br>Eligible games ›</button></section>
+        <section class="drops" aria-label="Dual Drop jackpots"><div class="drop-banner wide"><div class="drop-brand">Dual Drop<small>JACKPOTS</small></div><div class="mini-games" id="dropWide"></div><button class="view-all" type="button" data-demo="Dual Drop games">Eligible games ›</button></div><div class="drop-banner"><div class="drop-brand">Dual Drop<small>JACKPOTS</small></div><div class="mini-games" id="dropOne"></div><button class="view-all" type="button" data-demo="Dual Drop games">Eligible games ›</button></div><div class="drop-banner"><div class="drop-brand">Dual Drop<small>JACKPOTS</small></div><div class="mini-games" id="dropTwo"></div><button class="view-all" type="button" data-demo="Dual Drop games">Eligible games ›</button></div></section>
+        <footer><img class="logo" src="https://www-test1-mx.helix.city/img/logo/main.dark.svg" alt="MEGWIN"><div class="footer-columns"><div><h3>Sports</h3><a href="#lobby">Promotions</a><a href="#lobby">Sports</a><a href="#lobby">In-Play</a><a href="#lobby">Top Events</a><a href="#lobby">Upcoming</a></div><div><h3>Casino</h3><a href="#top10">Top 10</a><a href="#new">New</a><a href="#slots">Slots</a><a href="#providers">Live Casino</a></div><div><h3>Support</h3><a href="#lobby">Affiliates</a><a href="#lobby">Deposits</a><a href="#lobby">Withdrawals</a><a href="#lobby">Help</a><a href="#lobby">Contact Us</a></div><div><h3>About</h3><a href="#lobby">Responsible Gaming</a><a href="#lobby">Privacy Policy</a><a href="#lobby">Terms of Use</a></div></div><h3>Community</h3><div class="socials"><span>♪</span><span>▶</span><span>f</span><span>𝕏</span><span>◎</span></div><div class="payments"><span>VISA</span><span>●●</span><span>SPEI</span><span>OXXO</span><span>7-ELEVEN</span><span>Transfer</span><span>Bank</span><span>Payment</span></div><div class="legal">Demo casino homepage. Game artwork, rankings, balances and jackpot values are examples and are not connected to real games or transactions. Please play responsibly. 18+.</div></footer>
+      </div>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="Mobile navigation"><button type="button" data-go="lobby"><span>⌂</span>Home</button><button type="button" data-go="top10"><span>♜</span>Popular</button><button class="active" type="button" data-go="lobby"><span>▦</span>Casino</button><button type="button" data-open-search><span>⌕</span>Search</button><button type="button" data-demo="Account"><span>◉</span>Account</button></nav>
+  <div class="dialog-backdrop" id="searchDialog" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle">Search games</h2><button class="icon-button" type="button" id="closeDialog" aria-label="Close">✕</button></div><input class="search-input" id="searchInput" type="search" placeholder="Search games" aria-label="Search games"><div class="search-results" id="searchResults"></div></div></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script>
+    const games = [
+      { name:"Panda's Fortune 2", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23020.jpg" },
+      { name:"Sweet Bonanza", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23003.jpg" },
+      { name:"Gates of Olympus", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23002.jpg" },
+      { name:"Great Ghosts!", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24358.jpg" },
+      { name:"Emotiwins", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24069.jpg" },
+      { name:"Sugar Supreme Powernudge", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23696.jpg" },
+      { name:"Aviator", image:"https://media.oiuyoiuyjjjy.com/355/aviator/450x345/15000.jpg" },
+      { name:"3 Charge Buffalo", image:"https://static.megwin.mx/assets/casino/390x480/tada/10872.jpg" },
+      { name:"3 Charge Bison", image:"https://static.megwin.mx/assets/casino/390x480/tada/12840.jpg" },
+      { name:"20 Blazing Clover", image:"https://static.megwin.mx/assets/casino/390x480/tada/10886.jpg" },
+      { name:"Sweet Bonanza 1000", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23846.jpg" },
+      { name:"Sweet Bonanza Xmas", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23007.jpg" },
+      { name:"Sweet Rush Bonanza", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24215.jpg" },
+      { name:"Fury of Anubis", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24413.jpg" },
+      { name:"Floating Dragon Megaways", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23497.jpg" },
+      { name:"Fortune Ace Super Scatter", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24212.jpg" },
+      { name:"Sumo Supreme Megaways", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23868.jpg" },
+      { name:"Banana Bingo", image:"https://media.oiuyoiuyjjjy.com/365/caletagaming/450x345/30066.jpg" }
+    ];
+    const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
+    const favorites = new Set();
+    const gameCard = (index, options = {}) => {
+      const game = games[index];
+      return `<article class="game-card ${options.className || ""}" ${options.hidden ? "hidden" : ""}><button class="game-open" type="button" data-game="${index}" aria-label="Play ${escapeHTML(game.name)}"><img src="${game.image}" alt="${escapeHTML(game.name)}" loading="lazy"><span class="game-name-fallback">${escapeHTML(game.name)}</span></button>${options.tag ? `<span class="game-tag ${options.tag === "NEW" ? "new" : ""}">${options.tag}</span>` : ""}<button class="favorite" type="button" data-favorite="${index}" aria-label="Favourite ${escapeHTML(game.name)}" aria-pressed="${favorites.has(index)}">${favorites.has(index) ? "★" : "☆"}</button><span class="game-count">♟ 1,238</span></article>`;
+    };
+    const list = (id, indexes, options = {}) => {
+      document.getElementById(id).innerHTML = indexes.map((index, i) => gameCard(index, { tag:options.tag, className:`${i >= (options.limit || indexes.length) ? "extra " : ""}${options.featured && i === 0 ? "featured" : ""}`, hidden:i >= (options.limit || indexes.length) })).join("");
+    };
+    document.getElementById("topGames").innerHTML = [0,1,2,3,4,5,6,7,8,9].map((index, i) => `<div class="ranked"><span class="rank-number">${i + 1}</span>${gameCard(index)}</div>`).join("");
+    document.getElementById("topWins").innerHTML = [13,0,2,7,10,9,6,12,3,4,1,8,14,15].map((index, i) => `<div class="win-card">${gameCard(index)}<div class="win-meta">Player ${i + 1}***<strong>R$ 4,500.00</strong></div></div>`).join("");
+    list("featureGames", [0,1,2,3]);
+    list("slotGames", [0,10,1,2,3,4,5,13,14,15,16,17,7,8,9], { featured:true, limit:9 });
+    list("hotGames", [6,7,8,9,13,14,15,16,17,3,4,5,0,1,2,10,11,12], { tag:"HOT", limit:12 });
+    list("newGames", [13,14,15,16,17,4,5,3,7,8,9,10], { tag:"NEW", limit:6 });
+    const providers = ["PG SOFT","JILI","JDB","PRAGMATIC","nolimit","BNG","PG SOFT","JILI","JDB","JDB","TURBO","BNG","nolimit","PRAGMATIC","TURBO","JDB","nolimit","BNG","SPRIBE","EVOPLAY","HABANERO"];
+    document.getElementById("providerGrid").innerHTML = providers.map(name => `<button class="provider" type="button" data-demo="${name}">${name}</button>`).join("");
+    document.getElementById("rankRows").innerHTML = Array.from({ length:10 }, (_, i) => `<tr ${i >= 5 ? "hidden" : ""}><td><span class="rank-medal">${i + 1}</span>${escapeHTML(games[i].name)}</td><td><span class="rank-rtp">●</span> 96.8%</td><td><span class="rank-money">●</span> R$5,456.78</td></tr>`).join("");
+    const trends = (id, indexes) => { document.getElementById(id).innerHTML = indexes.map(index => `<div class="trend-item"><img src="${games[index].image}" alt="" loading="lazy"><div><small>iGaming</small><strong>${escapeHTML(games[index].name)}</strong><b>● 595.52 %</b></div></div>`).join(""); };
+    trends("hotTrends", [6,10,13]); trends("coldTrends", [7,10,9]);
+    const miniGames = (id, indexes) => { document.getElementById(id).innerHTML = indexes.map(index => `<div class="mini-game">${gameCard(index)}<span>${escapeHTML(games[index].name)}</span></div>`).join(""); };
+    miniGames("jackpotGames", [1,12,10,13,2]); miniGames("dropWide", [1,12,10,13,14,2]); miniGames("dropOne", [1,12,10]); miniGames("dropTwo", [1,12,10]);
+    const dialog = document.getElementById("searchDialog");
+    const searchInput = document.getElementById("searchInput");
+    let favoritesOnly = false;
+    let lastFocus;
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = `${message} — demo only.`;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
+    }
+    function renderSearch() {
+      const query = searchInput.value.trim().toLowerCase();
+      const matches = games.map((game, index) => ({ game, index })).filter(({ game, index }) => game.name.toLowerCase().includes(query) && (!favoritesOnly || favorites.has(index)));
+      document.getElementById("searchResults").innerHTML = matches.length ? matches.map(({ index }) => gameCard(index)).join("") : '<p class="empty">No games found.</p>';
+    }
+    function openSearch(favoriteMode = false) {
+      lastFocus = document.activeElement;
+      favoritesOnly = favoriteMode;
+      document.getElementById("dialogTitle").textContent = favoriteMode ? "Favourites" : "Search games";
+      searchInput.value = "";
+      renderSearch();
+      dialog.hidden = false;
+      searchInput.focus();
+    }
+    function closeSearch() { dialog.hidden = true; lastFocus?.focus(); }
+    document.addEventListener("click", event => {
+      const favorite = event.target.closest("[data-favorite]");
+      if (favorite) {
+        const index = Number(favorite.dataset.favorite);
+        if (favorites.has(index)) favorites.delete(index); else favorites.add(index);
+        document.querySelectorAll(`[data-favorite="${index}"]`).forEach(button => { button.setAttribute("aria-pressed", String(favorites.has(index))); button.textContent = favorites.has(index) ? "★" : "☆"; });
+        if (!dialog.hidden && favoritesOnly) renderSearch();
+        return;
+      }
+      const game = event.target.closest("[data-game]");
+      if (game) { showToast(games[Number(game.dataset.game)].name); return; }
+      const expander = event.target.closest("[data-expand]");
+      if (expander) {
+        const expanded = expander.getAttribute("aria-expanded") !== "true";
+        document.querySelectorAll(`#${expander.dataset.expand} .extra`).forEach(item => { item.hidden = !expanded; });
+        expander.setAttribute("aria-expanded", String(expanded));
+        expander.textContent = expanded ? "Show Less ⌃" : "View All ›";
+        return;
+      }
+      const open = event.target.closest("[data-open-search], [data-open-favorites]");
+      if (open) { event.preventDefault(); openSearch(open.hasAttribute("data-open-favorites")); return; }
+      const category = event.target.closest(".category");
+      if (category) document.querySelectorAll(".category").forEach(item => item.classList.toggle("active", item === category));
+      const scroll = event.target.closest("[data-scroll]");
+      if (scroll) document.getElementById(scroll.dataset.scroll).scrollBy({ left:500, behavior:"smooth" });
+      const go = event.target.closest("[data-go]");
+      if (go) document.getElementById(go.dataset.go).scrollIntoView({ behavior:"smooth" });
+      const demo = event.target.closest("[data-demo]");
+      if (demo) showToast(demo.dataset.demo);
+    });
+    document.addEventListener("error", event => { if (event.target.tagName === "IMG") event.target.closest(".game-card")?.classList.add("image-error"); }, true);
+    document.getElementById("rankMore").addEventListener("click", event => {
+      const expanded = event.currentTarget.getAttribute("aria-expanded") !== "true";
+      document.querySelectorAll("#rankRows tr:nth-child(n+6)").forEach(row => { row.hidden = !expanded; });
+      event.currentTarget.setAttribute("aria-expanded", String(expanded));
+      event.currentTarget.textContent = expanded ? "Less ⌃" : "More ⌄";
+    });
+    document.getElementById("menuButton").addEventListener("click", () => showToast("Menu"));
+    document.getElementById("closeDialog").addEventListener("click", closeSearch);
+    dialog.addEventListener("click", event => { if (event.target === dialog) closeSearch(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape" && !dialog.hidden) closeSearch(); });
+    searchInput.addEventListener("input", renderSearch);
+    function updateClock() { document.getElementById("clock").textContent = new Date().toLocaleTimeString("en-GB"); }
+    updateClock(); setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
