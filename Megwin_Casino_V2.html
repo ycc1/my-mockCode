@@ -127,11 +127,11 @@
     .prize-pool strong { color:#ffd352; font-size:26px; line-height:1.15; }
     .prize-pool .prize-note { margin-left:auto; padding-left:14px; border-left:1px solid #8c5559; color:#e4d8da; font-size:11px; text-align:center; }
     .leaderboard-columns { display:flex; justify-content:space-between; padding:10px 8px 6px; color:#aaa9ad; font-size:11px; }
-    .leaderboard-list { height:156px; overflow-y:scroll; overscroll-behavior:contain; touch-action:pan-y; scrollbar-width:thin; scrollbar-color:#b96b75 #292124; }
+    .leaderboard-list { height:180px; overflow-y:scroll; overscroll-behavior:contain; touch-action:pan-y; scrollbar-width:thin; scrollbar-color:#b96b75 #292124; }
     .leaderboard-list::-webkit-scrollbar { width:8px; }
     .leaderboard-list::-webkit-scrollbar-track { border-radius:4px; background:#292124; }
     .leaderboard-list::-webkit-scrollbar-thumb { border-radius:4px; background:#b96b75; }
-    .leaderboard-row { height:52px; display:flex; align-items:center; gap:10px; padding:0 8px; border-top:1px solid #343033; }
+    .leaderboard-row { height:60px; display:flex; align-items:center; gap:8px; padding:0 8px; border-top:1px solid #343033; }
     .leaderboard-row .rank-medal { flex:none; margin:0; }
     .leaderboard-row:nth-child(1) .rank-medal { background:#dca72d; }
     .leaderboard-row:nth-child(2) .rank-medal { background:#919aa7; }
@@ -139,7 +139,14 @@
     .player-avatar { flex:none; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:#375a63; color:#fff; font-size:10px; font-weight:700; }
     .leaderboard-row:nth-child(3n+2) .player-avatar { background:#7e4f65; }
     .leaderboard-row:nth-child(3n) .player-avatar { background:#786646; }
-    .leaderboard-player { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+    .leaderboard-person { display:grid; flex:1; min-width:0; gap:2px; }
+    .leaderboard-player { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+    .leaderboard-meta { display:flex; align-items:center; gap:7px; overflow:hidden; color:#aeb0b6; font-size:9px; white-space:nowrap; }
+    .leaderboard-wager { color:#ffd45b; }
+    .leaderboard-level { color:#c6c8cd; }
+    .leaderboard-movement.up { color:#41d1b3; }
+    .leaderboard-movement.down { color:#ff727c; }
+    .leaderboard-movement.same { color:#a0a2a8; }
     .leaderboard-prize { margin-left:auto; color:#ffd45b; white-space:nowrap; font-weight:700; }
     .my-rank { display:flex; justify-content:space-around; gap:10px; margin-top:10px; padding:9px; border-radius:8px; background:#491b21; text-align:center; }
     .my-rank strong { color:#ff4d5d; font-size:16px; }
@@ -148,6 +155,26 @@
     .leaderboard-scroll-controls button { width:30px; height:28px; border:1px solid #574145; border-radius:5px; background:#292124; color:#f2d9dc; }
     .leaderboard-scroll-controls button:disabled { opacity:.4; cursor:not-allowed; }
     .leaderboard-next { display:block; width:100%; padding:10px; border:1px solid #e62a3b; border-radius:8px; background:#2b1519; color:#ff485a; font-weight:700; text-align:center; }
+    .casino-activity { padding:14px; border:1px solid #45474d; border-radius:12px; background:linear-gradient(145deg,#202124,#171819); }
+    .activity-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .activity-head h2 { margin:0; font-size:18px; }
+    .activity-head p { margin:2px 0 0; color:#b8bbc0; font-size:11px; }
+    .activity-tabs { display:flex; gap:4px; padding:3px; border:1px solid #34363a; border-radius:20px; background:#242629; }
+    .activity-tabs button { padding:7px 12px; border:0; border-radius:16px; background:transparent; color:#c0c2c6; font-size:11px; white-space:nowrap; }
+    .activity-tabs button[aria-pressed="true"] { background:#00d862; color:#062514; font-weight:700; }
+    .activity-columns { display:flex; justify-content:space-between; padding:0 5px 7px; color:#c4c6ca; font-size:10px; font-weight:700; }
+    .activity-list { display:grid; }
+    .activity-row { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:48px; padding:5px; border-top:1px solid #34363a; }
+    .activity-game { display:flex; align-items:center; gap:8px; min-width:0; }
+    .activity-game img { flex:none; width:36px; height:36px; border-radius:6px; object-fit:cover; }
+    .activity-game-info { display:grid; min-width:0; gap:2px; }
+    .activity-game-info strong { overflow:hidden; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+    .activity-game-info small { color:#aeb0b6; font-size:10px; }
+    .activity-result { flex:none; text-align:right; font-weight:700; white-space:nowrap; }
+    .activity-result.positive { color:#00e66b; }
+    .activity-result.negative { color:#d5d7db; }
+    .activity-result small { display:block; margin-top:1px; color:#aeb0b6; font-size:10px; font-weight:400; }
+    .activity-footnote { margin:8px 5px 0; padding-top:7px; border-top:1px solid #34363a; color:#c1c3c6; font-size:10px; text-align:center; }
     .rank-scroll { height:196px; overflow-y:auto; border-radius:7px; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#6f7479 #222; }
     .rank-table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; background:#1b1c1e; font-size:12px; }
     .rank-table th,.rank-table td { padding:0 14px; border-bottom:1px solid #2c2d30; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -293,10 +320,18 @@
       .rank-medal { width:21px; height:21px; margin-right:3px; }
       .leaderboard { padding:12px; }
       .leaderboard-head h2 { font-size:16px; }
+      .leaderboard-row { gap:6px; padding:0 5px; }
+      .leaderboard-list { height:174px; }
+      .leaderboard-meta { gap:5px; font-size:8px; }
+      .leaderboard-prize { font-size:10px; }
       .prize-pool { gap:8px; padding:10px; }
       .prize-trophy { font-size:30px; }
       .prize-pool strong { font-size:20px; }
       .my-rank { font-size:11px; }
+      .casino-activity { padding:11px; }
+      .activity-head { align-items:flex-start; flex-wrap:wrap; gap:8px; }
+      .activity-tabs { width:100%; }
+      .activity-tabs button { flex:1; }
       .trends { gap:8px; }
       .trend { padding:10px; min-width:0; }
       .trend h2 { font-size:21px; }
@@ -378,11 +413,23 @@
           <div class="leaderboard-head"><h2 id="leaderboardTitle">🏆 Casino Leaderboard</h2><button class="leaderboard-rules" type="button" data-demo="Leaderboard rules">Rules ⓘ</button></div>
           <div class="leaderboard-periods" role="group" aria-label="Leaderboard period"><button type="button" data-period="daily" aria-pressed="false">Daily</button><button type="button" data-period="weekly" aria-pressed="true">Weekly</button><button type="button" data-period="monthly" aria-pressed="false">Monthly</button></div>
           <div class="prize-pool"><span class="prize-trophy" aria-hidden="true">🏆</span><div><small id="prizePeriod"></small><strong id="prizePool"></strong></div><span class="prize-note">Example<br>prize pool</span></div>
-          <div class="leaderboard-columns"><span>Rank / Player</span><span>Cash prize</span></div>
-          <div class="leaderboard-list" id="leaderboardList" role="region" aria-label="User rankings, scroll to see all 100" tabindex="0"></div>
+          <div class="leaderboard-columns"><span>Rank / Player · Wagered · VIP / rank change</span><span>Cash prize</span></div>
+          <div class="leaderboard-list" id="leaderboardList" role="region" aria-label="User rankings with wagered turnover and rank movement, scroll to see all 100" tabindex="0"></div>
           <div class="my-rank"><span>My rank <strong id="myRank"></strong></span><span>Current prize <strong id="myPrize"></strong></span></div>
-          <div class="leaderboard-help"><span>Demo data · Scroll to see all 100 rankings</span><div class="leaderboard-scroll-controls"><button type="button" id="leaderboardPrev" aria-label="Scroll rankings up" aria-controls="leaderboardList">↑</button><button type="button" id="leaderboardDown" aria-label="Scroll rankings down" aria-controls="leaderboardList">↓</button></div></div>
+          <div class="leaderboard-help"><span>Demo data · Turnover updates every 30 seconds · Scroll all 100</span><div class="leaderboard-scroll-controls"><button type="button" id="leaderboardPrev" aria-label="Scroll rankings up" aria-controls="leaderboardList">↑</button><button type="button" id="leaderboardDown" aria-label="Scroll rankings down" aria-controls="leaderboardList">↓</button></div></div>
           <a class="leaderboard-next" id="leaderboardNext" href="Megwin_Casino_Leaderboard.html">View full leaderboard ↓</a>
+        </section>
+        <section class="casino-activity" id="casino-activity" aria-labelledby="casinoActivityTitle">
+          <div class="activity-head">
+            <div><h2 id="casinoActivityTitle">Casino Activity</h2><p>Net result · MXN ⓘ</p></div>
+            <div class="activity-tabs" role="group" aria-label="Casino activity filter">
+              <button type="button" data-activity="big-wins" aria-pressed="true">Big Wins</button>
+              <button type="button" data-activity="all-bets" aria-pressed="false">All Bets</button>
+            </div>
+          </div>
+          <div class="activity-columns" aria-hidden="true"><span>Game / Player</span><span>Result</span></div>
+          <div class="activity-list" id="casinoActivityList" aria-live="polite"></div>
+          <p class="activity-footnote">Multiplier = return ÷ stake</p>
         </section>
         <section id="top-win"><div class="section-heading"><h2>Top Win</h2><button class="view-all" type="button" data-scroll="topWins">Scroll to see more ›</button></div><div class="scroll-row" id="topWins"></div></section>
         <section id="featured"><div class="section-heading"><h2>Featured Games</h2><div class="featured-controls"><button type="button" id="featuredPrev" aria-label="Previous featured games" aria-controls="featuredGames">‹</button><button type="button" id="featuredNext" aria-label="Next featured games" aria-controls="featuredGames">›</button></div></div><div class="featured-strip" id="featuredGames" role="region" aria-label="Featured games" tabindex="0"></div></section>
@@ -503,6 +550,32 @@
     };
     const leaders = ["LeoMX", "Sofia88", "ElToro"];
     const money = amount => `MXN ${amount.toLocaleString("en-US")}`;
+    const leaderboardTurnoverCap = 10_000_000;
+    const vipTiers = [
+      { minimum:0, label:"VIP 1" },
+      { minimum:100_000, label:"VIP 2" },
+      { minimum:500_000, label:"VIP 3" },
+      { minimum:1_000_000, label:"VIP 4" },
+      { minimum:5_000_000, label:"VIP 5" }
+    ];
+    const initialLeaderTurnovers = [9500000,9460000,9420000];
+    const leaderboardEntries = Array.from({ length:100 }, (_, index) => ({
+      id:index + 1,
+      turnover:Math.round(index < 3 ? initialLeaderTurnovers[index] : 8700000 * Math.exp(-0.035 * (index - 2)))
+    }));
+    let activeLeaderboardPeriod = "weekly";
+    let leaderboardTick = 0;
+    let previousLeaderboardRanks = new Map();
+    function vipTier(turnover) {
+      return vipTiers.reduce((level, tier) => turnover >= tier.minimum ? tier : level, vipTiers[0]);
+    }
+    function rankMovement(previousRank, currentRank) {
+      if (!previousRank || previousRank === currentRank) return { label:"—", className:"same" };
+      const change = previousRank - currentRank;
+      return change > 0
+        ? { label:`↑${change}`, className:"up" }
+        : { label:`↓${Math.abs(change)}`, className:"down" };
+    }
     const broadcastGames = ["Master Poker", "Aviator", "Sweet Bonanza", "Gates of Olympus", "Fortune Gems 500", "Lucky Jaguar 500"];
     const broadcastAmounts = [120, 250, 388.5, 750, 1200, 2493, 5000];
     const winnerToast = document.getElementById("winnerToast");
@@ -525,24 +598,43 @@
     randomBroadcast();
     setInterval(randomBroadcast, 30000);
     function renderLeaderboard(period) {
+      activeLeaderboardPeriod = period;
       const config = leaderboardPeriods[period];
       const prizeFor = rank => rank <= 3 ? config.prizes[rank - 1] : Math.max(10, Math.floor((config.prizes[2] * 0.08) * (101 - rank) / 97 / 10) * 10);
       document.querySelectorAll("[data-period]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.period === period)));
       document.getElementById("prizePeriod").textContent = `${period.toUpperCase()} PRIZE POOL`;
       document.getElementById("prizePool").textContent = money(config.pool);
       const list = document.getElementById("leaderboardList");
-      list.innerHTML = Array.from({ length:100 }, (_, i) => {
-        const rank = i + 1;
-        const name = i < 3 ? leaders[(i + config.offset) % leaders.length] : `Player${String(i + 1).padStart(3, "0")}`;
-        return `<div class="leaderboard-row"><span class="rank-medal">${rank}</span><span class="player-avatar" aria-hidden="true">${escapeHTML(name.slice(0, 2).toUpperCase())}</span><span class="leaderboard-player">${escapeHTML(name)}</span><strong class="leaderboard-prize">${money(prizeFor(rank))}</strong></div>`;
+      const scrollTop = list.scrollTop;
+      const currentRanks = new Map();
+      const rankedEntries = leaderboardEntries.slice().sort((a,b) => b.turnover - a.turnover || a.id - b.id);
+      list.innerHTML = rankedEntries.map((entry, index) => {
+        const rank = index + 1;
+        const name = entry.id <= 3 ? leaders[(entry.id - 1 + config.offset) % leaders.length] : `Player${String(entry.id).padStart(3, "0")}`;
+        const movement = rankMovement(previousLeaderboardRanks.get(entry.id), rank);
+        currentRanks.set(entry.id, rank);
+        return `<div class="leaderboard-row"><span class="rank-medal">${rank}</span><span class="player-avatar" aria-hidden="true">${escapeHTML(name.slice(0, 2).toUpperCase())}</span><span class="leaderboard-person"><span class="leaderboard-player">${escapeHTML(name)}</span><span class="leaderboard-meta"><span class="leaderboard-wager">${money(entry.turnover)}</span><span class="leaderboard-level">${vipTier(entry.turnover).label}</span><span class="leaderboard-movement ${movement.className}">${movement.label}</span></span></span><strong class="leaderboard-prize">${money(prizeFor(rank))}</strong></div>`;
       }).join("");
-      list.scrollTop = 0;
+      previousLeaderboardRanks = currentRanks;
+      list.scrollTop = Math.min(scrollTop, list.scrollHeight - list.clientHeight);
       updateLeaderboardScrollControls();
-      document.getElementById("myRank").textContent = "#28";
-      document.getElementById("myPrize").textContent = money(prizeFor(28));
+      const myRank = currentRanks.get(28);
+      document.getElementById("myRank").textContent = `#${myRank}`;
+      document.getElementById("myPrize").textContent = money(prizeFor(myRank));
       document.getElementById("leaderboardNext").href = `Megwin_Casino_Leaderboard.html?period=${period === "monthly" ? "monthly" : "weekly"}`;
     }
     renderLeaderboard("weekly");
+    function advanceLeaderboard() {
+      leaderboardTick += 1;
+      leaderboardEntries.forEach(entry => {
+        const increase = entry.id <= 3
+          ? 25000 + (entry.id - 1) * 100000
+          : 20000 + ((entry.id * 7919 + leaderboardTick * 104729) % 250001);
+        entry.turnover = Math.min(leaderboardTurnoverCap, entry.turnover + increase);
+      });
+      renderLeaderboard(activeLeaderboardPeriod);
+    }
+    setInterval(advanceLeaderboard, 30000);
     function updateLeaderboardScrollControls() {
       const list = document.getElementById("leaderboardList");
       document.getElementById("leaderboardPrev").disabled = list.scrollTop <= 0;
@@ -554,6 +646,34 @@
     document.getElementById("leaderboardDown").addEventListener("click", () => leaderboardList.scrollBy({ top:leaderboardList.clientHeight }));
     const trends = (id, indexes) => { document.getElementById(id).innerHTML = indexes.map(index => `<div class="trend-item"><img src="${games[index].image}" alt="" loading="lazy"><div><small>iGaming</small><strong>${escapeHTML(games[index].name)}</strong><b>● 595.52 %</b></div></div>`).join(""); };
     trends("hotTrends", [6,10,13]); trends("coldTrends", [7,10,9]);
+    const casinoActivity = {
+      "big-wins":[
+        { game:2, player:"lu***82", result:1100, multiplier:"x12.00" },
+        { game:1, player:"ma***17", result:850, multiplier:"x18.00" },
+        { game:6, player:"jo***63", result:720, multiplier:"x4.60" },
+        { game:2, player:"an***49", result:650, multiplier:"x7.50" },
+        { game:0, player:"ro***25", result:520, multiplier:"x11.40" }
+      ],
+      "all-bets":[
+        { game:1, player:"pap***31", result:-50, multiplier:"x0.00" },
+        { game:2, player:"lu***82", result:150, multiplier:"x2.50" },
+        { game:6, player:"jo***63", result:-50, multiplier:"x0.75" },
+        { game:1, player:"ma***17", result:0, multiplier:"x1.00" },
+        { game:2, player:"an***49", result:1100, multiplier:"x12.00" }
+      ]
+    };
+    function renderCasinoActivity(mode) {
+      document.querySelectorAll("[data-activity]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.activity === mode)));
+      document.getElementById("casinoActivityList").innerHTML = casinoActivity[mode].map(record => {
+        const game = games[record.game];
+        const amount = `$${Math.abs(record.result).toLocaleString("en-US")}`;
+        const result = record.result > 0 ? `+${amount}` : record.result < 0 ? `-${amount}` : "$0";
+        const resultClass = record.result > 0 ? "positive" : record.result < 0 ? "negative" : "";
+        return `<div class="activity-row"><div class="activity-game"><img src="${game.image}" alt="" loading="lazy"><div class="activity-game-info"><strong>${escapeHTML(game.name)}</strong><small>${escapeHTML(record.player)}</small></div></div><div class="activity-result ${resultClass}">${result}<small>${record.multiplier}</small></div></div>`;
+      }).join("");
+    }
+    document.querySelectorAll("[data-activity]").forEach(button => button.addEventListener("click", () => renderCasinoActivity(button.dataset.activity)));
+    renderCasinoActivity("big-wins");
     const miniGames = (id, indexes) => { document.getElementById(id).innerHTML = indexes.map(index => `<div class="mini-game">${gameCard(index)}<span>${escapeHTML(games[index].name)}</span></div>`).join(""); };
     miniGames("jackpotGames", [1,12,10,13,2]); miniGames("dropWide", [1,12,10,13,14,2]); miniGames("dropOne", [1,12,10]); miniGames("dropTwo", [1,12,10]);
     const dialog = document.getElementById("searchDialog");
