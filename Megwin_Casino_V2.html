@@ -217,7 +217,19 @@
     .empty { grid-column:1 / -1; color:#a3a6ab; }
     .toast { position:fixed; z-index:60; bottom:26px; left:50%; max-width:calc(100% - 30px); padding:11px 16px; border:1px solid #396b60; border-radius:8px; background:#193a34; color:#fff; transform:translateX(-50%); }
     .toast[hidden] { display:none; }
-    #lobbyContent[hidden],#gameDetail[hidden] { display:none; }
+    #lobbyContent[hidden],#gameDetail[hidden],#gameList[hidden] { display:none; }
+    .list-heading { display:flex; align-items:center; gap:12px; margin:18px 0; }
+    .list-heading h1 { margin:0; font-size:18px; }
+    .list-heading small { display:block; margin-top:3px; color:var(--muted); font-size:11px; }
+    .list-filters { display:flex; gap:7px; overflow-x:auto; margin:0 0 14px; padding-bottom:3px; scrollbar-width:thin; }
+    .list-filter { flex:none; padding:9px 14px; border:0; border-radius:20px; background:#26272a; color:#aaaeb3; font-weight:700; font-size:11px; }
+    .list-filter[aria-pressed="true"] { background:#fff; color:#161719; }
+    .list-progress { display:grid; justify-items:center; gap:9px; margin:22px 0 0; color:var(--muted); font-size:11px; }
+    .list-progress-bar { width:150px; height:3px; overflow:hidden; border-radius:3px; background:#292b2e; }
+    .list-progress-bar span { display:block; height:100%; background:var(--green); }
+    .list-load { min-width:150px; padding:10px 20px; border:0; border-radius:6px; background:#252629; color:#fff; }
+    .list-load:hover { background:#34363a; }
+    .list-recommendations .game-grid .game-card { aspect-ratio:1 / 1.13; }
     .detail { max-width:1000px; margin:auto; }
     .detail-top { display:flex; align-items:center; gap:8px; margin-bottom:16px; }
     .detail-top .detail-back { margin-right:auto; border:0; background:none; color:#aaa; font-size:26px; }
@@ -228,26 +240,17 @@
     .detail-art img { display:block; width:100%; height:100%; object-fit:cover; }
     .detail-copy h1 { margin:0 0 4px; font-size:24px; }
     .detail-provider { color:#d5d5d7; }
-    .detail-description { max-width:500px; color:#a3a4aa; }
+    .detail-tags { display:grid; gap:12px; margin-top:14px; }
+    .detail-tag-group > b { display:block; margin-bottom:6px; color:#a3a4aa; font-size:11px; }
+    .detail-tag-list { display:flex; flex-wrap:wrap; gap:7px; }
+    .detail-tag-chip { padding:6px 11px; border:1px solid #35d4b8; border-radius:20px; color:#e7e8e9; font-size:12px; }
+    .detail-tag-chip.theme:nth-child(3n) { border-color:#38c9d2; }
+    .detail-tag-chip.feature { border-color:#e3c400; }
     .detail-metrics { display:grid; grid-template-columns:repeat(3,1fr); margin-top:12px; padding:12px 0; border-radius:8px; background:#191a1c; text-align:center; }
     .detail-metric { padding:0 6px; border-right:1px solid #2b2c2f; color:#d4d5d7; font-size:11px; }
     .detail-metric:last-child { border:0; }
     .detail-metric strong { display:block; margin:4px 0; color:#35d4b8; font-size:22px; }
     .detail-play { width:100%; margin-top:14px; padding:14px; border:0; border-radius:8px; background:#fff; color:#101112; font-size:15px; font-weight:700; }
-    .detail-volatility { display:grid; grid-template-columns:1fr 1fr; margin-top:14px; padding:12px 0; border-radius:8px; background:#191a1c; }
-    .detail-volatility > div { min-width:0; padding:0 14px; }
-    .detail-volatility > div + div { border-left:1px solid #2b2c2f; }
-    .detail-volatility strong { display:block; margin:8px 0 4px; color:#ffe340; font-size:17px; }
-    .detail-volatility > div + div strong { color:#a4ec38; }
-    .detail-volatility small,.detail-statistics small,.detail-demo-note { color:#a3a4aa; }
-    .detail-statistics { margin-top:8px; border-radius:8px; background:#191a1c; }
-    .detail-statistics summary { display:flex; align-items:center; gap:10px; padding:14px; cursor:pointer; list-style:none; }
-    .detail-statistics summary::-webkit-details-marker { display:none; }
-    .detail-statistics summary::after { content:"⌄"; margin-left:auto; }
-    .detail-statistics[open] summary::after { content:"⌃"; }
-    .detail-statistics small { display:block; margin-top:2px; }
-    .detail-statistics-body { padding:0 14px 14px; color:#bfc1c4; }
-    .detail-demo-note { margin:10px 0 0; font-size:11px; }
     .detail-recommended .game-grid .game-card { aspect-ratio:1 / 1.13; }
     @media (max-width:1100px) {
       .header { gap:10px; }
@@ -321,9 +324,8 @@
       .detail-top { margin-bottom:12px; }
       .detail-intro { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
       .detail-copy h1 { font-size:18px; line-height:1.2; }
-      .detail-description { font-size:12px; }
-      .detail-volatility strong { font-size:14px; }
-      .detail-volatility small { font-size:10px; }
+      .detail-tags { gap:9px; margin-top:10px; }
+      .detail-tag-chip { padding:5px 9px; font-size:11px; }
     }
   </style>
 </head>
@@ -384,10 +386,10 @@
         </section>
         <section id="top-win"><div class="section-heading"><h2>Top Win</h2><button class="view-all" type="button" data-scroll="topWins">Scroll to see more ›</button></div><div class="scroll-row" id="topWins"></div></section>
         <section id="featured"><div class="section-heading"><h2>Featured Games</h2><div class="featured-controls"><button type="button" id="featuredPrev" aria-label="Previous featured games" aria-controls="featuredGames">‹</button><button type="button" id="featuredNext" aria-label="Next featured games" aria-controls="featuredGames">›</button></div></div><div class="featured-strip" id="featuredGames" role="region" aria-label="Featured games" tabindex="0"></div></section>
-        <section><div class="section-heading"><h2>Slots</h2><div class="featured-controls"><a class="view-all" href="#slots">View All ›</a><button type="button" data-slot-scroll="featureGames" data-direction="-1" aria-label="Previous featured slots" aria-controls="featureGames">‹</button><button type="button" data-slot-scroll="featureGames" data-direction="1" aria-label="Next featured slots" aria-controls="featureGames">›</button></div></div><div class="feature-grid" id="featureGames" role="region" aria-label="Featured slots, scroll for more" tabindex="0"></div></section>
-        <section id="slots"><div class="section-heading"><h2>Slots</h2><div class="featured-controls"><button class="view-all" type="button" data-expand="slotGames" aria-expanded="false">View All ›</button><button type="button" data-slot-scroll="slotGames" data-direction="-1" aria-label="Previous slots" aria-controls="slotGames">‹</button><button type="button" data-slot-scroll="slotGames" data-direction="1" aria-label="Next slots" aria-controls="slotGames">›</button></div></div><div class="game-grid" id="slotGames" role="region" aria-label="Slots, scroll for more" tabindex="0"></div></section>
-        <section id="hot"><div class="section-heading"><h2>Hot</h2><button class="view-all" type="button" data-expand="hotGames" aria-expanded="false">View All ›</button></div><div class="game-grid" id="hotGames"></div></section>
-        <section id="new"><div class="section-heading"><h2>New Releases</h2><button class="view-all" type="button" data-expand="newGames" aria-expanded="false">View All ›</button></div><div class="game-grid" id="newGames"></div></section>
+        <section><div class="section-heading"><h2>Slots</h2><div class="featured-controls"><button class="view-all" type="button" data-view-all="featureGames">View All ›</button><button type="button" data-slot-scroll="featureGames" data-direction="-1" aria-label="Previous featured slots" aria-controls="featureGames">‹</button><button type="button" data-slot-scroll="featureGames" data-direction="1" aria-label="Next featured slots" aria-controls="featureGames">›</button></div></div><div class="feature-grid" id="featureGames" role="region" aria-label="Featured slots, scroll for more" tabindex="0"></div></section>
+        <section id="slots"><div class="section-heading"><h2>Slots</h2><div class="featured-controls"><button class="view-all" type="button" data-view-all="slotGames">View All ›</button><button type="button" data-slot-scroll="slotGames" data-direction="-1" aria-label="Previous slots" aria-controls="slotGames">‹</button><button type="button" data-slot-scroll="slotGames" data-direction="1" aria-label="Next slots" aria-controls="slotGames">›</button></div></div><div class="game-grid" id="slotGames" role="region" aria-label="Slots, scroll for more" tabindex="0"></div></section>
+        <section id="hot"><div class="section-heading"><h2>Hot</h2><button class="view-all" type="button" data-view-all="hotGames">View All ›</button></div><div class="game-grid" id="hotGames"></div></section>
+        <section id="new"><div class="section-heading"><h2>New Releases</h2><button class="view-all" type="button" data-view-all="newGames">View All ›</button></div><div class="game-grid" id="newGames"></div></section>
         <section id="providers"><div class="section-heading"><h2>Our Providers</h2><button class="view-all" type="button" data-scroll="providerGrid">View All ›</button></div><div class="providers" id="providerGrid"></div></section>
         <section id="ranks"><div class="section-heading"><h2>Game Ranks</h2></div><div class="rank-scroll" role="region" aria-label="Game rankings, scroll for more" tabindex="0"><table class="rank-table"><thead><tr><th>Game</th><th>RTP</th><th>Turnover</th></tr></thead><tbody id="rankRows"></tbody></table></div><p class="rank-hint">Scroll to see more games ↓</p></section>
         <section class="trends" aria-label="Hot and cold games"><div class="trend"><div class="trend-head"><h2>HOT!</h2><span>🔥</span></div><p>Impressive winning streak in the last 30 minutes.</p><div id="hotTrends"></div></div><div class="trend cold"><div class="trend-head"><h2>COLD!</h2><span>❄️</span></div><p>Impressive winning streak in the last 30 minutes.</p><div id="coldTrends"></div></div></section>
@@ -395,6 +397,7 @@
         <section class="drops" aria-label="Dual Drop jackpots"><div class="drop-banner wide"><div class="drop-brand">Dual Drop<small>JACKPOTS</small></div><div class="mini-games" id="dropWide"></div><button class="view-all" type="button" data-demo="Dual Drop games">Eligible games ›</button></div><div class="drop-banner"><div class="drop-brand">Dual Drop<small>JACKPOTS</small></div><div class="mini-games" id="dropOne"></div><button class="view-all" type="button" data-demo="Dual Drop games">Eligible games ›</button></div><div class="drop-banner"><div class="drop-brand">Dual Drop<small>JACKPOTS</small></div><div class="mini-games" id="dropTwo"></div><button class="view-all" type="button" data-demo="Dual Drop games">Eligible games ›</button></div></section>
         </div>
         <div id="gameDetail" hidden></div>
+        <div id="gameList" hidden></div>
         <footer><img class="logo" src="https://www-test1-mx.helix.city/img/logo/main.dark.svg" alt="MEGWIN"><div class="footer-columns"><div><h3>Sports</h3><a href="#lobby">Promotions</a><a href="#lobby">Sports</a><a href="#lobby">In-Play</a><a href="#lobby">Top Events</a><a href="#lobby">Upcoming</a></div><div><h3>Casino</h3><a href="#top10">Top 10</a><a href="#new">New</a><a href="#slots">Slots</a><a href="#providers">Live Casino</a></div><div><h3>Support</h3><a href="#lobby">Affiliates</a><a href="#lobby">Deposits</a><a href="#lobby">Withdrawals</a><a href="#lobby">Help</a><a href="#lobby">Contact Us</a></div><div><h3>About</h3><a href="#lobby">Responsible Gaming</a><a href="#lobby">Privacy Policy</a><a href="#lobby">Terms of Use</a></div></div><h3>Community</h3><div class="socials"><span>♪</span><span>▶</span><span>f</span><span>𝕏</span><span>◎</span></div><div class="payments"><span>VISA</span><span>●●</span><span>SPEI</span><span>OXXO</span><span>7-ELEVEN</span><span>Transfer</span><span>Bank</span><span>Payment</span></div><div class="legal">Demo casino homepage. Game artwork, rankings, balances and jackpot values are examples and are not connected to real games or transactions. Please play responsibly. 18+.</div></footer>
       </div>
     </main>
@@ -404,27 +407,35 @@
   <div class="toast" id="toast" role="status" hidden></div>
   <script>
     const games = [
-      { name:"Panda's Fortune 2", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23020.jpg" },
-      { name:"Sweet Bonanza", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23003.jpg" },
-      { name:"Gates of Olympus", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23002.jpg" },
-      { name:"Great Ghosts!", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24358.jpg" },
-      { name:"Emotiwins", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24069.jpg" },
-      { name:"Sugar Supreme Powernudge", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23696.jpg" },
-      { name:"Aviator", image:"https://media.oiuyoiuyjjjy.com/355/aviator/450x345/15000.jpg" },
-      { name:"3 Charge Buffalo", image:"https://static.megwin.mx/assets/casino/390x480/tada/10872.jpg" },
-      { name:"3 Charge Bison", image:"https://static.megwin.mx/assets/casino/390x480/tada/12840.jpg" },
-      { name:"20 Blazing Clover", image:"https://static.megwin.mx/assets/casino/390x480/tada/10886.jpg" },
-      { name:"Sweet Bonanza 1000", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23846.jpg" },
-      { name:"Sweet Bonanza Xmas", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23007.jpg" },
-      { name:"Sweet Rush Bonanza", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24215.jpg" },
-      { name:"Fury of Anubis", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24413.jpg" },
-      { name:"Floating Dragon Megaways", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23497.jpg" },
-      { name:"Fortune Ace Super Scatter", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24212.jpg" },
-      { name:"Sumo Supreme Megaways", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23868.jpg" },
-      { name:"Banana Bingo", image:"https://media.oiuyoiuyjjjy.com/365/caletagaming/450x345/30066.jpg" }
+      { name:"Panda's Fortune 2", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23020.jpg", themes:["Animals","Asian","Fortune"], features:["Wild","Multiplier"] },
+      { name:"Sweet Bonanza", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23003.jpg", themes:["Candy","Fruit","Sweet"], features:["Tumble","Multiplier"] },
+      { name:"Gates of Olympus", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23002.jpg", themes:["Greek","Mythology","Olympus"], features:["Wild","Multiplier"] },
+      { name:"Great Ghosts!", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24358.jpg", themes:["Halloween","Ghosts","Spooky"], features:["Wild","Scatter"] },
+      { name:"Emotiwins", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24069.jpg", themes:["Emoji","Fun","Casual"], features:["Wild","Multiplier"] },
+      { name:"Sugar Supreme Powernudge", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23696.jpg", themes:["Candy","Sugar","Sweet"], features:["Powernudge","Multiplier"] },
+      { name:"Aviator", image:"https://media.oiuyoiuyjjjy.com/355/aviator/450x345/15000.jpg", themes:["Aviation","Aircraft","Crash"], features:["Cash Out","Multiplier"] },
+      { name:"3 Charge Buffalo", image:"https://static.megwin.mx/assets/casino/390x480/tada/10872.jpg", themes:["Animals","Buffalo","Wild"], features:["Wild","Multiplier"] },
+      { name:"3 Charge Bison", image:"https://static.megwin.mx/assets/casino/390x480/tada/12840.jpg", themes:["Animals","Bison","Wild"], features:["Wild","Multiplier"] },
+      { name:"20 Blazing Clover", image:"https://static.megwin.mx/assets/casino/390x480/tada/10886.jpg", themes:["Lucky","Clover","Irish"], features:["Wild","Multiplier"] },
+      { name:"Sweet Bonanza 1000", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23846.jpg", themes:["Candy","Fruit","Sweet"], features:["Tumble","Multiplier"] },
+      { name:"Sweet Bonanza Xmas", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23007.jpg", themes:["Candy","Christmas","Sweet"], features:["Tumble","Multiplier"] },
+      { name:"Sweet Rush Bonanza", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24215.jpg", themes:["Candy","Fruit","Sweet"], features:["Tumble","Multiplier"] },
+      { name:"Fury of Anubis", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24413.jpg", themes:["Egyptian","Anubis","Mythology"], features:["Wild","Multiplier"] },
+      { name:"Floating Dragon Megaways", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23497.jpg", themes:["Asian","Dragon","Fortune"], features:["Wild","Megaways"] },
+      { name:"Fortune Ace Super Scatter", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/24212.jpg", themes:["Asian","Fortune","Luck"], features:["Scatter","Multiplier"] },
+      { name:"Sumo Supreme Megaways", image:"https://media.oiuyoiuyjjjy.com/376/pragmatic/450x345/23868.jpg", themes:["Japan","Sumo","Wrestling"], features:["Wild","Megaways"] },
+      { name:"Banana Bingo", image:"https://media.oiuyoiuyjjjy.com/365/caletagaming/450x345/30066.jpg", themes:["Fruit","Banana","Bingo"], features:["Wild","Bonus"] }
     ];
     const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
     const favorites = new Set();
+    const gameGroups = {
+      featureGames:{ title:"Featured Slots", indexes:[0,1,2,3,4,5,10,13] },
+      slotGames:{ title:"Slots", indexes:[0,10,1,2,3,4,5,13,14,15,16,17,7,8,9] },
+      hotGames:{ title:"Hot", indexes:[6,7,8,9,13,14,15,16,17,3,4,5,0,1,2,10,11,12] },
+      newGames:{ title:"New Releases", indexes:[13,14,15,16,17,4,5,3,7,8,9,10] }
+    };
+    const gameProvider = game => game.image.includes("/pragmatic/") ? "Pragmatic Play" : game.image.includes("/tada/") ? "TaDa Gaming" : game.image.includes("/aviator/") ? "Spribe" : "Caleta Gaming";
+    const recommendedGames = index => games.map((_, i) => i).filter(i => i !== index).slice(0, 12);
     const gameCard = (index, options = {}) => {
       const game = games[index];
       return `<article class="game-card ${options.className || ""}" ${options.hidden ? "hidden" : ""}><button class="game-open" type="button" data-game="${index}" aria-label="View details for ${escapeHTML(game.name)}"><img src="${game.image}" alt="${escapeHTML(game.name)}" loading="lazy"><span class="game-name-fallback">${escapeHTML(game.name)}</span></button>${options.tag ? `<span class="game-tag ${options.tag === "NEW" ? "new" : ""}">${options.tag}</span>` : ""}<button class="favorite" type="button" data-favorite="${index}" aria-label="Favourite ${escapeHTML(game.name)}" aria-pressed="${favorites.has(index)}">${favorites.has(index) ? "★" : "☆"}</button><span class="game-count">♟ 1,238</span></article>`;
@@ -460,8 +471,8 @@
     featuredStrip.addEventListener("scroll", updateFeaturedControls);
     window.addEventListener("resize", updateFeaturedControls);
     updateFeaturedControls();
-    list("featureGames", [0,1,2,3,4,5,10,13]);
-    list("slotGames", [0,10,1,2,3,4,5,13,14,15,16,17,7,8,9], { featured:true, limit:13 });
+    list("featureGames", gameGroups.featureGames.indexes);
+    list("slotGames", gameGroups.slotGames.indexes, { featured:true, limit:13 });
     function updateSlotControls(id) {
       const strip = document.getElementById(id);
       document.querySelectorAll(`[data-slot-scroll="${id}"]`).forEach(button => {
@@ -480,8 +491,8 @@
       const strip = document.getElementById(button.dataset.slotScroll);
       strip.scrollBy({ left:Number(button.dataset.direction) * strip.clientWidth * 0.75, behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
     }));
-    list("hotGames", [6,7,8,9,13,14,15,16,17,3,4,5,0,1,2,10,11,12], { tag:"HOT", limit:12 });
-    list("newGames", [13,14,15,16,17,4,5,3,7,8,9,10], { tag:"NEW", limit:6 });
+    list("hotGames", gameGroups.hotGames.indexes, { tag:"HOT", limit:12 });
+    list("newGames", gameGroups.newGames.indexes, { tag:"NEW", limit:6 });
     const providers = ["PG SOFT","JILI","JDB","PRAGMATIC","nolimit","BNG","PG SOFT","JILI","JDB","JDB","TURBO","BNG","nolimit","PRAGMATIC","TURBO","JDB","nolimit","BNG","SPRIBE","EVOPLAY","HABANERO"];
     document.getElementById("providerGrid").innerHTML = providers.map(name => `<button class="provider" type="button" data-demo="${name}">${name}</button>`).join("");
     document.getElementById("rankRows").innerHTML = Array.from({ length:10 }, (_, i) => `<tr><td><span class="rank-medal">${i + 1}</span>${escapeHTML(games[i].name)}</td><td><span class="rank-rtp">●</span> 96.8%</td><td><span class="rank-money">●</span> R$5,456.78</td></tr>`).join("");
@@ -564,43 +575,91 @@
     }
     const lobbyContent = document.getElementById("lobbyContent");
     const gameDetail = document.getElementById("gameDetail");
+    const gameList = document.getElementById("gameList");
+    const listPageSize = 12;
     let lobbyScroll = 0;
+    let renderedLocation = "";
+    function listGroup(key) {
+      if (Object.prototype.hasOwnProperty.call(gameGroups, key)) return gameGroups[key];
+      if (key === "recommended-all") return { title:"Juegos Recomendados", indexes:recommendedGames(-1) };
+      const match = key.match(/^recommended-(\d+)$/);
+      if (match && games[Number(match[1])]) return { title:"Juegos Recomendados", indexes:recommendedGames(Number(match[1])) };
+      return null;
+    }
+    function renderGameList(key) {
+      const group = listGroup(key);
+      const availableProviders = [...new Set(group.indexes.map(index => gameProvider(games[index])))];
+      const filter = availableProviders.includes(history.state?.listFilter) ? history.state.listFilter : "All";
+      const count = Number.isInteger(history.state?.listCount) ? Math.max(listPageSize, history.state.listCount) : listPageSize;
+      const filtered = group.indexes.filter(index => filter === "All" || gameProvider(games[index]) === filter);
+      const visible = filtered.slice(0, count);
+      const suggested = recommendedGames(-1);
+      gameList.innerHTML = `<button class="hero" type="button" data-demo="Chicken Goal" aria-label="Explore Chicken Goal"><img src="https://image.digicrea.ai/sidebar/icon/378cceaa91a294b46b1e5267a7c00439/public" alt="Chicken Goal — Desperte sua fortuna"><span class="hero-mobile">✦ Desperte sua fortuna<strong>Chicken Goal</strong>Play the hottest games<span>Play Now</span></span></button>
+        <div class="list-heading"><button class="icon-button" type="button" data-list-back aria-label="Back to previous page">‹</button><div><h1>Casino Lobby</h1><small>${escapeHTML(group.title)} · Demo games</small></div></div>
+        <div class="list-filters" role="group" aria-label="Filter by provider">${["All", ...availableProviders].map(name => `<button class="list-filter" type="button" data-list-filter="${escapeHTML(name)}" aria-pressed="${name === filter}">${escapeHTML(name)}</button>`).join("")}</div>
+        <div class="game-grid" id="listGames">${visible.map(index => gameCard(index)).join("")}</div>
+        <div class="list-progress" aria-live="polite"><div class="list-progress-bar" aria-hidden="true"><span style="width:${filtered.length ? visible.length / filtered.length * 100 : 0}%"></span></div><div>Displaying ${visible.length} of ${filtered.length} games</div>${visible.length < filtered.length ? '<button class="list-load" type="button" data-list-more>Load More</button>' : ""}</div>
+        <section class="list-recommendations"><div class="section-heading"><h2>Juegos Recomendados</h2><button class="view-all" type="button" data-view-all="recommended-all">View All ›</button></div><div class="game-grid">${suggested.slice(0, 6).map(index => gameCard(index)).join("")}</div></section>
+        <section><div class="section-heading"><h2>Our Providers</h2><a class="view-all" href="#providers">View all ›</a></div><div class="providers">${providers.slice(0, 8).map(name => `<button class="provider" type="button" data-demo="${name}">${name}</button>`).join("")}</div></section>`;
+    }
+    function saveRouteScroll() {
+      history.replaceState({ ...history.state, scrollY:window.scrollY }, "", location.href);
+    }
     function renderRoute() {
       const match = location.hash.match(/^#game=(\d+)$/);
       const index = match ? Number(match[1]) : -1;
       const game = games[index];
-      const wasDetail = !gameDetail.hidden;
-      lobbyContent.hidden = Boolean(game);
+      const listMatch = location.hash.match(/^#games=([A-Za-z0-9-]+)$/);
+      const group = listMatch ? listGroup(listMatch[1]) : null;
+      const wasSubpage = !gameDetail.hidden || !gameList.hidden;
+      renderedLocation = location.href;
+      lobbyContent.hidden = Boolean(game || group);
       gameDetail.hidden = !game;
-      document.title = game ? `${game.name} | MEGWIN Casino` : "MEGWIN | Casino";
-      if (!game) {
-        if (wasDetail) window.scrollTo({ top:lobbyScroll, behavior:"instant" });
+      gameList.hidden = !group;
+      document.title = game ? `${game.name} | MEGWIN Casino` : group ? `${group.title} | MEGWIN Casino` : "MEGWIN | Casino";
+      if (group) {
+        renderGameList(listMatch[1]);
+        window.scrollTo({ top:history.state?.scrollY || 0, behavior:"instant" });
         return;
       }
-      const provider = game.image.includes("/pragmatic/") ? "Pragmatic Play" : game.image.includes("/tada/") ? "TaDa Gaming" : game.image.includes("/aviator/") ? "Spribe" : "Caleta Gaming";
-      const recommendations = games.map((_, i) => i).filter(i => i !== index).slice(0, 12);
+      if (!game) {
+        if (wasSubpage) window.scrollTo({ top:history.state?.scrollY ?? lobbyScroll, behavior:"instant" });
+        return;
+      }
+      const provider = gameProvider(game);
+      const recommendations = recommendedGames(index);
+      const tagGroups = [
+        ["THEMES", game.themes, "theme"],
+        ["FEATURES", game.features, "feature"]
+      ].filter(([, tags]) => Array.isArray(tags) && tags.length);
       gameDetail.innerHTML = `<div class="detail">
         <div class="detail-top"><button class="detail-back" type="button" data-detail-back aria-label="Back to previous page">‹</button><button class="detail-action" type="button" data-favorite="${index}" aria-label="Favourite ${escapeHTML(game.name)}" aria-pressed="${favorites.has(index)}">${favorites.has(index) ? "★" : "☆"}</button><button class="detail-action" type="button" data-detail-share aria-label="Share game">↗</button></div>
-        <div class="detail-intro"><div class="detail-art"><img src="${game.image}" alt="${escapeHTML(game.name)}"><span class="game-count">♟ 1,238</span></div><div class="detail-copy"><h1>${escapeHTML(game.name)}</h1><div class="detail-provider">${provider}</div><p class="detail-description">Explore ${escapeHTML(game.name)} in the casino. This is a demonstration game detail page.</p></div></div>
+        <div class="detail-intro"><div class="detail-art"><img src="${game.image}" alt="${escapeHTML(game.name)}"><span class="game-count">♟ 1,238</span></div><div class="detail-copy"><h1>${escapeHTML(game.name)}</h1><div class="detail-provider">${provider}</div>${tagGroups.length ? `<div class="detail-tags">${tagGroups.map(([label, tags, category]) => `<div class="detail-tag-group"><b>${label}</b><div class="detail-tag-list">${tags.map(tag => `<span class="detail-tag-chip ${category}">${escapeHTML(tag)}</span>`).join("")}</div></div>`).join("")}</div>` : ""}</div></div>
         <div class="detail-metrics"><div class="detail-metric">Minimum bet ⓘ<strong>◉</strong>R$ 0.20</div><div class="detail-metric">RTP ⓘ<strong>◔</strong>96.75%</div><div class="detail-metric">Volatility ⓘ<strong>▥</strong>Medium</div></div>
         <button class="detail-play" type="button" data-demo="${escapeHTML(game.name)} Real Play">Real Play</button>
-        <div class="detail-volatility"><div>📈 &nbsp;Paid Today ⓘ<strong>R$ 1,245,678.90</strong><small>Example amount paid today</small></div><div>◀ &nbsp;Actual RTP ⓘ<strong>96.72%</strong><small>Example return based on sample bets</small></div></div>
-        <details class="detail-statistics"><summary><span aria-hidden="true">📊</span><span><b>Game Statistics</b><small>View game performance and big winners</small></span></summary><div class="detail-statistics-body">Statistics and big winners are not connected in this demo.</div></details>
-        <p class="detail-demo-note">Example values only; not live game statistics.</p>
-        <section class="detail-recommended"><div class="section-heading"><h2>Juegos Recomendados</h2><button class="view-all" type="button" data-expand="detailRecommendations" aria-expanded="false">View All ›</button></div><div class="game-grid" id="detailRecommendations">${recommendations.map((i, position) => gameCard(i, { className:position >= 6 ? "extra" : "", hidden:position >= 6 })).join("")}</div></section>
+        <section class="detail-recommended"><div class="section-heading"><h2>Juegos Recomendados</h2><button class="view-all" type="button" data-view-all="recommended-${index}">View All ›</button></div><div class="game-grid" id="detailRecommendations">${recommendations.slice(0, 6).map(i => gameCard(i)).join("")}</div></section>
         <section><div class="section-heading"><h2>Our Providers</h2><a class="view-all" href="#providers">View all ›</a></div><div class="providers">${providers.slice(0, 8).map(name => `<button class="provider" type="button" data-demo="${name}">${name}</button>`).join("")}</div></section>
       </div>`;
-      window.scrollTo({ top:0, behavior:"instant" });
+      window.scrollTo({ top:history.state?.scrollY || 0, behavior:"instant" });
     }
     function openGame(index) {
       if (!games[index]) return;
-      if (gameDetail.hidden) lobbyScroll = window.scrollY;
+      if (gameDetail.hidden && gameList.hidden) lobbyScroll = window.scrollY;
       if (!dialog.hidden) closeSearch();
+      saveRouteScroll();
       history.pushState({ casinoDetail:true }, "", `#game=${index}`);
       renderRoute();
     }
+    function openGameList(key) {
+      if (!listGroup(key)) return;
+      if (gameDetail.hidden && gameList.hidden) lobbyScroll = window.scrollY;
+      saveRouteScroll();
+      history.pushState({ casinoList:true }, "", `#games=${key}`);
+      renderRoute();
+    }
+    function handleRouteEvent() { if (location.href !== renderedLocation) renderRoute(); }
     window.addEventListener("popstate", renderRoute);
-    window.addEventListener("hashchange", renderRoute);
+    window.addEventListener("hashchange", handleRouteEvent);
     renderRoute();
     function renderSearch() {
       const query = searchInput.value.trim().toLowerCase();
@@ -647,8 +706,10 @@
       }
       const game = event.target.closest("[data-game]");
       if (game) { openGame(Number(game.dataset.game)); return; }
-      if (event.target.closest("[data-detail-back]")) {
-        if (history.state?.casinoDetail) history.back();
+      const viewAll = event.target.closest("[data-view-all]");
+      if (viewAll) { openGameList(viewAll.dataset.viewAll); return; }
+      if (event.target.closest("[data-detail-back], [data-list-back]")) {
+        if (history.state?.casinoDetail || history.state?.casinoList) history.back();
         else { history.replaceState(null, "", location.pathname + location.search + "#lobby"); renderRoute(); }
         return;
       }
@@ -657,22 +718,27 @@
         navigator.clipboard.writeText(location.href).then(() => showToast("Game link copied"), () => showToast("Could not copy link; copy it from the address bar"));
         return;
       }
-      const expander = event.target.closest("[data-expand]");
-      if (expander) {
-        const expanded = expander.getAttribute("aria-expanded") !== "true";
-        document.querySelectorAll(`#${expander.dataset.expand} .extra`).forEach(item => { item.hidden = !expanded; });
-        expander.setAttribute("aria-expanded", String(expanded));
-        expander.textContent = expanded ? "Show Less ⌃" : "View All ›";
-        if (expander.dataset.expand === "slotGames") updateSlotControls("slotGames");
+      const filter = event.target.closest("[data-list-filter]");
+      if (filter) {
+        history.replaceState({ ...history.state, listFilter:filter.dataset.listFilter, listCount:listPageSize, scrollY:window.scrollY }, "", location.href);
+        renderGameList(location.hash.slice("#games=".length));
+        [...gameList.querySelectorAll("[data-list-filter]")].find(button => button.dataset.listFilter === filter.dataset.listFilter)?.focus({ preventScroll:true });
+        return;
+      }
+      if (event.target.closest("[data-list-more]")) {
+        const count = Number.isInteger(history.state?.listCount) ? history.state.listCount : listPageSize;
+        history.replaceState({ ...history.state, listCount:count + listPageSize, scrollY:window.scrollY }, "", location.href);
+        renderGameList(location.hash.slice("#games=".length));
         return;
       }
       const open = event.target.closest("[data-open-search], [data-open-favorites]");
       if (open) { event.preventDefault(); openSearch(open.hasAttribute("data-open-favorites")); return; }
       const anchor = event.target.closest('a[href^="#"]');
-      if (anchor && !gameDetail.hidden) {
+      if (anchor && (!gameDetail.hidden || !gameList.hidden)) {
         const target = document.getElementById(anchor.getAttribute("href").slice(1));
         if (target) {
           event.preventDefault();
+          saveRouteScroll();
           history.pushState(null, "", anchor.getAttribute("href"));
           renderRoute();
           target.scrollIntoView();
@@ -685,7 +751,7 @@
       if (scroll) document.getElementById(scroll.dataset.scroll).scrollBy({ left:500, behavior:"smooth" });
       const go = event.target.closest("[data-go]");
       if (go) {
-        if (!gameDetail.hidden) { history.pushState(null, "", `#${go.dataset.go}`); renderRoute(); }
+        if (!gameDetail.hidden || !gameList.hidden) { saveRouteScroll(); history.pushState(null, "", `#${go.dataset.go}`); renderRoute(); }
         document.getElementById(go.dataset.go).scrollIntoView({ behavior:"smooth" });
       }
       const demo = event.target.closest("[data-demo]");

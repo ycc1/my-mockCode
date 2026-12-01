@@ -55,9 +55,14 @@
     .ranking-head { padding:0 12px 8px; color:#bdbfc4; font-size:11px; font-weight:700; }
     .ranking-head span:not(:first-child),.ranking-row > span:not(:first-child),.my-row > span:not(:first-child) { text-align:right; }
     .ranking-list { display:grid; gap:5px; }
-    .ranking-row { min-height:57px; padding:7px 12px; border-radius:6px; background:#1b1c1e; font-weight:700; }
+    .ranking-row { min-height:62px; padding:7px 12px; border-radius:6px; background:#1b1c1e; font-weight:700; }
     .player { display:flex; align-items:center; min-width:0; gap:9px; }
+    .player-info { display:grid; min-width:0; gap:2px; }
     .player-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .level-indicator { color:#b9bbc0; font-size:9px; font-weight:600; }
+    .level-indicator.up { color:#41d1b3; }
+    .level-indicator.down { color:#ff727c; }
+    .level-indicator.same { color:#a0a2a8; }
     .rank { flex:none; width:24px; color:#a9abb0; text-align:center; }
     .avatar { display:grid; place-items:center; flex:none; width:34px; height:34px; border:2px solid #52646b; border-radius:50%; background:#294a52; color:#cfeee7; font-size:10px; }
     .ranking-row:nth-child(3n+2) .avatar { background:#624453; }
@@ -161,11 +166,11 @@
             </div>
             <label><span class="my-label">Leaderboard period</span><select id="dateSelect" class="date-select" aria-label="Leaderboard date range"></select></label>
           </div>
-          <p class="demo-note">Demo data · Rankings and rewards are examples, not real account activity.</p>
-          <div class="ranking-head" aria-hidden="true"><span>Player</span><span>Wagered</span><span>Reward</span></div>
+          <p class="demo-note">Demo data · Turnover up to MXN 10,000,000 · VIP levels and changes are examples.</p>
+          <div class="ranking-head" aria-hidden="true"><span>Player</span><span>Wagered (MXN)</span><span>Reward</span></div>
           <div class="ranking-list" id="rankingList" aria-label="Casino rankings"></div>
           <div class="my-row">
-            <span class="player"><span class="rank">28</span><span class="avatar" aria-hidden="true">ME</span><span><span class="my-label">My rank · demo</span>You</span></span>
+            <span class="player"><span class="rank">28</span><span class="avatar" aria-hidden="true">ME</span><span class="player-info"><span><span class="my-label">My rank · demo</span>You</span><span class="level-indicator" id="myLevel"></span></span></span>
             <span><span class="coin" aria-hidden="true">●</span><span id="myWager"></span></span>
             <span><span class="coin" aria-hidden="true">●</span><span id="myReward"></span></span>
           </div>
@@ -198,6 +203,13 @@
     };
     const ranks = ["1","2","3","4–10","11–15","16–25","26–50","51–100"];
     const exampleNames = ["LeoMX","Sofia88","ElToro","Player004","Player005","Player006"];
+    const vipTiers = [
+      { minimum:0, label:"VIP 1" },
+      { minimum:100000, label:"VIP 2" },
+      { minimum:500000, label:"VIP 3" },
+      { minimum:1000000, label:"VIP 4" },
+      { minimum:5000000, label:"VIP 5" }
+    ];
     const dateSelect = document.getElementById("dateSelect");
     const rulesDialog = document.getElementById("rulesDialog");
     let activePeriod = new URLSearchParams(location.search).get("period") === "monthly" ? "monthly" : "weekly";
@@ -206,9 +218,21 @@
     }
     function formatMoney(value) { return `$${value.toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 })}`; }
     function exampleWager(rank) {
-      const minimum = activePeriod === "weekly" ? 10000 : 20000;
-      const step = activePeriod === "weekly" ? 600 : 2400;
-      return minimum + (100 - rank) * step * (dateSelect.value === "1" ? 0.8 : 1);
+      const decay = activePeriod === "weekly" ? 0.06 : 0.045;
+      const periodFactor = dateSelect.value === "1" ? 0.8 : 1;
+      return Math.round(10000000 * Math.exp(-decay * (rank - 1)) * periodFactor);
+    }
+    function vipLevel(wager) {
+      return vipTiers.reduce((level, tier) => wager >= tier.minimum ? tier : level, vipTiers[0]);
+    }
+    function levelChange(rank) {
+      if (rank % 11 === 0) return { className:"down", label:"↓ Downgraded" };
+      if (rank % 7 === 0) return { className:"up", label:"↑ Upgraded" };
+      return { className:"same", label:"— Maintained" };
+    }
+    function levelIndicator(rank, wager) {
+      const change = levelChange(rank);
+      return `<span class="level-indicator ${change.className}">${vipLevel(wager).label} · ${change.label}</span>`;
     }
     function dateRanges(period) {
       const mexicoDate = new Intl.DateTimeFormat("en-CA", { timeZone:"America/Mexico_City", year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(new Date());
@@ -235,12 +259,17 @@
       document.getElementById("topReward").textContent = config.top;
       document.getElementById("periodLabel").textContent = config.label;
       document.getElementById("myReward").textContent = formatMoney(config.rewards[prizeIndex(28)]);
-      document.getElementById("myWager").textContent = formatMoney(exampleWager(28));
+      const myWager = exampleWager(28);
+      document.getElementById("myWager").textContent = formatMoney(myWager);
+      const myLevel = document.getElementById("myLevel");
+      const myChange = levelChange(28);
+      myLevel.className = `level-indicator ${myChange.className}`;
+      myLevel.textContent = `${vipLevel(myWager).label} · ${myChange.label}`;
       document.getElementById("rankingList").innerHTML = Array.from({ length:100 }, (_, index) => {
         const rank = index + 1;
         const name = rank === 28 ? "You (demo)" : (dateSelect.value === "0" && exampleNames[index]) || `Player${String(rank).padStart(3,"0")}`;
         const wager = exampleWager(rank);
-        return `<div class="ranking-row"><span class="player"><span class="rank">${rank}</span><span class="avatar" aria-hidden="true">${name.slice(0,2).toUpperCase()}</span><span class="player-name">${name}</span></span><span><span class="coin" aria-hidden="true">●</span>${formatMoney(wager)}</span><span><span class="coin" aria-hidden="true">●</span>${formatMoney(config.rewards[prizeIndex(rank)])}</span></div>`;
+        return `<div class="ranking-row"><span class="player"><span class="rank">${rank}</span><span class="avatar" aria-hidden="true">${name.slice(0,2).toUpperCase()}</span><span class="player-info"><span class="player-name">${name}</span>${levelIndicator(rank, wager)}</span></span><span><span class="coin" aria-hidden="true">●</span>${formatMoney(wager)}</span><span><span class="coin" aria-hidden="true">●</span>${formatMoney(config.rewards[prizeIndex(rank)])}</span></div>`;
       }).join("");
     }
     function setPeriod(period) {
