@@ -43,8 +43,11 @@
     .hero { display:block; position:relative; overflow:hidden; width:100%; padding:0; border:0; border-radius:9px; background:#1b1b1e; text-align:left; }
     .hero img { display:block; width:100%; aspect-ratio:1168 / 200; object-fit:cover; }
     .hero-mobile { display:none; }
-    .winner-toast { position:absolute; top:14px; left:37%; padding:8px 18px; border:1px solid #225f55; border-radius:24px; background:#07362fef; color:#fff; font-size:11px; box-shadow:0 5px 16px #0005; }
-    .winner-toast b { color:#ffe45c; }
+    .winner-toast { position:absolute; z-index:3; top:12px; left:50%; display:flex; align-items:center; gap:10px; max-width:calc(100% - 24px); padding:9px 18px; border:1px solid #267869; border-radius:24px; background:linear-gradient(100deg,#082f2aee,#102c27f5); color:#fff; font-size:12px; font-weight:600; box-shadow:0 5px 18px #0007,0 0 18px #1dc69a20; transform:translateX(-50%); white-space:nowrap; transition:opacity .35s,transform .35s; }
+    .winner-toast.is-hiding { opacity:0; transform:translate(-50%,-10px); pointer-events:none; }
+    .winner-toast strong { overflow:hidden; max-width:160px; text-overflow:ellipsis; }
+    .winner-toast b { color:#ffd94f; }
+    .winner-toast-icon { font-size:16px; filter:drop-shadow(0 0 4px #ffd94f55); }
     .category-bar { display:flex; gap:7px; overflow:auto; margin:16px 0 22px; scrollbar-width:none; }
     .category-bar::-webkit-scrollbar,.scroll-row::-webkit-scrollbar { display:none; }
     .category { flex:none; padding:9px 14px; border:0; border-radius:20px; background:#26272a; color:#a8aaae; font-size:11px; font-weight:700; }
@@ -135,7 +138,7 @@
     .my-rank { display:flex; justify-content:space-around; gap:10px; margin-top:10px; padding:9px; border-radius:8px; background:#491b21; text-align:center; }
     .my-rank strong { color:#ff4d5d; font-size:16px; }
     .leaderboard-help { margin:7px 0 10px; color:#a5a1a4; font-size:11px; text-align:center; }
-    .leaderboard-next { width:100%; padding:10px; border:1px solid #e62a3b; border-radius:8px; background:#2b1519; color:#ff485a; font-weight:700; }
+    .leaderboard-next { display:block; width:100%; padding:10px; border:1px solid #e62a3b; border-radius:8px; background:#2b1519; color:#ff485a; font-weight:700; text-align:center; }
     .rank-scroll { height:196px; overflow-y:auto; border-radius:7px; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#6f7479 #222; }
     .rank-table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; background:#1b1c1e; font-size:12px; }
     .rank-table th,.rank-table td { padding:0 14px; border-bottom:1px solid #2c2d30; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -226,7 +229,9 @@
       .hero-mobile { position:absolute; z-index:1; display:block; top:17px; left:14px; font-size:10px; }
       .hero-mobile strong { display:block; color:#ffd62c; font-size:22px; line-height:1.2; }
       .hero-mobile span { display:inline-block; margin-top:10px; padding:5px 9px; border-radius:4px; background:#fff; color:#151515; font-weight:700; }
-      .winner-toast { display:none; }
+      .winner-toast { top:8px; left:auto; right:8px; max-width:calc(100% - 16px); gap:6px; padding:7px 11px; font-size:10px; transform:none; }
+      .winner-toast.is-hiding { transform:translateY(-8px); }
+      .winner-toast strong { max-width:125px; }
       .category-bar { margin:12px 0 18px; }
       section { margin-top:22px; }
       .section-heading h2 { font-size:15px; }
@@ -292,7 +297,7 @@
       <a class="side-link" href="#top-win"><span class="side-icon">◷</span><span class="side-text">Recent</span></a>
       <a class="side-link" href="#jackpot"><span class="side-icon">♢</span><span class="side-text">VIP Club</span></a>
       <a class="side-link" href="#jackpot"><span class="side-icon">♧</span><span class="side-text">Promotions</span></a>
-      <a class="side-link" href="#leaderboard"><span class="side-icon">♜</span><span class="side-text">Casino Leaderboard</span></a>
+      <a class="side-link" href="Megwin_Casino_Leaderboard.html"><span class="side-icon">♜</span><span class="side-text">Casino Leaderboard</span></a>
       <a class="side-link" href="#ranks"><span class="side-icon">♜</span><span class="side-text">Sports Leaderboard</span></a>
       <div class="side-title">Casino</div>
       <a class="side-link" href="#slots"><span class="side-icon">▦</span><span class="side-text">Slots</span><span class="side-plus">✦</span></a>
@@ -310,7 +315,10 @@
         <button class="hero" type="button" data-demo="Chicken Goal" aria-label="Explore Chicken Goal">
           <img src="https://image.digicrea.ai/sidebar/icon/378cceaa91a294b46b1e5267a7c00439/public" alt="Chicken Goal — Desperte sua fortuna">
           <span class="hero-mobile">✦ Desperte sua fortuna<strong>Chicken Goal</strong>Play the hottest games<span>Play Now</span></span>
-          <span class="winner-toast">📣 &nbsp; ped***35 just won <b>R$ 2,493</b></span>
+          <span class="winner-toast" id="winnerToast" role="status" aria-live="polite" aria-atomic="true">
+            <span class="winner-toast-icon" aria-hidden="true">🏆</span>
+            <span><strong id="winnerPlayer">User819464</strong> in <span id="winnerGame">Master poker</span> won <b id="winnerAmount">$250.00</b></span>
+          </span>
         </button>
         <nav class="category-bar" aria-label="Casino sections">
           <a class="category active" href="#lobby">⌂ &nbsp;Lobby</a><a class="category" href="#top10">♜ &nbsp;Top10</a><a class="category" href="#slots">▦ &nbsp;Slots</a><a class="category" href="#jackpot">♧ &nbsp;Promo</a><a class="category" href="#hot">♨ &nbsp;Hot</a><a class="category" href="#new">✦ &nbsp;New Releases</a>
@@ -324,7 +332,7 @@
           <div class="leaderboard-list" id="leaderboardList" role="region" aria-label="User rankings, scroll to see all 100" tabindex="0"></div>
           <div class="my-rank"><span>My rank <strong id="myRank"></strong></span><span>Current prize <strong id="myPrize"></strong></span></div>
           <p class="leaderboard-help">Demo data · Scroll to see all 100 rankings</p>
-          <button class="leaderboard-next" id="leaderboardNext" type="button">View full leaderboard ↓</button>
+          <a class="leaderboard-next" id="leaderboardNext" href="Megwin_Casino_Leaderboard.html">View full leaderboard ↓</a>
         </section>
         <section id="top-win"><div class="section-heading"><h2>Top Win</h2><button class="view-all" type="button" data-scroll="topWins">Scroll to see more ›</button></div><div class="scroll-row" id="topWins"></div></section>
         <section id="featured"><div class="section-heading"><h2>Featured Games</h2><div class="featured-controls"><button type="button" id="featuredPrev" aria-label="Previous featured games" aria-controls="featuredGames">‹</button><button type="button" id="featuredNext" aria-label="Next featured games" aria-controls="featuredGames">›</button></div></div><div class="featured-strip" id="featuredGames" role="region" aria-label="Featured games" tabindex="0"></div></section>
@@ -416,6 +424,27 @@
     };
     const leaders = ["LeoMX", "Sofia88", "ElToro"];
     const money = amount => `MXN ${amount.toLocaleString("en-US")}`;
+    const broadcastGames = ["Master Poker", "Aviator", "Sweet Bonanza", "Gates of Olympus", "Fortune Gems 500", "Lucky Jaguar 500"];
+    const broadcastAmounts = [120, 250, 388.5, 750, 1200, 2493, 5000];
+    const winnerToast = document.getElementById("winnerToast");
+    let previousBroadcast = "";
+    let broadcastVisibleTimer;
+    function randomBroadcast() {
+      const player = `User${Math.floor(100000 + Math.random() * 900000)}`;
+      const game = broadcastGames[Math.floor(Math.random() * broadcastGames.length)];
+      const amount = broadcastAmounts[Math.floor(Math.random() * broadcastAmounts.length)];
+      const message = `${player} in ${game} won $${amount.toFixed(2)}`;
+      if (message === previousBroadcast) return randomBroadcast();
+      previousBroadcast = message;
+      document.getElementById("winnerPlayer").textContent = player;
+      document.getElementById("winnerGame").textContent = game;
+      document.getElementById("winnerAmount").textContent = `$${amount.toFixed(2)}`;
+      winnerToast.classList.remove("is-hiding");
+      clearTimeout(broadcastVisibleTimer);
+      broadcastVisibleTimer = setTimeout(() => winnerToast.classList.add("is-hiding"), 8000);
+    }
+    randomBroadcast();
+    setInterval(randomBroadcast, 30000);
     function renderLeaderboard(period) {
       const config = leaderboardPeriods[period];
       const prizeFor = rank => rank <= 3 ? config.prizes[rank - 1] : Math.max(10, Math.floor((config.prizes[2] * 0.08) * (101 - rank) / 97 / 10) * 10);
@@ -431,7 +460,7 @@
       list.scrollTop = 0;
       document.getElementById("myRank").textContent = "#28";
       document.getElementById("myPrize").textContent = money(prizeFor(28));
-      document.getElementById("leaderboardNext").textContent = "View full leaderboard ↓";
+      document.getElementById("leaderboardNext").href = `Megwin_Casino_Leaderboard.html?period=${period === "monthly" ? "monthly" : "weekly"}`;
     }
     renderLeaderboard("weekly");
     const trends = (id, indexes) => { document.getElementById(id).innerHTML = indexes.map(index => `<div class="trend-item"><img src="${games[index].image}" alt="" loading="lazy"><div><small>iGaming</small><strong>${escapeHTML(games[index].name)}</strong><b>● 595.52 %</b></div></div>`).join(""); };
@@ -521,17 +550,6 @@
     });
     document.addEventListener("error", event => { if (event.target.tagName === "IMG") event.target.closest(".game-card")?.classList.add("image-error"); }, true);
     document.querySelectorAll("[data-period]").forEach(button => button.addEventListener("click", () => renderLeaderboard(button.dataset.period)));
-    document.getElementById("leaderboardNext").addEventListener("click", () => {
-      const list = document.getElementById("leaderboardList");
-      const atEnd = list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
-      list.scrollTo({ top:atEnd ? 0 : list.scrollTop + list.clientHeight, behavior:"smooth" });
-      list.focus({ preventScroll:true });
-    });
-    document.getElementById("leaderboardList").addEventListener("scroll", event => {
-      const list = event.currentTarget;
-      const atEnd = list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
-      document.getElementById("leaderboardNext").textContent = atEnd ? "Back to top ↑" : "View full leaderboard ↓";
-    });
     menuButton.addEventListener("click", () => setMenu(menuButton.getAttribute("aria-expanded") !== "true"));
     menuBackdrop.addEventListener("click", () => { setMenu(false); menuButton.focus(); });
     document.getElementById("closeDialog").addEventListener("click", closeSearch);

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casino Leaderboard | MEGWIN</title>
+  <style>
+    :root { color-scheme:dark; --green:#41d1b3; --muted:#a0a2a8; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#0b0c0d; color:#f4f4f5; font:13px/1.4 Arial,sans-serif; }
+    button,select { font:inherit; color:inherit; cursor:pointer; }
+    a { color:inherit; text-decoration:none; }
+    :focus-visible { outline:2px solid var(--green); outline-offset:3px; }
+    .utility { height:30px; padding:0 20px; display:flex; align-items:center; justify-content:space-between; color:#a4a5aa; background:#17181a; font-size:11px; }
+    .utility-right { display:flex; gap:20px; }
+    .header { position:sticky; top:0; z-index:10; height:56px; padding:0 20px; display:flex; align-items:center; gap:20px; background:#101112; border-bottom:1px solid #252627; }
+    .icon-button { display:grid; place-items:center; flex:none; width:34px; height:34px; padding:0; border:0; border-radius:6px; background:#202124; color:#bfc1c4; }
+    .logo { display:block; width:130px; height:auto; }
+    .main-nav { display:flex; align-items:center; gap:3px; white-space:nowrap; }
+    .main-nav a { padding:9px 11px; border-radius:6px; color:#a2a3a8; font-size:12px; font-weight:700; }
+    .main-nav a.active { background:#292a2d; color:#fff; }
+    .header-actions { display:flex; gap:8px; align-items:center; margin-left:auto; }
+    .header-pill { padding:9px 12px; border:0; border-radius:6px; background:#26272a; font-size:11px; font-weight:700; white-space:nowrap; }
+    .shell { display:grid; grid-template-columns:230px minmax(0,1fr); }
+    .sidebar { position:sticky; top:56px; height:calc(100vh - 56px); overflow:auto; padding:12px 10px 24px; background:#101112; border-right:1px solid #242527; scrollbar-width:thin; }
+    .shell.menu-compact { grid-template-columns:68px minmax(0,1fr); }
+    .menu-compact .side-link { justify-content:center; padding:0; }
+    .menu-compact .side-text { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .menu-compact .side-title { display:none; }
+    .side-link { display:flex; align-items:center; gap:12px; min-height:38px; padding:0 12px; border-radius:6px; color:#a1a3a8; font-weight:600; }
+    .side-link:hover,.side-link.active { background:#292a2d; color:#fff; }
+    .side-icon { width:17px; color:#8f959a; text-align:center; font-size:15px; }
+    .side-title { margin:18px 12px 8px; color:#ececef; font-size:11px; font-weight:700; }
+    .menu-backdrop { position:fixed; z-index:15; inset:54px 0 0; background:#000a; }
+    .menu-backdrop[hidden] { display:none; }
+    main { min-width:0; padding:12px 18px 50px; }
+    .page-layout { max-width:1420px; margin:auto; display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:16px; align-items:start; }
+    .board { min-width:0; }
+    .banner { position:relative; overflow:hidden; min-height:170px; padding:30px 34px; border-radius:10px; background:linear-gradient(110deg,#1c1c1e 50%,#382146); }
+    .banner-art { position:absolute; right:0; bottom:0; width:225px; max-width:35%; height:100%; object-fit:contain; object-position:right bottom; pointer-events:none; }
+    .banner-copy { position:relative; z-index:1; max-width:75%; }
+    .title-row { display:flex; align-items:center; gap:8px; }
+    h1 { margin:0; font-size:16px; }
+    .info { width:23px; height:23px; border:0; background:none; color:#9da0a6; font-size:17px; }
+    .banner h2 { margin:8px 0 1px; color:#c433ff; font-size:26px; line-height:1.15; }
+    .banner p { margin:5px 0 0; color:#bfc0c6; font-size:15px; font-weight:600; }
+    .banner p strong { color:#ffd359; }
+    .filters { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:14px 0; }
+    .tabs { display:flex; gap:4px; padding:3px; border-radius:7px; background:#202124; }
+    .tabs button { padding:9px 16px; border:0; border-radius:5px; background:transparent; color:#a7a9ae; font-weight:700; }
+    .tabs button[aria-pressed="true"] { background:#f5f5f6; color:#18191a; }
+    .date-select { max-width:100%; padding:10px; border:1px solid #34363a; border-radius:6px; background:#202124; color:#e7e8e9; }
+    .demo-note { margin:0 0 10px; color:#a4a5aa; font-size:11px; }
+    .ranking-head,.ranking-row,.my-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(90px,150px) minmax(90px,150px); align-items:center; gap:8px; }
+    .ranking-head { padding:0 12px 8px; color:#bdbfc4; font-size:11px; font-weight:700; }
+    .ranking-head span:not(:first-child),.ranking-row > span:not(:first-child),.my-row > span:not(:first-child) { text-align:right; }
+    .ranking-list { display:grid; gap:5px; }
+    .ranking-row { min-height:57px; padding:7px 12px; border-radius:6px; background:#1b1c1e; font-weight:700; }
+    .player { display:flex; align-items:center; min-width:0; gap:9px; }
+    .player-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .rank { flex:none; width:24px; color:#a9abb0; text-align:center; }
+    .avatar { display:grid; place-items:center; flex:none; width:34px; height:34px; border:2px solid #52646b; border-radius:50%; background:#294a52; color:#cfeee7; font-size:10px; }
+    .ranking-row:nth-child(3n+2) .avatar { background:#624453; }
+    .ranking-row:nth-child(3n) .avatar { background:#5a5038; }
+    .ranking-row:nth-child(1) .avatar { border:3px solid #f7c548; box-shadow:0 0 0 2px #795214; }
+    .ranking-row:nth-child(2) .avatar { border:3px solid #c8d7e8; box-shadow:0 0 0 2px #65788e; }
+    .ranking-row:nth-child(3) .avatar { border:3px solid #d99a6d; box-shadow:0 0 0 2px #855232; }
+    .coin { color:#ffd046; margin-right:4px; }
+    .my-row { position:sticky; bottom:0; z-index:2; min-height:58px; margin-top:5px; padding:8px 12px; border:1px solid #45474d; border-radius:6px; background:#303237; font-weight:700; box-shadow:0 -4px 12px #0006; }
+    .my-label { display:block; color:#b4b6bb; font-size:10px; font-weight:400; }
+    .promotions { padding:16px; border-radius:10px; background:#18191b; }
+    .promotions h2 { margin:0 0 14px; font-size:14px; }
+    .promo { display:block; margin-top:8px; padding:14px; min-height:76px; border-radius:7px; background:linear-gradient(110deg,#28292d,#22212a); }
+    .promo:nth-of-type(2) { background:linear-gradient(110deg,#38201e,#322021); }
+    .promo:nth-of-type(3) { background:linear-gradient(110deg,#20332b,#202922); }
+    .promo strong,.promo span { display:block; }
+    .promo strong { font-size:12px; }
+    .promo span { margin-top:5px; color:#b8babf; font-size:11px; }
+    footer { padding:35px 0 0; color:#9b9da3; font-size:11px; }
+    footer a { color:#d5d7da; }
+    .dialog { width:min(580px,calc(100% - 24px)); max-height:min(80vh,750px); padding:0; border:1px solid #383a3d; border-radius:12px; background:#1b1c1e; color:#f4f4f5; }
+    .dialog::backdrop { background:#000b; }
+    .dialog-head { position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:18px 20px; border-bottom:1px solid #34363a; background:#1b1c1e; }
+    .dialog-head h2 { margin:0; font-size:17px; }
+    .dialog-content { padding:18px 20px 24px; }
+    .dialog-content .tabs { margin-bottom:16px; }
+    .rules-table { width:100%; border-collapse:collapse; text-align:left; }
+    .rules-table th,.rules-table td { padding:9px 12px; border-bottom:1px solid #34363a; }
+    .rules-table th:last-child,.rules-table td:last-child { text-align:right; }
+    .rules-table th { color:#aeb0b6; }
+    .dialog-content h3 { margin:20px 0 8px; font-size:14px; }
+    .dialog-content p { color:#bfc0c5; }
+    @media (max-width:1100px) {
+      .header { gap:10px; }
+      .main-nav a { padding:9px 7px; }
+      .main-nav a:nth-child(n+4),.header-pill { display:none; }
+      .page-layout { grid-template-columns:minmax(0,1fr); }
+      .promotions { display:none; }
+    }
+    @media (max-width:700px) {
+      .utility,.main-nav,.sidebar { display:none; }
+      .header { height:54px; padding:0 12px; }
+      .logo { width:105px; }
+      .shell,.shell.menu-compact { display:block; }
+      .shell.menu-expanded .sidebar { display:block; position:fixed; z-index:20; top:54px; left:0; width:min(280px,85vw); height:calc(100vh - 54px); box-shadow:8px 0 20px #0008; }
+      body.menu-lock { overflow:hidden; }
+      main { padding:12px 12px 30px; }
+      .banner { min-height:155px; padding:20px 16px; }
+      .banner-copy { max-width:80%; }
+      .banner h2 { font-size:21px; }
+      .banner p { font-size:13px; }
+      .banner-art { max-width:38%; opacity:.7; }
+      .filters { flex-wrap:wrap; }
+      .ranking-head,.ranking-row,.my-row { grid-template-columns:minmax(0,1fr) minmax(65px,auto) minmax(65px,auto); gap:5px; }
+      .ranking-head,.ranking-row,.my-row { padding-left:8px; padding-right:8px; font-size:11px; }
+      .rank { width:18px; }
+      .avatar { width:28px; height:28px; }
+      .player { gap:5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="utility"><span>▣ &nbsp; Deposit</span><div class="utility-right"><span>English⌄</span><span>Decimal⌄</span><span id="clock"></span><span>◐ &nbsp; ♧</span></div></div>
+  <header class="header">
+    <button class="icon-button" id="menuButton" type="button" aria-label="Toggle menu" aria-controls="casinoMenu" aria-expanded="true">☰</button>
+    <a href="Megwin_Casino_V2.html" aria-label="MEGWIN casino home"><img class="logo" src="https://www-test1-mx.helix.city/img/logo/main.dark.svg" alt="MEGWIN"></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="Megwin_Casino_V2.html">⚽ &nbsp;Sports</a><a href="Megwin_Casino_V2.html">◉ &nbsp;Live</a><a class="active" href="Megwin_Casino_V2.html">▣ &nbsp;Casino</a><a href="Megwin_Casino_V2.html#providers">▣ &nbsp;Live Casino</a><a href="Megwin_Casino_V2.html#ranks">▤ &nbsp;My Bets</a></nav>
+    <div class="header-actions"><a class="header-pill" href="Megwin_Casino_V2.html#jackpot">🟡 &nbsp;Promotion</a><span class="header-pill">$12,000.00 &nbsp; ▣</span><a class="icon-button" href="Megwin_Casino_V2.html" aria-label="Casino home">⌂</a></div>
+  </header>
+  <div class="menu-backdrop" id="menuBackdrop" hidden></div>
+  <div class="shell menu-expanded">
+    <aside class="sidebar" id="casinoMenu" aria-label="Casino categories">
+      <a class="side-link" href="Megwin_Casino_V2.html"><span class="side-icon">▦</span><span class="side-text">All Games</span></a>
+      <a class="side-link" href="Megwin_Casino_V2.html#top10"><span class="side-icon">♧</span><span class="side-text">Popular</span></a>
+      <a class="side-link" href="Megwin_Casino_V2.html#top-win"><span class="side-icon">◷</span><span class="side-text">Recent</span></a>
+      <a class="side-link" href="Megwin_Casino_V2.html#jackpot"><span class="side-icon">♢</span><span class="side-text">VIP Club</span></a>
+      <a class="side-link" href="Megwin_Casino_V2.html#jackpot"><span class="side-icon">♧</span><span class="side-text">Promotions</span></a>
+      <a class="side-link active" href="Megwin_Casino_Leaderboard.html" aria-current="page"><span class="side-icon">♜</span><span class="side-text">Casino Leaderboard</span></a>
+      <a class="side-link" href="Megwin_Casino_V2.html#ranks"><span class="side-icon">♜</span><span class="side-text">Sports Leaderboard</span></a>
+      <div class="side-title">Casino</div>
+      <a class="side-link" href="Megwin_Casino_V2.html#slots"><span class="side-icon">▦</span><span class="side-text">Slots</span></a>
+      <a class="side-link" href="Megwin_Casino_V2.html#providers"><span class="side-icon">♠</span><span class="side-text">Live Casino</span></a>
+      <a class="side-link" href="Megwin_Casino_V2.html#new"><span class="side-icon">✦</span><span class="side-text">New Releases</span></a>
+      <a class="side-link" href="Megwin_Casino_V2.html#hot"><span class="side-icon">♠</span><span class="side-text">Crash Games</span></a>
+    </aside>
+    <main>
+      <div class="page-layout">
+        <div class="board">
+          <div class="banner">
+            <img class="banner-art" src="https://www.megwin.mx/assets/casino-ByiupQO8.png" alt="">
+            <div class="banner-copy">
+              <div class="title-row"><h1>Casino Leaderboard</h1><button class="info" id="openRules" type="button" aria-label="View leaderboard rules">ⓘ</button></div>
+              <h2>Big spins. Bigger rewards.</h2>
+              <p>Up to <strong id="topReward"></strong> in cashback <span id="periodLabel"></span>.</p>
+            </div>
+          </div>
+          <div class="filters">
+            <div class="tabs" role="group" aria-label="Leaderboard period">
+              <button type="button" data-period="weekly" aria-pressed="true">Weekly</button>
+              <button type="button" data-period="monthly" aria-pressed="false">Monthly</button>
+            </div>
+            <label><span class="my-label">Leaderboard period</span><select id="dateSelect" class="date-select" aria-label="Leaderboard date range"></select></label>
+          </div>
+          <p class="demo-note">Demo data · Rankings and rewards are examples, not real account activity.</p>
+          <div class="ranking-head" aria-hidden="true"><span>Player</span><span>Wagered</span><span>Reward</span></div>
+          <div class="ranking-list" id="rankingList" aria-label="Casino rankings"></div>
+          <div class="my-row">
+            <span class="player"><span class="rank">28</span><span class="avatar" aria-hidden="true">ME</span><span><span class="my-label">My rank · demo</span>You</span></span>
+            <span><span class="coin" aria-hidden="true">●</span><span id="myWager"></span></span>
+            <span><span class="coin" aria-hidden="true">●</span><span id="myReward"></span></span>
+          </div>
+          <footer>Demo casino leaderboard. No real wagers or rewards. &nbsp; <a href="Megwin_Casino_V2.html">← Back to Casino</a></footer>
+        </div>
+        <aside class="promotions" aria-label="Featured promotions">
+          <h2>Featured promotions</h2>
+          <a class="promo" href="Megwin_Casino_V2.html#jackpot"><strong>Welcome gift</strong><span>Explore the latest casino offers ›</span></a>
+          <a class="promo" href="Megwin_Casino_V2.html#jackpot"><strong>Rewards &amp; jackpots</strong><span>Discover more in the casino lobby ›</span></a>
+          <a class="promo" href="Megwin_Casino_V2.html#top10"><strong>Popular games</strong><span>Browse this week's featured games ›</span></a>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <dialog class="dialog" id="rulesDialog" aria-labelledby="rulesTitle">
+    <div class="dialog-head"><h2 id="rulesTitle">Weekly leaderboard rules</h2><button class="icon-button" id="closeRules" type="button" aria-label="Close rules">✕</button></div>
+    <div class="dialog-content">
+      <div class="tabs" role="group" aria-label="Rules period"><button type="button" data-rule-period="weekly">Weekly</button><button type="button" data-rule-period="monthly">Monthly</button></div>
+      <table class="rules-table"><thead><tr><th scope="col">Rank</th><th scope="col">Cashback reward (MXN)</th></tr></thead><tbody id="rulesRows"></tbody></table>
+      <h3>How the leaderboard works</h3>
+      <p id="rulesDescription"></p>
+      <p>Rewards are claimed in My Offers within 7 days after the leaderboard is settled. Mexico time (UTC−6) applies.</p>
+      <p>Demo only. See the live platform for current terms and eligibility.</p>
+    </div>
+  </dialog>
+  <script>
+    const configs = {
+      weekly: { rewards:[777,500,300,120,60,30,20,15], top:"$777.00", label:"per week", minimum:"10,000", settlement:"Monday" },
+      monthly: { rewards:[2200,1200,750,500,300,150,60,30], top:"$2,200.00", label:"per month", minimum:"20,000", settlement:"the first day of the month" }
+    };
+    const ranks = ["1","2","3","4–10","11–15","16–25","26–50","51–100"];
+    const exampleNames = ["LeoMX","Sofia88","ElToro","Player004","Player005","Player006"];
+    const dateSelect = document.getElementById("dateSelect");
+    const rulesDialog = document.getElementById("rulesDialog");
+    let activePeriod = new URLSearchParams(location.search).get("period") === "monthly" ? "monthly" : "weekly";
+    function prizeIndex(rank) {
+      return rank <= 3 ? rank - 1 : rank <= 10 ? 3 : rank <= 15 ? 4 : rank <= 25 ? 5 : rank <= 50 ? 6 : 7;
+    }
+    function formatMoney(value) { return `$${value.toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 })}`; }
+    function exampleWager(rank) {
+      const minimum = activePeriod === "weekly" ? 10000 : 20000;
+      const step = activePeriod === "weekly" ? 600 : 2400;
+      return minimum + (100 - rank) * step * (dateSelect.value === "1" ? 0.8 : 1);
+    }
+    function dateRanges(period) {
+      const mexicoDate = new Intl.DateTimeFormat("en-CA", { timeZone:"America/Mexico_City", year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(new Date());
+      const parts = Object.fromEntries(mexicoDate.map(part => [part.type, part.value]));
+      const today = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)));
+      const format = date => new Intl.DateTimeFormat("en-GB", { timeZone:"UTC", day:"2-digit", month:"2-digit", year:"numeric" }).format(date);
+      return Array.from({ length:2 }, (_, index) => {
+        let start, end;
+        if (period === "weekly") {
+          start = new Date(today);
+          start.setUTCDate(today.getUTCDate() - ((today.getUTCDay() + 6) % 7) - index * 7);
+          end = new Date(start);
+          end.setUTCDate(start.getUTCDate() + 6);
+        } else {
+          start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - index, 1));
+          end = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - index + 1, 0));
+        }
+        return `${format(start)} - ${format(end)}`;
+      });
+    }
+    function renderRanking() {
+      const config = configs[activePeriod];
+      document.querySelectorAll("[data-period]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.period === activePeriod)));
+      document.getElementById("topReward").textContent = config.top;
+      document.getElementById("periodLabel").textContent = config.label;
+      document.getElementById("myReward").textContent = formatMoney(config.rewards[prizeIndex(28)]);
+      document.getElementById("myWager").textContent = formatMoney(exampleWager(28));
+      document.getElementById("rankingList").innerHTML = Array.from({ length:100 }, (_, index) => {
+        const rank = index + 1;
+        const name = rank === 28 ? "You (demo)" : (dateSelect.value === "0" && exampleNames[index]) || `Player${String(rank).padStart(3,"0")}`;
+        const wager = exampleWager(rank);
+        return `<div class="ranking-row"><span class="player"><span class="rank">${rank}</span><span class="avatar" aria-hidden="true">${name.slice(0,2).toUpperCase()}</span><span class="player-name">${name}</span></span><span><span class="coin" aria-hidden="true">●</span>${formatMoney(wager)}</span><span><span class="coin" aria-hidden="true">●</span>${formatMoney(config.rewards[prizeIndex(rank)])}</span></div>`;
+      }).join("");
+    }
+    function setPeriod(period) {
+      activePeriod = period;
+      dateSelect.replaceChildren(...dateRanges(period).map((range, index) => new Option(`${range}${index ? " (previous)" : " (current)"}`, String(index))));
+      renderRanking();
+    }
+    function renderRules(period) {
+      const config = configs[period];
+      document.getElementById("rulesTitle").textContent = `${period === "weekly" ? "Weekly" : "Monthly"} leaderboard rules`;
+      document.querySelectorAll("[data-rule-period]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.rulePeriod === period)));
+      document.getElementById("rulesRows").innerHTML = ranks.map((rank, index) => `<tr><td>${rank}</td><td>${formatMoney(config.rewards[index])}</td></tr>`).join("");
+      document.getElementById("rulesDescription").textContent = `Players are ranked by real-balance casino wagers. The qualifying minimum is ${config.minimum} MXN. The leaderboard settles at 00:00 on ${config.settlement}.`;
+    }
+    document.querySelectorAll("[data-period]").forEach(button => button.addEventListener("click", () => setPeriod(button.dataset.period)));
+    dateSelect.addEventListener("change", renderRanking);
+    document.getElementById("openRules").addEventListener("click", () => { renderRules(activePeriod); rulesDialog.showModal(); });
+    document.getElementById("closeRules").addEventListener("click", () => rulesDialog.close());
+    document.querySelectorAll("[data-rule-period]").forEach(button => button.addEventListener("click", () => renderRules(button.dataset.rulePeriod)));
+    const shell = document.querySelector(".shell");
+    const menuButton = document.getElementById("menuButton");
+    const menuBackdrop = document.getElementById("menuBackdrop");
+    const mobileMenu = matchMedia("(max-width:700px)");
+    const wideMenu = matchMedia("(min-width:1101px)");
+    function setMenu(expanded) {
+      shell.classList.toggle("menu-expanded", expanded);
+      shell.classList.toggle("menu-compact", !expanded);
+      menuButton.setAttribute("aria-expanded", String(expanded));
+      menuBackdrop.hidden = !mobileMenu.matches || !expanded;
+      document.body.classList.toggle("menu-lock", mobileMenu.matches && expanded);
+    }
+    function resetMenu() { setMenu(wideMenu.matches); }
+    menuButton.addEventListener("click", () => setMenu(menuButton.getAttribute("aria-expanded") !== "true"));
+    menuBackdrop.addEventListener("click", () => { setMenu(false); menuButton.focus(); });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && mobileMenu.matches && menuButton.getAttribute("aria-expanded") === "true") { setMenu(false); menuButton.focus(); }
+    });
+    mobileMenu.addEventListener("change", resetMenu);
+    wideMenu.addEventListener("change", resetMenu);
+    resetMenu();
+    setPeriod(activePeriod);
+    function updateClock() { document.getElementById("clock").textContent = new Date().toLocaleTimeString("en-GB"); }
+    updateClock(); setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
