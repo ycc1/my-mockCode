@@ -80,7 +80,7 @@
     .win-meta { overflow:hidden; margin-top:5px; color:#a6a8ad; font-size:9px; text-overflow:ellipsis; white-space:nowrap; }
     .win-meta strong { display:block; color:#4ad7af; }
     .featured-controls { display:flex; gap:6px; }
-    .featured-controls button { width:32px; height:32px; border:1px solid #34373a; border-radius:6px; background:#1b1d1f; color:#eee; font-size:18px; }
+    .featured-controls button:not(.view-all) { width:32px; height:32px; border:1px solid #34373a; border-radius:6px; background:#1b1d1f; color:#eee; font-size:18px; }
     .featured-controls button:disabled { opacity:.35; cursor:not-allowed; }
     .featured-strip { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
     .featured-strip::-webkit-scrollbar { display:none; }
@@ -98,15 +98,18 @@
     .featured-play { flex:none; padding:9px 16px; border:0; border-radius:6px; background:#31c897; color:#071a15; font-weight:700; }
     .featured-play:hover { background:#65e8ba; }
     @media (prefers-reduced-motion:reduce) { .featured-art { animation:none; } .featured-motion { display:none; } }
-    .feature-grid { display:grid; grid-template-columns:3fr repeat(3,1fr); gap:8px; }
-    .feature-grid .game-card { aspect-ratio:1 / 1.02; }
-    .feature-grid .game-card:first-child { aspect-ratio:auto; }
-    .feature-grid .game-card:first-child img { position:absolute; inset:0; }
+    .feature-grid { display:flex; gap:8px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:#6f7479 #222; }
+    .feature-grid .game-card { flex:0 0 calc((100% - 24px) / 6); aspect-ratio:1 / 1.02; }
+    .feature-grid .game-card:first-child { flex-basis:calc((100% - 24px) / 2); aspect-ratio:3 / 1.02; }
     .game-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; }
     .game-grid .game-card { aspect-ratio:1 / 1.13; }
     .game-grid .game-card.featured { grid-column:span 2; grid-row:span 2; aspect-ratio:auto; }
     .game-grid .game-card.featured img { position:absolute; inset:0; }
     .game-grid .extra[hidden] { display:none; }
+    #slotGames { grid-template-columns:none; grid-template-rows:repeat(2,auto); grid-auto-flow:column; grid-auto-columns:calc((100% - 40px) / 6); overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:#6f7479 #222; }
+    .feature-grid::-webkit-scrollbar,#slotGames::-webkit-scrollbar { height:6px; }
+    .feature-grid::-webkit-scrollbar-track,#slotGames::-webkit-scrollbar-track { background:#222; }
+    .feature-grid::-webkit-scrollbar-thumb,#slotGames::-webkit-scrollbar-thumb { border-radius:3px; background:#6f7479; }
     .providers { display:grid; grid-template-rows:repeat(2,42px); grid-auto-flow:column; grid-auto-columns:calc((100% - 64px) / 9); gap:8px; overflow-x:auto; scrollbar-width:thin; }
     .provider { display:grid; place-items:center; min-height:42px; border:0; border-radius:6px; background:#252629; color:#e7e8e9; font-size:15px; font-style:italic; font-weight:900; }
     .provider:nth-child(3n+2) { color:#ffd32d; }
@@ -124,7 +127,10 @@
     .prize-pool strong { color:#ffd352; font-size:26px; line-height:1.15; }
     .prize-pool .prize-note { margin-left:auto; padding-left:14px; border-left:1px solid #8c5559; color:#e4d8da; font-size:11px; text-align:center; }
     .leaderboard-columns { display:flex; justify-content:space-between; padding:10px 8px 6px; color:#aaa9ad; font-size:11px; }
-    .leaderboard-list { height:156px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#86535a #222; }
+    .leaderboard-list { height:156px; overflow-y:scroll; overscroll-behavior:contain; touch-action:pan-y; scrollbar-width:thin; scrollbar-color:#b96b75 #292124; }
+    .leaderboard-list::-webkit-scrollbar { width:8px; }
+    .leaderboard-list::-webkit-scrollbar-track { border-radius:4px; background:#292124; }
+    .leaderboard-list::-webkit-scrollbar-thumb { border-radius:4px; background:#b96b75; }
     .leaderboard-row { height:52px; display:flex; align-items:center; gap:10px; padding:0 8px; border-top:1px solid #343033; }
     .leaderboard-row .rank-medal { flex:none; margin:0; }
     .leaderboard-row:nth-child(1) .rank-medal { background:#dca72d; }
@@ -137,7 +143,10 @@
     .leaderboard-prize { margin-left:auto; color:#ffd45b; white-space:nowrap; font-weight:700; }
     .my-rank { display:flex; justify-content:space-around; gap:10px; margin-top:10px; padding:9px; border-radius:8px; background:#491b21; text-align:center; }
     .my-rank strong { color:#ff4d5d; font-size:16px; }
-    .leaderboard-help { margin:7px 0 10px; color:#a5a1a4; font-size:11px; text-align:center; }
+    .leaderboard-help { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:7px 0 10px; color:#a5a1a4; font-size:11px; }
+    .leaderboard-scroll-controls { display:flex; gap:5px; }
+    .leaderboard-scroll-controls button { width:30px; height:28px; border:1px solid #574145; border-radius:5px; background:#292124; color:#f2d9dc; }
+    .leaderboard-scroll-controls button:disabled { opacity:.4; cursor:not-allowed; }
     .leaderboard-next { display:block; width:100%; padding:10px; border:1px solid #e62a3b; border-radius:8px; background:#2b1519; color:#ff485a; font-weight:700; text-align:center; }
     .rank-scroll { height:196px; overflow-y:auto; border-radius:7px; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#6f7479 #222; }
     .rank-table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; background:#1b1c1e; font-size:12px; }
@@ -208,6 +217,38 @@
     .empty { grid-column:1 / -1; color:#a3a6ab; }
     .toast { position:fixed; z-index:60; bottom:26px; left:50%; max-width:calc(100% - 30px); padding:11px 16px; border:1px solid #396b60; border-radius:8px; background:#193a34; color:#fff; transform:translateX(-50%); }
     .toast[hidden] { display:none; }
+    #lobbyContent[hidden],#gameDetail[hidden] { display:none; }
+    .detail { max-width:1000px; margin:auto; }
+    .detail-top { display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+    .detail-top .detail-back { margin-right:auto; border:0; background:none; color:#aaa; font-size:26px; }
+    .detail-action { width:34px; height:34px; border:0; border-radius:6px; background:#242529; color:#aeb0b6; font-size:18px; }
+    .detail-action[aria-pressed="true"] { color:#ffd748; }
+    .detail-intro { display:grid; grid-template-columns:minmax(150px,270px) 1fr; gap:20px; }
+    .detail-art { position:relative; overflow:hidden; border-radius:8px; background:#292b2e; aspect-ratio:1 / 1.1; }
+    .detail-art img { display:block; width:100%; height:100%; object-fit:cover; }
+    .detail-copy h1 { margin:0 0 4px; font-size:24px; }
+    .detail-provider { color:#d5d5d7; }
+    .detail-description { max-width:500px; color:#a3a4aa; }
+    .detail-metrics { display:grid; grid-template-columns:repeat(3,1fr); margin-top:12px; padding:12px 0; border-radius:8px; background:#191a1c; text-align:center; }
+    .detail-metric { padding:0 6px; border-right:1px solid #2b2c2f; color:#d4d5d7; font-size:11px; }
+    .detail-metric:last-child { border:0; }
+    .detail-metric strong { display:block; margin:4px 0; color:#35d4b8; font-size:22px; }
+    .detail-play { width:100%; margin-top:14px; padding:14px; border:0; border-radius:8px; background:#fff; color:#101112; font-size:15px; font-weight:700; }
+    .detail-volatility { display:grid; grid-template-columns:1fr 1fr; margin-top:14px; padding:12px 0; border-radius:8px; background:#191a1c; }
+    .detail-volatility > div { min-width:0; padding:0 14px; }
+    .detail-volatility > div + div { border-left:1px solid #2b2c2f; }
+    .detail-volatility strong { display:block; margin:8px 0 4px; color:#ffe340; font-size:17px; }
+    .detail-volatility > div + div strong { color:#a4ec38; }
+    .detail-volatility small,.detail-statistics small,.detail-demo-note { color:#a3a4aa; }
+    .detail-statistics { margin-top:8px; border-radius:8px; background:#191a1c; }
+    .detail-statistics summary { display:flex; align-items:center; gap:10px; padding:14px; cursor:pointer; list-style:none; }
+    .detail-statistics summary::-webkit-details-marker { display:none; }
+    .detail-statistics summary::after { content:"⌄"; margin-left:auto; }
+    .detail-statistics[open] summary::after { content:"⌃"; }
+    .detail-statistics small { display:block; margin-top:2px; }
+    .detail-statistics-body { padding:0 14px 14px; color:#bfc1c4; }
+    .detail-demo-note { margin:10px 0 0; font-size:11px; }
+    .detail-recommended .game-grid .game-card { aspect-ratio:1 / 1.13; }
     @media (max-width:1100px) {
       .header { gap:10px; }
       .main-nav a { padding:9px 7px; }
@@ -240,10 +281,10 @@
       .rank-number { left:-19px; font-size:58px; }
       .win-card { flex-basis:83px; }
       .featured-game { flex-basis:85%; }
-      .feature-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
-      .feature-grid .game-card:first-child { grid-column:span 2; }
-      .feature-grid .game-card:last-child { display:none; }
+      .feature-grid .game-card { flex-basis:calc((100% - 24px) / 4); }
+      .feature-grid .game-card:first-child { flex-basis:calc((100% - 24px) / 2); aspect-ratio:2 / 1.02; }
       .game-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+      #slotGames { grid-template-columns:none; grid-auto-columns:calc((100% - 12px) / 3); }
       .providers { grid-auto-columns:calc((100% - 12px) / 3); gap:6px; }
       .rank-table th,.rank-table td { padding:0 6px; font-size:10px; }
       .rank-medal { width:21px; height:21px; margin-right:3px; }
@@ -277,6 +318,12 @@
       .mobile-nav button.active { color:var(--green); }
       .toast { bottom:76px; }
       .search-results { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .detail-top { margin-bottom:12px; }
+      .detail-intro { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+      .detail-copy h1 { font-size:18px; line-height:1.2; }
+      .detail-description { font-size:12px; }
+      .detail-volatility strong { font-size:14px; }
+      .detail-volatility small { font-size:10px; }
     }
   </style>
 </head>
@@ -312,6 +359,7 @@
     </aside>
     <main id="lobby">
       <div class="content">
+        <div id="lobbyContent">
         <button class="hero" type="button" data-demo="Chicken Goal" aria-label="Explore Chicken Goal">
           <img src="https://image.digicrea.ai/sidebar/icon/378cceaa91a294b46b1e5267a7c00439/public" alt="Chicken Goal — Desperte sua fortuna">
           <span class="hero-mobile">✦ Desperte sua fortuna<strong>Chicken Goal</strong>Play the hottest games<span>Play Now</span></span>
@@ -331,13 +379,13 @@
           <div class="leaderboard-columns"><span>Rank / Player</span><span>Cash prize</span></div>
           <div class="leaderboard-list" id="leaderboardList" role="region" aria-label="User rankings, scroll to see all 100" tabindex="0"></div>
           <div class="my-rank"><span>My rank <strong id="myRank"></strong></span><span>Current prize <strong id="myPrize"></strong></span></div>
-          <p class="leaderboard-help">Demo data · Scroll to see all 100 rankings</p>
+          <div class="leaderboard-help"><span>Demo data · Scroll to see all 100 rankings</span><div class="leaderboard-scroll-controls"><button type="button" id="leaderboardPrev" aria-label="Scroll rankings up" aria-controls="leaderboardList">↑</button><button type="button" id="leaderboardDown" aria-label="Scroll rankings down" aria-controls="leaderboardList">↓</button></div></div>
           <a class="leaderboard-next" id="leaderboardNext" href="Megwin_Casino_Leaderboard.html">View full leaderboard ↓</a>
         </section>
         <section id="top-win"><div class="section-heading"><h2>Top Win</h2><button class="view-all" type="button" data-scroll="topWins">Scroll to see more ›</button></div><div class="scroll-row" id="topWins"></div></section>
         <section id="featured"><div class="section-heading"><h2>Featured Games</h2><div class="featured-controls"><button type="button" id="featuredPrev" aria-label="Previous featured games" aria-controls="featuredGames">‹</button><button type="button" id="featuredNext" aria-label="Next featured games" aria-controls="featuredGames">›</button></div></div><div class="featured-strip" id="featuredGames" role="region" aria-label="Featured games" tabindex="0"></div></section>
-        <section><div class="section-heading"><h2>Slots</h2><a class="view-all" href="#slots">View All ›</a></div><div class="feature-grid" id="featureGames"></div></section>
-        <section id="slots"><div class="section-heading"><h2>Slots</h2><button class="view-all" type="button" data-expand="slotGames" aria-expanded="false">View All ›</button></div><div class="game-grid" id="slotGames"></div></section>
+        <section><div class="section-heading"><h2>Slots</h2><div class="featured-controls"><a class="view-all" href="#slots">View All ›</a><button type="button" data-slot-scroll="featureGames" data-direction="-1" aria-label="Previous featured slots" aria-controls="featureGames">‹</button><button type="button" data-slot-scroll="featureGames" data-direction="1" aria-label="Next featured slots" aria-controls="featureGames">›</button></div></div><div class="feature-grid" id="featureGames" role="region" aria-label="Featured slots, scroll for more" tabindex="0"></div></section>
+        <section id="slots"><div class="section-heading"><h2>Slots</h2><div class="featured-controls"><button class="view-all" type="button" data-expand="slotGames" aria-expanded="false">View All ›</button><button type="button" data-slot-scroll="slotGames" data-direction="-1" aria-label="Previous slots" aria-controls="slotGames">‹</button><button type="button" data-slot-scroll="slotGames" data-direction="1" aria-label="Next slots" aria-controls="slotGames">›</button></div></div><div class="game-grid" id="slotGames" role="region" aria-label="Slots, scroll for more" tabindex="0"></div></section>
         <section id="hot"><div class="section-heading"><h2>Hot</h2><button class="view-all" type="button" data-expand="hotGames" aria-expanded="false">View All ›</button></div><div class="game-grid" id="hotGames"></div></section>
         <section id="new"><div class="section-heading"><h2>New Releases</h2><button class="view-all" type="button" data-expand="newGames" aria-expanded="false">View All ›</button></div><div class="game-grid" id="newGames"></div></section>
         <section id="providers"><div class="section-heading"><h2>Our Providers</h2><button class="view-all" type="button" data-scroll="providerGrid">View All ›</button></div><div class="providers" id="providerGrid"></div></section>
@@ -345,6 +393,8 @@
         <section class="trends" aria-label="Hot and cold games"><div class="trend"><div class="trend-head"><h2>HOT!</h2><span>🔥</span></div><p>Impressive winning streak in the last 30 minutes.</p><div id="hotTrends"></div></div><div class="trend cold"><div class="trend-head"><h2>COLD!</h2><span>❄️</span></div><p>Impressive winning streak in the last 30 minutes.</p><div id="coldTrends"></div></div></section>
         <section class="jackpot" id="jackpot"><div class="jackpot-summary"><h2>Jackpot</h2><p>Total co. jackpot</p><img src="https://www-test1-mx.helix.city/assets/jackpot-chest-figma-CTZJQuCd.png" alt=""><strong>62,408.56 R$</strong></div><div class="mini-games" id="jackpotGames"></div><button class="view-all jackpot-more" type="button" data-demo="Jackpot games">30<br>Eligible games ›</button></section>
         <section class="drops" aria-label="Dual Drop jackpots"><div class="drop-banner wide"><div class="drop-brand">Dual Drop<small>JACKPOTS</small></div><div class="mini-games" id="dropWide"></div><button class="view-all" type="button" data-demo="Dual Drop games">Eligible games ›</button></div><div class="drop-banner"><div class="drop-brand">Dual Drop<small>JACKPOTS</small></div><div class="mini-games" id="dropOne"></div><button class="view-all" type="button" data-demo="Dual Drop games">Eligible games ›</button></div><div class="drop-banner"><div class="drop-brand">Dual Drop<small>JACKPOTS</small></div><div class="mini-games" id="dropTwo"></div><button class="view-all" type="button" data-demo="Dual Drop games">Eligible games ›</button></div></section>
+        </div>
+        <div id="gameDetail" hidden></div>
         <footer><img class="logo" src="https://www-test1-mx.helix.city/img/logo/main.dark.svg" alt="MEGWIN"><div class="footer-columns"><div><h3>Sports</h3><a href="#lobby">Promotions</a><a href="#lobby">Sports</a><a href="#lobby">In-Play</a><a href="#lobby">Top Events</a><a href="#lobby">Upcoming</a></div><div><h3>Casino</h3><a href="#top10">Top 10</a><a href="#new">New</a><a href="#slots">Slots</a><a href="#providers">Live Casino</a></div><div><h3>Support</h3><a href="#lobby">Affiliates</a><a href="#lobby">Deposits</a><a href="#lobby">Withdrawals</a><a href="#lobby">Help</a><a href="#lobby">Contact Us</a></div><div><h3>About</h3><a href="#lobby">Responsible Gaming</a><a href="#lobby">Privacy Policy</a><a href="#lobby">Terms of Use</a></div></div><h3>Community</h3><div class="socials"><span>♪</span><span>▶</span><span>f</span><span>𝕏</span><span>◎</span></div><div class="payments"><span>VISA</span><span>●●</span><span>SPEI</span><span>OXXO</span><span>7-ELEVEN</span><span>Transfer</span><span>Bank</span><span>Payment</span></div><div class="legal">Demo casino homepage. Game artwork, rankings, balances and jackpot values are examples and are not connected to real games or transactions. Please play responsibly. 18+.</div></footer>
       </div>
     </main>
@@ -377,7 +427,7 @@
     const favorites = new Set();
     const gameCard = (index, options = {}) => {
       const game = games[index];
-      return `<article class="game-card ${options.className || ""}" ${options.hidden ? "hidden" : ""}><button class="game-open" type="button" data-game="${index}" aria-label="Play ${escapeHTML(game.name)}"><img src="${game.image}" alt="${escapeHTML(game.name)}" loading="lazy"><span class="game-name-fallback">${escapeHTML(game.name)}</span></button>${options.tag ? `<span class="game-tag ${options.tag === "NEW" ? "new" : ""}">${options.tag}</span>` : ""}<button class="favorite" type="button" data-favorite="${index}" aria-label="Favourite ${escapeHTML(game.name)}" aria-pressed="${favorites.has(index)}">${favorites.has(index) ? "★" : "☆"}</button><span class="game-count">♟ 1,238</span></article>`;
+      return `<article class="game-card ${options.className || ""}" ${options.hidden ? "hidden" : ""}><button class="game-open" type="button" data-game="${index}" aria-label="View details for ${escapeHTML(game.name)}"><img src="${game.image}" alt="${escapeHTML(game.name)}" loading="lazy"><span class="game-name-fallback">${escapeHTML(game.name)}</span></button>${options.tag ? `<span class="game-tag ${options.tag === "NEW" ? "new" : ""}">${options.tag}</span>` : ""}<button class="favorite" type="button" data-favorite="${index}" aria-label="Favourite ${escapeHTML(game.name)}" aria-pressed="${favorites.has(index)}">${favorites.has(index) ? "★" : "☆"}</button><span class="game-count">♟ 1,238</span></article>`;
     };
     const list = (id, indexes, options = {}) => {
       document.getElementById(id).innerHTML = indexes.map((index, i) => gameCard(index, { tag:options.tag, className:`${i >= (options.limit || indexes.length) ? "extra " : ""}${options.featured && i === 0 ? "featured" : ""}`, hidden:i >= (options.limit || indexes.length) })).join("");
@@ -410,8 +460,26 @@
     featuredStrip.addEventListener("scroll", updateFeaturedControls);
     window.addEventListener("resize", updateFeaturedControls);
     updateFeaturedControls();
-    list("featureGames", [0,1,2,3]);
-    list("slotGames", [0,10,1,2,3,4,5,13,14,15,16,17,7,8,9], { featured:true, limit:9 });
+    list("featureGames", [0,1,2,3,4,5,10,13]);
+    list("slotGames", [0,10,1,2,3,4,5,13,14,15,16,17,7,8,9], { featured:true, limit:13 });
+    function updateSlotControls(id) {
+      const strip = document.getElementById(id);
+      document.querySelectorAll(`[data-slot-scroll="${id}"]`).forEach(button => {
+        button.disabled = Number(button.dataset.direction) < 0
+          ? strip.scrollLeft <= 1
+          : strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
+      });
+    }
+    ["featureGames", "slotGames"].forEach(id => {
+      const strip = document.getElementById(id);
+      strip.addEventListener("scroll", () => updateSlotControls(id));
+      window.addEventListener("resize", () => updateSlotControls(id));
+      updateSlotControls(id);
+    });
+    document.querySelectorAll("[data-slot-scroll]").forEach(button => button.addEventListener("click", () => {
+      const strip = document.getElementById(button.dataset.slotScroll);
+      strip.scrollBy({ left:Number(button.dataset.direction) * strip.clientWidth * 0.75, behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+    }));
     list("hotGames", [6,7,8,9,13,14,15,16,17,3,4,5,0,1,2,10,11,12], { tag:"HOT", limit:12 });
     list("newGames", [13,14,15,16,17,4,5,3,7,8,9,10], { tag:"NEW", limit:6 });
     const providers = ["PG SOFT","JILI","JDB","PRAGMATIC","nolimit","BNG","PG SOFT","JILI","JDB","JDB","TURBO","BNG","nolimit","PRAGMATIC","TURBO","JDB","nolimit","BNG","SPRIBE","EVOPLAY","HABANERO"];
@@ -458,11 +526,21 @@
         return `<div class="leaderboard-row"><span class="rank-medal">${rank}</span><span class="player-avatar" aria-hidden="true">${escapeHTML(name.slice(0, 2).toUpperCase())}</span><span class="leaderboard-player">${escapeHTML(name)}</span><strong class="leaderboard-prize">${money(prizeFor(rank))}</strong></div>`;
       }).join("");
       list.scrollTop = 0;
+      updateLeaderboardScrollControls();
       document.getElementById("myRank").textContent = "#28";
       document.getElementById("myPrize").textContent = money(prizeFor(28));
       document.getElementById("leaderboardNext").href = `Megwin_Casino_Leaderboard.html?period=${period === "monthly" ? "monthly" : "weekly"}`;
     }
     renderLeaderboard("weekly");
+    function updateLeaderboardScrollControls() {
+      const list = document.getElementById("leaderboardList");
+      document.getElementById("leaderboardPrev").disabled = list.scrollTop <= 0;
+      document.getElementById("leaderboardDown").disabled = list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
+    }
+    const leaderboardList = document.getElementById("leaderboardList");
+    leaderboardList.addEventListener("scroll", updateLeaderboardScrollControls);
+    document.getElementById("leaderboardPrev").addEventListener("click", () => leaderboardList.scrollBy({ top:-leaderboardList.clientHeight }));
+    document.getElementById("leaderboardDown").addEventListener("click", () => leaderboardList.scrollBy({ top:leaderboardList.clientHeight }));
     const trends = (id, indexes) => { document.getElementById(id).innerHTML = indexes.map(index => `<div class="trend-item"><img src="${games[index].image}" alt="" loading="lazy"><div><small>iGaming</small><strong>${escapeHTML(games[index].name)}</strong><b>● 595.52 %</b></div></div>`).join(""); };
     trends("hotTrends", [6,10,13]); trends("coldTrends", [7,10,9]);
     const miniGames = (id, indexes) => { document.getElementById(id).innerHTML = indexes.map(index => `<div class="mini-game">${gameCard(index)}<span>${escapeHTML(games[index].name)}</span></div>`).join(""); };
@@ -484,6 +562,46 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
     }
+    const lobbyContent = document.getElementById("lobbyContent");
+    const gameDetail = document.getElementById("gameDetail");
+    let lobbyScroll = 0;
+    function renderRoute() {
+      const match = location.hash.match(/^#game=(\d+)$/);
+      const index = match ? Number(match[1]) : -1;
+      const game = games[index];
+      const wasDetail = !gameDetail.hidden;
+      lobbyContent.hidden = Boolean(game);
+      gameDetail.hidden = !game;
+      document.title = game ? `${game.name} | MEGWIN Casino` : "MEGWIN | Casino";
+      if (!game) {
+        if (wasDetail) window.scrollTo({ top:lobbyScroll, behavior:"instant" });
+        return;
+      }
+      const provider = game.image.includes("/pragmatic/") ? "Pragmatic Play" : game.image.includes("/tada/") ? "TaDa Gaming" : game.image.includes("/aviator/") ? "Spribe" : "Caleta Gaming";
+      const recommendations = games.map((_, i) => i).filter(i => i !== index).slice(0, 12);
+      gameDetail.innerHTML = `<div class="detail">
+        <div class="detail-top"><button class="detail-back" type="button" data-detail-back aria-label="Back to previous page">‹</button><button class="detail-action" type="button" data-favorite="${index}" aria-label="Favourite ${escapeHTML(game.name)}" aria-pressed="${favorites.has(index)}">${favorites.has(index) ? "★" : "☆"}</button><button class="detail-action" type="button" data-detail-share aria-label="Share game">↗</button></div>
+        <div class="detail-intro"><div class="detail-art"><img src="${game.image}" alt="${escapeHTML(game.name)}"><span class="game-count">♟ 1,238</span></div><div class="detail-copy"><h1>${escapeHTML(game.name)}</h1><div class="detail-provider">${provider}</div><p class="detail-description">Explore ${escapeHTML(game.name)} in the casino. This is a demonstration game detail page.</p></div></div>
+        <div class="detail-metrics"><div class="detail-metric">Minimum bet ⓘ<strong>◉</strong>R$ 0.20</div><div class="detail-metric">RTP ⓘ<strong>◔</strong>96.75%</div><div class="detail-metric">Volatility ⓘ<strong>▥</strong>Medium</div></div>
+        <button class="detail-play" type="button" data-demo="${escapeHTML(game.name)} Real Play">Real Play</button>
+        <div class="detail-volatility"><div>📈 &nbsp;Paid Today ⓘ<strong>R$ 1,245,678.90</strong><small>Example amount paid today</small></div><div>◀ &nbsp;Actual RTP ⓘ<strong>96.72%</strong><small>Example return based on sample bets</small></div></div>
+        <details class="detail-statistics"><summary><span aria-hidden="true">📊</span><span><b>Game Statistics</b><small>View game performance and big winners</small></span></summary><div class="detail-statistics-body">Statistics and big winners are not connected in this demo.</div></details>
+        <p class="detail-demo-note">Example values only; not live game statistics.</p>
+        <section class="detail-recommended"><div class="section-heading"><h2>Juegos Recomendados</h2><button class="view-all" type="button" data-expand="detailRecommendations" aria-expanded="false">View All ›</button></div><div class="game-grid" id="detailRecommendations">${recommendations.map((i, position) => gameCard(i, { className:position >= 6 ? "extra" : "", hidden:position >= 6 })).join("")}</div></section>
+        <section><div class="section-heading"><h2>Our Providers</h2><a class="view-all" href="#providers">View all ›</a></div><div class="providers">${providers.slice(0, 8).map(name => `<button class="provider" type="button" data-demo="${name}">${name}</button>`).join("")}</div></section>
+      </div>`;
+      window.scrollTo({ top:0, behavior:"instant" });
+    }
+    function openGame(index) {
+      if (!games[index]) return;
+      if (gameDetail.hidden) lobbyScroll = window.scrollY;
+      if (!dialog.hidden) closeSearch();
+      history.pushState({ casinoDetail:true }, "", `#game=${index}`);
+      renderRoute();
+    }
+    window.addEventListener("popstate", renderRoute);
+    window.addEventListener("hashchange", renderRoute);
+    renderRoute();
     function renderSearch() {
       const query = searchInput.value.trim().toLowerCase();
       const matches = games.map((game, index) => ({ game, index })).filter(({ game, index }) => game.name.toLowerCase().includes(query) && (!favoritesOnly || favorites.has(index)));
@@ -528,23 +646,48 @@
         return;
       }
       const game = event.target.closest("[data-game]");
-      if (game) { showToast(games[Number(game.dataset.game)].name); return; }
+      if (game) { openGame(Number(game.dataset.game)); return; }
+      if (event.target.closest("[data-detail-back]")) {
+        if (history.state?.casinoDetail) history.back();
+        else { history.replaceState(null, "", location.pathname + location.search + "#lobby"); renderRoute(); }
+        return;
+      }
+      if (event.target.closest("[data-detail-share]")) {
+        if (!navigator.clipboard?.writeText) { showToast("Copy the address bar link to share"); return; }
+        navigator.clipboard.writeText(location.href).then(() => showToast("Game link copied"), () => showToast("Could not copy link; copy it from the address bar"));
+        return;
+      }
       const expander = event.target.closest("[data-expand]");
       if (expander) {
         const expanded = expander.getAttribute("aria-expanded") !== "true";
         document.querySelectorAll(`#${expander.dataset.expand} .extra`).forEach(item => { item.hidden = !expanded; });
         expander.setAttribute("aria-expanded", String(expanded));
         expander.textContent = expanded ? "Show Less ⌃" : "View All ›";
+        if (expander.dataset.expand === "slotGames") updateSlotControls("slotGames");
         return;
       }
       const open = event.target.closest("[data-open-search], [data-open-favorites]");
       if (open) { event.preventDefault(); openSearch(open.hasAttribute("data-open-favorites")); return; }
+      const anchor = event.target.closest('a[href^="#"]');
+      if (anchor && !gameDetail.hidden) {
+        const target = document.getElementById(anchor.getAttribute("href").slice(1));
+        if (target) {
+          event.preventDefault();
+          history.pushState(null, "", anchor.getAttribute("href"));
+          renderRoute();
+          target.scrollIntoView();
+          return;
+        }
+      }
       const category = event.target.closest(".category");
       if (category) document.querySelectorAll(".category").forEach(item => item.classList.toggle("active", item === category));
       const scroll = event.target.closest("[data-scroll]");
       if (scroll) document.getElementById(scroll.dataset.scroll).scrollBy({ left:500, behavior:"smooth" });
       const go = event.target.closest("[data-go]");
-      if (go) document.getElementById(go.dataset.go).scrollIntoView({ behavior:"smooth" });
+      if (go) {
+        if (!gameDetail.hidden) { history.pushState(null, "", `#${go.dataset.go}`); renderRoute(); }
+        document.getElementById(go.dataset.go).scrollIntoView({ behavior:"smooth" });
+      }
       const demo = event.target.closest("[data-demo]");
       if (demo) showToast(demo.dataset.demo);
     });
