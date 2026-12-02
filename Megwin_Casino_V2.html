@@ -164,7 +164,8 @@
     .activity-tabs button[aria-pressed="true"] { background:#00d862; color:#062514; font-weight:700; }
     .activity-columns { display:flex; justify-content:space-between; padding:0 5px 7px; color:#c4c6ca; font-size:10px; font-weight:700; }
     .activity-list { display:grid; }
-    .activity-row { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:48px; padding:5px; border-top:1px solid #34363a; }
+    .activity-row { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:48px; padding:5px; border:0; border-top:1px solid #34363a; background:none; text-align:left; }
+    .activity-row:hover { background:#ffffff0a; }
     .activity-game { display:flex; align-items:center; gap:8px; min-width:0; }
     .activity-game img { flex:none; width:36px; height:36px; border-radius:6px; object-fit:cover; }
     .activity-game-info { display:grid; min-width:0; gap:2px; }
@@ -175,6 +176,28 @@
     .activity-result.negative { color:#d5d7db; }
     .activity-result small { display:block; margin-top:1px; color:#aeb0b6; font-size:10px; font-weight:400; }
     .activity-footnote { margin:8px 5px 0; padding-top:7px; border-top:1px solid #34363a; color:#c1c3c6; font-size:10px; text-align:center; }
+    .activity-detail-dialog { width:min(440px,calc(100% - 24px)); max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow:auto; padding:22px; border:1px solid #33405c; border-radius:20px; background:#0f182a; color:#f4f4f5; }
+    .activity-detail-dialog::backdrop { background:#000b; }
+    .activity-detail-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .activity-detail-head h2 { margin:0; font-size:22px; }
+    .activity-detail-close { border:0; background:none; color:#fff; font-size:24px; }
+    .activity-detail-game { display:flex; align-items:center; gap:14px; margin:18px 0; }
+    .activity-detail-game img { flex:none; width:90px; height:90px; border-radius:9px; object-fit:cover; }
+    .activity-detail-game h3 { margin:0; font-size:19px; line-height:1.2; }
+    .activity-detail-provider { margin-top:3px; color:#aeb7ca; font-size:11px; font-weight:700; text-transform:uppercase; }
+    .activity-detail-player { margin-top:14px; font-size:16px; }
+    .activity-detail-result { padding:16px 0; border-top:1px solid #394258; border-bottom:1px solid #394258; text-align:center; }
+    .activity-detail-result > strong { display:block; color:#a3ff23; font-size:clamp(25px,7vw,38px); line-height:1.2; }
+    .activity-detail-result > strong.negative { color:#f4f4f5; }
+    .activity-detail-multiplier { display:inline-block; margin-top:8px; padding:4px 12px; border:1px solid #5b8930; border-radius:20px; color:#c5ccda; background:#1b2c25; }
+    .activity-detail-multiplier b { color:#a3ff23; }
+    .activity-detail-amounts { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:14px 0; border-bottom:1px solid #394258; }
+    .activity-detail-amounts > div + div { padding-left:12px; border-left:1px solid #394258; }
+    .activity-detail-amounts span,.activity-detail-date span { display:block; color:#aeb7ca; }
+    .activity-detail-amounts strong { display:block; margin-top:4px; font-size:18px; }
+    .activity-detail-date { display:flex; justify-content:space-between; gap:10px; padding:14px 0; }
+    .activity-detail-play { width:100%; padding:13px; border:0; border-radius:12px; background:#a3ff23; color:#101710; font-size:17px; font-weight:700; }
+    .activity-detail-note { margin:10px 0 0; color:#aeb7ca; font-size:11px; text-align:center; }
     .rank-scroll { height:196px; overflow-y:auto; border-radius:7px; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#6f7479 #222; }
     .rank-table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; background:#1b1c1e; font-size:12px; }
     .rank-table th,.rank-table td { padding:0 14px; border-bottom:1px solid #2c2d30; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -503,6 +526,7 @@
   </div>
   <nav class="mobile-nav" aria-label="Mobile navigation"><button type="button" data-go="lobby"><span>⌂</span>Home</button><button type="button" data-go="top10"><span>♜</span>Popular</button><button class="active" type="button" data-go="lobby"><span>▦</span>Casino</button><button type="button" data-open-search><span>⌕</span>Search</button><button type="button" data-demo="Account"><span>◉</span>Account</button></nav>
   <div class="dialog-backdrop" id="searchDialog" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle">Search games</h2><button class="icon-button" type="button" id="closeDialog" aria-label="Close">✕</button></div><input class="search-input" id="searchInput" type="search" placeholder="Search games" aria-label="Search games"><div class="search-results" id="searchResults"></div></div></div>
+  <dialog class="activity-detail-dialog" id="activityDetailDialog" aria-labelledby="activityDetailTitle"></dialog>
   <div class="toast" id="toast" role="status" hidden></div>
   <script>
     const games = [
@@ -708,28 +732,29 @@
     trends("hotTrends", [6,10,13]); trends("coldTrends", [7,10,9]);
     const casinoActivity = {
       "big-wins":[
-        { game:2, player:"lu***82", result:1100, multiplier:"x12.00" },
-        { game:1, player:"ma***17", result:850, multiplier:"x18.00" },
-        { game:6, player:"jo***63", result:720, multiplier:"x4.60" },
-        { game:2, player:"an***49", result:650, multiplier:"x7.50" },
-        { game:0, player:"ro***25", result:520, multiplier:"x11.40" }
+        { game:2, player:"lu***82", stake:100, payout:1200, time:"17/11/2026 · 14:32" },
+        { game:1, player:"ma***17", stake:50, payout:900, time:"17/11/2026 · 14:25" },
+        { game:6, player:"jo***63", stake:200, payout:920, time:"17/11/2026 · 14:16" },
+        { game:2, player:"an***49", stake:100, payout:750, time:"17/11/2026 · 14:08" },
+        { game:0, player:"ro***25", stake:50, payout:570, time:"17/11/2026 · 13:55" }
       ],
       "all-bets":[
-        { game:1, player:"pap***31", result:-50, multiplier:"x0.00" },
-        { game:2, player:"lu***82", result:150, multiplier:"x2.50" },
-        { game:6, player:"jo***63", result:-50, multiplier:"x0.75" },
-        { game:1, player:"ma***17", result:0, multiplier:"x1.00" },
-        { game:2, player:"an***49", result:1100, multiplier:"x12.00" }
+        { game:1, player:"pap***31", stake:50, payout:0, time:"17/11/2026 · 14:45" },
+        { game:2, player:"lu***82", stake:100, payout:250, time:"17/11/2026 · 14:42" },
+        { game:6, player:"jo***63", stake:200, payout:150, time:"17/11/2026 · 14:39" },
+        { game:1, player:"ma***17", stake:100, payout:100, time:"17/11/2026 · 14:36" },
+        { game:2, player:"an***49", stake:100, payout:1200, time:"17/11/2026 · 14:32" }
       ]
     };
     function renderCasinoActivity(mode) {
       document.querySelectorAll("[data-activity]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.activity === mode)));
-      document.getElementById("casinoActivityList").innerHTML = casinoActivity[mode].map(record => {
+      document.getElementById("casinoActivityList").innerHTML = casinoActivity[mode].map((record, index) => {
         const game = games[record.game];
-        const amount = `$${Math.abs(record.result).toLocaleString("en-US")}`;
-        const result = record.result > 0 ? `+${amount}` : record.result < 0 ? `-${amount}` : "$0";
-        const resultClass = record.result > 0 ? "positive" : record.result < 0 ? "negative" : "";
-        return `<div class="activity-row"><div class="activity-game"><img src="${game.image}" alt="" loading="lazy"><div class="activity-game-info"><strong>${escapeHTML(game.name)}</strong><small>${escapeHTML(record.player)}</small></div></div><div class="activity-result ${resultClass}">${result}<small>${record.multiplier}</small></div></div>`;
+        const net = record.payout - record.stake;
+        const amount = `$${Math.abs(net).toLocaleString("en-US")}`;
+        const result = net > 0 ? `+${amount}` : net < 0 ? `-${amount}` : "$0";
+        const resultClass = net > 0 ? "positive" : net < 0 ? "negative" : "";
+        return `<button class="activity-row" type="button" data-activity-record="${index}" data-activity-mode="${mode}"><span class="activity-game"><img src="${game.image}" alt="" loading="lazy"><span class="activity-game-info"><strong>${escapeHTML(game.name)}</strong><small>${escapeHTML(record.player)}</small></span></span><span class="activity-result ${resultClass}">${result}<small>x${(record.payout / record.stake).toFixed(2)} ›</small></span></button>`;
       }).join("");
     }
     document.querySelectorAll("[data-activity]").forEach(button => button.addEventListener("click", () => renderCasinoActivity(button.dataset.activity)));
@@ -737,6 +762,7 @@
     const miniGames = (id, indexes) => { document.getElementById(id).innerHTML = indexes.map(index => `<div class="mini-game">${gameCard(index)}<span>${escapeHTML(games[index].name)}</span></div>`).join(""); };
     miniGames("jackpotGames", [1,12,10,13,2]); miniGames("dropWide", [1,12,10,13,14,2]); miniGames("dropOne", [1,12,10]); miniGames("dropTwo", [1,12,10]);
     const dialog = document.getElementById("searchDialog");
+    const activityDialog = document.getElementById("activityDetailDialog");
     const searchInput = document.getElementById("searchInput");
     const shell = document.querySelector(".shell");
     const menuButton = document.getElementById("menuButton");
@@ -746,6 +772,19 @@
     let favoritesOnly = false;
     let lastFocus;
     let toastTimer;
+    function openActivityDetail(record) {
+      const game = games[record.game];
+      const net = record.payout - record.stake;
+      const money = amount => `${amount.toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 })} MXN`;
+      const result = `${net > 0 ? "+" : net < 0 ? "-" : ""}${money(Math.abs(net))}`;
+      activityDialog.innerHTML = `<div class="activity-detail-head"><h2 id="activityDetailTitle">Bet details</h2><button class="activity-detail-close" type="button" data-activity-close aria-label="Close bet details" autofocus>✕</button></div>
+        <div class="activity-detail-game"><img src="${game.image}" alt=""><div><h3>${escapeHTML(game.name)}</h3><div class="activity-detail-provider">${escapeHTML(gameProvider(game))}</div><div class="activity-detail-player">◉ &nbsp;${escapeHTML(record.player)}</div></div></div>
+        <div class="activity-detail-result"><b>Net result</b><strong class="${net < 0 ? "negative" : ""}">${result}</strong><span class="activity-detail-multiplier">Return multiplier <b>${(record.payout / record.stake).toFixed(2)}×</b></span></div>
+        <div class="activity-detail-amounts"><div><span>Bet</span><strong>${money(record.stake)}</strong></div><div><span>Total return</span><strong>${money(record.payout)}</strong></div></div>
+        <div class="activity-detail-date"><span>Date and time</span><time>${escapeHTML(record.time)}</time></div>
+        <button class="activity-detail-play" type="button" data-game="${record.game}">Enter game &nbsp; →</button><p class="activity-detail-note">Demo data · Game opens in preview</p>`;
+      activityDialog.showModal();
+    }
     function showToast(message) {
       const toast = document.getElementById("toast");
       toast.textContent = `${message} — demo only.`;
@@ -786,6 +825,7 @@
       history.replaceState({ ...history.state, scrollY:window.scrollY }, "", location.href);
     }
     function renderRoute() {
+      if (activityDialog.open) activityDialog.close();
       const match = location.hash.match(/^#game=(\d+)$/);
       const index = match ? Number(match[1]) : -1;
       const game = games[index];
@@ -878,6 +918,12 @@
     mobileMenu.addEventListener("change", resetMenuForViewport);
     wideMenu.addEventListener("change", resetMenuForViewport);
     document.addEventListener("click", event => {
+      const activityRecord = event.target.closest("[data-activity-record]");
+      if (activityRecord) {
+        openActivityDetail(casinoActivity[activityRecord.dataset.activityMode][Number(activityRecord.dataset.activityRecord)]);
+        return;
+      }
+      if (event.target.closest("[data-activity-close]")) { activityDialog.close(); return; }
       const sideLink = event.target.closest("#casinoMenu .side-link");
       if (sideLink) {
         document.querySelectorAll("#casinoMenu .side-link").forEach(link => link.classList.toggle("active", link === sideLink));
@@ -981,7 +1027,8 @@
     dialog.addEventListener("click", event => { if (event.target === dialog) closeSearch(); });
     document.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
-      if (!dialog.hidden) closeSearch();
+      if (activityDialog.open) { event.preventDefault(); activityDialog.close(); }
+      else if (!dialog.hidden) closeSearch();
       else if (mobileMenu.matches && menuButton.getAttribute("aria-expanded") === "true") { setMenu(false); menuButton.focus(); }
     });
     searchInput.addEventListener("input", renderSearch);
