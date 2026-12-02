@@ -1730,7 +1730,8 @@
       saveState(STORE_KYC_DRAFT, validatorKycDraft);
       saveState(STORE_KYC_PUBLISHED, validatorKycPublished);
 
-      const thirdPartyTagRows = [
+      const THIRD_PARTY_TAG_STORE = "megwin_admin_third_party_tags_v1";
+      const thirdPartyTagRows = loadState(THIRD_PARTY_TAG_STORE, [
         {
           id: 1,
           vendor: "PG",
@@ -1907,7 +1908,7 @@
           updatedAt: "2026-09-24 08:30:00",
           updatedBy: "Admin",
         },
-      ];
+      ]);
       const thirdPartyTagPagination = {
         page: 1,
         pageSize: 10,
@@ -2687,6 +2688,18 @@
             `;
       }
 
+      const thirdPartyTagFields = [
+        ["id", "Id"],
+        ["vendor", "Vender"],
+        ["gameId", "Game Id"],
+        ["gameName", "Game Name"],
+        ["tagsName", "Tags Name"],
+        ["createdAt", "Create at"],
+        ["createdBy", "Create"],
+        ["updatedAt", "Update at"],
+        ["updatedBy", "Update"],
+      ];
+
       function thirdPartyTagsPageHtml() {
         const vendors = [...new Set(thirdPartyTagRows.map((row) => row.vendor))].sort();
         const tags = [...new Set(thirdPartyTagRows.flatMap((row) => row.tagsName.split(",").map((tag) => tag.trim()).filter(Boolean)))].sort();
@@ -2719,7 +2732,13 @@
                 <div class="panel">
                     <div class="panel-head">
                         <h2>ThirdParty Tags</h2>
-                        <span style="font-size:12px;color:#667085">Total: <span id="thirdPartyTagTotal">${thirdPartyTagPagination.rows.length}</span></span>
+                        <div class="game-list-toolbar">
+                            <span style="font-size:12px;color:#667085">Total: <span id="thirdPartyTagTotal">${thirdPartyTagPagination.rows.length}</span></span>
+                            <input class="game-list-file" type="file" accept=".csv,text/csv" data-third-party-tag-import>
+                            <button class="btn import" type="button" data-third-party-tag-action="import" title="Import Excel-compatible CSV">⇧ Import Excel</button>
+                            <button class="btn release" type="button" data-third-party-tag-action="release" title="Export filtered records">⬇ Export Release</button>
+                            <button class="btn preview" type="button" data-third-party-tag-action="preview" title="Export filtered records">⬇ Export Preview</button>
+                        </div>
                     </div>
                     <div class="table-wrap">
                         <table class="table third-party-tags-table">
@@ -2781,6 +2800,98 @@
         $("#thirdPartyTagNameFilter").open = false;
         thirdPartyTagPagination.page = 1;
         renderThirdPartyTagTable();
+      }
+
+      function updateThirdPartyTagSelection() {
+        const all = content.querySelector("[data-third-party-tag-all]");
+        const options = [...content.querySelectorAll("[data-third-party-tag-option]")];
+        const tags = options.filter((input) => input.checked).map((input) => input.value);
+        all.checked = options.length > 0 && tags.length === options.length;
+        all.indeterminate = tags.length > 0 && !all.checked;
+        $("#thirdPartyTagNameSummary").textContent = !tags.length || all.checked ? "All" : tags.join(", ");
+      }
+
+      function importThirdPartyTagsCsv(file) {
+        if (!/\.csv$/i.test(file.name)) {
+          toast("Please import an Excel-compatible CSV file (.csv).");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => toast("Unable to read the selected file.");
+        reader.onload = () => {
+          try {
+            const records = parseCsv(String(reader.result || "").replace(/^\uFEFF/, ""));
+            const headers = records.shift()?.map((value) => value.trim().toLowerCase()) || [];
+            const indexOf = (...names) => headers.findIndex((header) => names.includes(header));
+            const columns = {
+              id: indexOf("id"),
+              vendor: indexOf("vender", "vendor"),
+              gameId: indexOf("game id", "gameid"),
+              gameName: indexOf("game name", "gamename"),
+              tagsName: indexOf("tags name", "tagsname"),
+              createdAt: indexOf("create at", "created at"),
+              createdBy: indexOf("create", "created by"),
+              updatedAt: indexOf("update at", "updated at"),
+              updatedBy: indexOf("update", "updated by"),
+            };
+            if ([columns.vendor, columns.gameId, columns.gameName, columns.tagsName].includes(-1)) {
+              throw new Error("CSV must include Vender, Game Id, Game Name, and Tags Name columns.");
+            }
+            const value = (values, key) => (values[columns[key]] || "").trim();
+            if (records.some((values) => !value(values, "vendor") || !value(values, "gameId") || !value(values, "gameName") || !value(values, "tagsName"))) {
+              throw new Error("Vender, Game Id, Game Name, and Tags Name are required for every row.");
+            }
+            const existing = new Set(thirdPartyTagRows.map((row) => String(row.id)));
+            const reserved = new Set(records.map((values) => value(values, "id")).filter(Boolean));
+            let nextId = 1;
+            const added = [];
+            let skipped = 0;
+            records.forEach((values) => {
+              let id = value(values, "id");
+              if (!id) {
+                while (existing.has(String(nextId)) || reserved.has(String(nextId))) nextId++;
+                id = String(nextId++);
+              }
+              if (existing.has(id)) {
+                skipped++;
+                return;
+              }
+              existing.add(id);
+              const timestamp = nowText();
+              added.push({
+                id,
+                vendor: value(values, "vendor"),
+                gameId: value(values, "gameId"),
+                gameName: value(values, "gameName"),
+                tagsName: value(values, "tagsName"),
+                createdAt: value(values, "createdAt") || timestamp,
+                createdBy: value(values, "createdBy") || "Admin",
+                updatedAt: value(values, "updatedAt") || timestamp,
+                updatedBy: value(values, "updatedBy") || "Admin",
+              });
+            });
+            saveState(THIRD_PARTY_TAG_STORE, [...thirdPartyTagRows, ...added]);
+            thirdPartyTagRows.push(...added);
+            if (state.activeTab === "ThirdParty Tags") {
+              const vendor = $("#thirdPartyTagVendorFilter").value;
+              const gameName = $("#thirdPartyTagGameNameFilter").value;
+              const selectedTags = [...content.querySelectorAll("[data-third-party-tag-option]:checked")].map((input) => input.value);
+              const allTags = content.querySelector("[data-third-party-tag-all]").checked;
+              content.innerHTML = thirdPartyTagsPageHtml();
+              $("#thirdPartyTagVendorFilter").value = vendor;
+              $("#thirdPartyTagGameNameFilter").value = gameName;
+              content.querySelectorAll("[data-third-party-tag-option]").forEach((input) => {
+                input.checked = allTags || selectedTags.includes(input.value);
+              });
+              updateThirdPartyTagSelection();
+              applyThirdPartyTagFilter();
+            }
+            toast(`${added.length} tag record(s) imported. ${skipped} duplicate ID(s) skipped.`);
+          } catch (error) {
+            toast(`Import failed: ${error.message}`);
+          }
+        };
+        reader.readAsText(file);
       }
 
       const gameListFields = [
@@ -2921,11 +3032,11 @@
         renderGameListPage();
       }
 
-      function downloadGameListCsv(rows, filename) {
+      function downloadCsv(rows, fields, filename) {
         const csvCell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
         const csv = [
-          gameListFields.map(([, label]) => csvCell(label)).join(","),
-          ...rows.map((row) => gameListFields.map(([key]) => csvCell(row[key])).join(",")),
+          fields.map(([, label]) => csvCell(label)).join(","),
+          ...rows.map((row) => fields.map(([key]) => csvCell(row[key])).join(",")),
         ].join("\r\n");
         const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }));
         const link = document.createElement("a");
@@ -2935,7 +3046,7 @@
         URL.revokeObjectURL(url);
       }
 
-      function parseGameListCsv(text) {
+      function parseCsv(text) {
         const records = [];
         let row = [];
         let cell = "";
@@ -2977,7 +3088,7 @@
         reader.onerror = () => toast("Unable to read the selected file.");
         reader.onload = () => {
           try {
-            const records = parseGameListCsv(String(reader.result || "").replace(/^\uFEFF/, ""));
+            const records = parseCsv(String(reader.result || "").replace(/^\uFEFF/, ""));
             const headers = records.shift()?.map((value) => value.trim().toLowerCase()) || [];
             const indexOf = (...names) => headers.findIndex((header) => names.includes(header));
             const nameIndex = indexOf("game name", "name", "gamename");
@@ -3677,6 +3788,17 @@
           return;
         }
 
+        const thirdPartyTagAction = event.target.closest("[data-third-party-tag-action]");
+        if (thirdPartyTagAction) {
+          const action = thirdPartyTagAction.dataset.thirdPartyTagAction;
+          if (action === "import") {
+            content.querySelector("[data-third-party-tag-import]").click();
+          } else if (action === "release" || action === "preview") {
+            downloadCsv(thirdPartyTagPagination.rows, thirdPartyTagFields, `third-party-tags-${action}.csv`);
+          }
+          return;
+        }
+
         const gameListAction = event.target.closest("[data-game-list-action]");
         if (gameListAction) {
           const action = gameListAction.dataset.gameListAction;
@@ -3687,12 +3809,13 @@
           } else if (action === "import") {
             content.querySelector("[data-game-list-import]").click();
           } else if (action === "release") {
-            downloadGameListCsv(
+            downloadCsv(
               getFilteredGameListRows().filter((row) => row.status === "Enabled"),
+              gameListFields,
               "game-list-release.csv",
             );
           } else if (action === "preview") {
-            downloadGameListCsv(getFilteredGameListRows(), "game-list-preview.csv");
+            downloadCsv(getFilteredGameListRows(), gameListFields, "game-list-preview.csv");
           } else if (action === "close-edit") {
             content.querySelector("[data-game-list-edit-mask]").classList.remove("open");
           } else if (action === "edit") {
@@ -3753,11 +3876,15 @@
           const all = content.querySelector("[data-third-party-tag-all]");
           const options = [...content.querySelectorAll("[data-third-party-tag-option]")];
           if (event.target === all) options.forEach((input) => { input.checked = all.checked; });
-          const tags = options.filter((input) => input.checked)
-            .map((input) => input.value);
-          all.checked = options.length > 0 && tags.length === options.length;
-          all.indeterminate = tags.length > 0 && !all.checked;
-          $("#thirdPartyTagNameSummary").textContent = !tags.length || all.checked ? "All" : tags.join(", ");
+          updateThirdPartyTagSelection();
+          return;
+        }
+
+        const thirdPartyTagImport = event.target.closest("[data-third-party-tag-import]");
+        if (thirdPartyTagImport) {
+          const file = thirdPartyTagImport.files[0];
+          if (file) importThirdPartyTagsCsv(file);
+          thirdPartyTagImport.value = "";
           return;
         }
 
