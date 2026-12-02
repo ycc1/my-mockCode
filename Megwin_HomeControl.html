@@ -4347,7 +4347,7 @@
           const reader = new FileReader();
           reader.onerror = () => toast("Unable to read image");
           reader.onload = () => {
-            if (content.querySelector("#tagsIconFile") !== input) return;
+            if (content.querySelector("#tagsIconFile") !== input || input.files[0] !== file) return;
             tagIcon = String(reader.result);
             renderTagIcon();
           };
@@ -4553,6 +4553,43 @@
         if (numericInput.value !== cleaned) numericInput.value = cleaned;
       });
 
+      content.addEventListener("dragstart", (event) => {
+        const row = event.target.closest("[data-tag-game-id]");
+        if (!row) return;
+        draggedTagGameId = row.dataset.tagGameId;
+        event.dataTransfer.effectAllowed = "move";
+      });
+      content.addEventListener("dragover", (event) => {
+        const row = event.target.closest("[data-tag-game-id]");
+        if (!row || draggedTagGameId === null) return;
+        event.preventDefault();
+        content.querySelectorAll(".tags-binding-row.drag-over").forEach((item) => item.classList.remove("drag-over"));
+        row.classList.add("drag-over");
+      });
+      content.addEventListener("drop", (event) => {
+        const target = event.target.closest("[data-tag-game-id]");
+        const row = currentTag();
+        if (!target || draggedTagGameId === null || !row) return;
+        event.preventDefault();
+        const games = [...row.games].sort((a, b) => Number(b.sort) - Number(a.sort));
+        const from = games.findIndex((game) => String(game.id) === draggedTagGameId);
+        const to = games.findIndex((game) => String(game.id) === target.dataset.tagGameId);
+        if (from >= 0 && to >= 0 && from !== to) {
+          games.splice(to, 0, games.splice(from, 1)[0]);
+          games.forEach((game, index) => { game.sort = games.length - index; });
+          row.games = games;
+          saveState(TAGS_STORE, tagRows);
+          renderTagGames();
+          toast("Game order updated");
+        }
+        draggedTagGameId = null;
+        content.querySelectorAll(".tags-binding-row.drag-over").forEach((item) => item.classList.remove("drag-over"));
+      });
+      content.addEventListener("dragend", () => {
+        draggedTagGameId = null;
+        content.querySelectorAll(".tags-binding-row.drag-over").forEach((item) => item.classList.remove("drag-over"));
+      });
+
       $("#merchantModalClose").addEventListener("click", closeMerchantModal);
       $("#merchantModalCancel").addEventListener("click", closeMerchantModal);
       $("#merchantModalSave").addEventListener("click", saveMerchantModal);
@@ -4629,6 +4666,8 @@
           `Local ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())} (+08:00)`;
       }
 
+      applyPendingTags();
+      scheduleTagChanges();
       renderMenu();
       renderTabs();
       renderContent("Home");
