@@ -1982,8 +1982,8 @@
       };
 
       const TAGS_STORE = "megwin_admin_tags_v1";
-      const tagLayouts = ["Top 10 Row", "Top 10 Full", "1 Big + 4 Small", "4 Small 2 Rows", "4 Small 1 Row", "Rank Game", "Hot / Cold Rank", "Jackpot"];
-      const tagLogoSizes = ["NA", "390x480", "450×345", "640x360"];
+      const tagLayouts = ["Top 10 Row", "Top 10 Full", "1 Big + 4 Small", "4 Small 2 Rows", "4 Small 1 Row", "Rank Game", "Hot / Cold Rank", "Jackpot", "User Leaderboard", "Casino Activity", "Featured Games"];
+      const tagLogoSizes = ["NA", "390x480", "450×345", "640x360", "650x260", "237x150", "424x240"];
       const tagStatisticsLayouts = new Set(["Top 10 Row", "Top 10 Full", "Hot / Cold Rank"]);
       const tagLobbies = [
         { id: 1001, name: "Megwin Main Lobby", country: "Global2", currency: "USD" },
@@ -3314,7 +3314,7 @@
           <td>${escapeHtml(row.id)}</td><td>${row.icon ? `<img class="tags-icon" src="${escapeHtml(row.icon)}" alt="${escapeHtml(row.name)} icon">` : "◇"}</td>
           <td>${escapeHtml(row.name)}${row.pendingChanges ? `<span class="tags-pending">Pending${row.pendingChanges.status ? ` · ${escapeHtml(row.pendingChanges.status)}` : ""} · ${escapeHtml(new Date(row.pendingEffectiveAt).toLocaleString())}</span>` : ""}</td>
           <td>${escapeHtml(row.lobbyName)}</td><td>${escapeHtml(row.layout)}</td>
-          <td><label class="status-switch game-list-status-switch"><input type="checkbox" role="switch" data-tags-status="${escapeHtml(row.id)}" aria-label="Toggle ${escapeHtml(row.name)} status" ${row.status === "Active" ? "checked" : ""}><span class="status-slider"></span></label></td>
+          <td><label class="status-switch game-list-status-switch"><input type="checkbox" role="switch" data-tags-status="${escapeHtml(row.id)}" aria-label="Toggle ${escapeHtml(row.name)} status" ${(row.pendingChanges?.status || row.status) === "Active" ? "checked" : ""}><span class="status-slider"></span></label></td>
           <td>${escapeHtml(row.sort)}</td><td><button class="link-action" type="button" data-tags-action="games" data-id="${escapeHtml(row.id)}">Edit Game</button><button class="link-action" type="button" data-tags-action="edit" data-id="${escapeHtml(row.id)}">Edit</button><button class="link-action remove" type="button" data-tags-action="delete" data-id="${escapeHtml(row.id)}">Delete</button></td></tr>`).join("") : '<tr><td class="empty" colspan="8">No data available</td></tr>'}</tbody></table></div>${paginationHtml("tags", tagsState, rows.length)}`;
       }
 
@@ -3371,10 +3371,9 @@
         if (!tagLayouts.includes(layout) || !tagLogoSizes.includes(fields.get("pcSize")) || !tagLogoSizes.includes(fields.get("h5Size"))) { toast("Please select valid layout and sizes"); return; }
         if (!Number.isInteger(readSize) || readSize < 10 || readSize > 100 || !Number.isInteger(sort) || sort < 0) { toast("Check Read Size and Sort"); return; }
         if (rawDays && (!Number.isInteger(Number(rawDays)) || Number(rawDays) < 1)) { toast("Statistics time must be a positive whole number"); return; }
-        if (tagRows.some((row) => {
-          const current = { ...row, ...(row.pendingChanges || {}) };
-          return String(row.id) !== id && String(current.lobbyId) === String(lobby.id) && current.name.toLowerCase() === name.toLowerCase();
-        })) { toast("Tags Name already exists in this Lobby"); return; }
+        if (tagRows.some((row) => String(row.id) !== id && [row, row.pendingChanges].some((value) =>
+          value && String(value.lobbyId) === String(lobby.id) && value.name?.toLowerCase() === name.toLowerCase()
+        ))) { toast("Tags Name already exists in this Lobby"); return; }
         const values = { name, lobbyId: lobby.id, lobbyName: lobby.name, country: lobby.country, currency: lobby.currency, layout,
           pcSize: fields.get("pcSize"), h5Size: fields.get("h5Size"), readSize, sort, status: fields.get("status"),
           icon: tagIcon, description: String(fields.get("description")).trim(), showGameTagName: fields.get("showGameTagName") === "true",
@@ -3384,15 +3383,15 @@
           if (!row) { toast("Tags data not found"); return; }
           row.pendingChanges = values;
           row.pendingEffectiveAt = nextTagEffectiveAt();
-          toast(`Changes scheduled for ${new Date(row.pendingEffectiveAt).toLocaleString()}`);
         } else {
           tagRows.push({ id: Math.max(2000, ...tagRows.map((row) => Number(row.id) || 0)) + 1, ...values, games: [] });
-          toast("Tags created");
         }
         saveState(TAGS_STORE, tagRows);
         scheduleTagChanges();
         content.querySelector("[data-tags-modal]").classList.remove("open");
         renderTagsTable();
+        const saved = id ? tagRows.find((row) => String(row.id) === id) : null;
+        toast(saved ? `Changes scheduled for ${new Date(saved.pendingEffectiveAt).toLocaleString()}` : "Tags created");
       }
 
       function currentTag() {
