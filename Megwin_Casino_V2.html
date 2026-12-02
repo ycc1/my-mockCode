@@ -131,7 +131,7 @@
     .leaderboard-list::-webkit-scrollbar { width:8px; }
     .leaderboard-list::-webkit-scrollbar-track { border-radius:4px; background:#292124; }
     .leaderboard-list::-webkit-scrollbar-thumb { border-radius:4px; background:#b96b75; }
-    .leaderboard-row { height:60px; display:flex; align-items:center; gap:8px; padding:0 8px; border-top:1px solid #343033; }
+    .leaderboard-row { min-height:60px; display:flex; align-items:center; gap:8px; padding:5px 8px; border-top:1px solid #343033; }
     .leaderboard-row .rank-medal { flex:none; margin:0; }
     .leaderboard-row:nth-child(1) .rank-medal { background:#dca72d; }
     .leaderboard-row:nth-child(2) .rank-medal { background:#919aa7; }
@@ -141,7 +141,7 @@
     .leaderboard-row:nth-child(3n) .player-avatar { background:#786646; }
     .leaderboard-person { display:grid; flex:1; min-width:0; gap:2px; }
     .leaderboard-player { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
-    .leaderboard-meta { display:flex; align-items:center; gap:7px; overflow:hidden; color:#aeb0b6; font-size:9px; white-space:nowrap; }
+    .leaderboard-meta { display:flex; flex-wrap:wrap; align-items:center; gap:2px 7px; color:#aeb0b6; font-size:9px; }
     .leaderboard-wager { color:#ffd45b; }
     .leaderboard-level { color:#c6c8cd; }
     .leaderboard-movement.up { color:#41d1b3; }
@@ -277,6 +277,25 @@
     .detail-metric { padding:0 6px; border-right:1px solid #2b2c2f; color:#d4d5d7; font-size:11px; }
     .detail-metric:last-child { border:0; }
     .detail-metric strong { display:block; margin:4px 0; color:#35d4b8; font-size:22px; }
+    .detail-top3 { position:relative; overflow:hidden; margin-top:14px; padding:14px 18px 10px; border:1px solid #76242e; border-radius:12px; background:radial-gradient(ellipse at 80% 0%,#4a1b22 0,#241518 48%,#171719 100%); }
+    .detail-top3-head { position:relative; display:flex; align-items:flex-start; justify-content:space-between; }
+    .detail-top3-title { margin:0; font-size:17px; letter-spacing:.08em; }
+    .detail-top3-subtitle { margin:2px 0 0; color:#b9adb0; font-size:12px; }
+    .detail-top3-trophy { color:#792d38; font-size:36px; line-height:1; }
+    .detail-top3-players { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:10px 0 8px; }
+    .detail-top3-player { position:relative; display:grid; justify-items:center; align-content:start; min-width:0; padding:0 8px; text-align:center; }
+    .detail-top3-player + .detail-top3-player { border-left:1px solid #51474a; }
+    .detail-top3-avatar { display:grid; place-items:center; width:68px; height:68px; border:3px solid #bdc3cf; border-radius:50%; background:radial-gradient(circle at 35% 25%,#526171,#20262f 72%); box-shadow:0 0 0 3px #111214; font-size:34px; line-height:1; }
+    .detail-top3-player:first-child .detail-top3-avatar { border-color:#f5bd27; background:radial-gradient(circle at 35% 25%,#92712c,#362617 72%); }
+    .detail-top3-player:last-child .detail-top3-avatar { border-color:#d58b51; background:radial-gradient(circle at 35% 25%,#8d5934,#312018 72%); }
+    .detail-top3-crown { position:absolute; top:-11px; z-index:1; color:#ffd239; font-size:21px; text-shadow:0 2px 3px #000; }
+    .detail-top3-name { max-width:100%; overflow:hidden; margin-top:5px; font-size:13px; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
+    .detail-top3-multiplier { color:#e4e5e8; font-size:17px; font-weight:800; }
+    .detail-top3-player:first-child .detail-top3-multiplier { color:#ffd239; }
+    .detail-top3-player:last-child .detail-top3-multiplier { color:#e8b39a; }
+    .detail-top3-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:8px; border-top:1px solid #45383c; color:#bcb9bc; font-size:12px; }
+    .detail-top3-countdown { display:flex; align-items:center; gap:7px; }
+    .detail-top3-view { padding:3px 0; border:0; background:none; color:#ff4055; font-size:12px; font-weight:700; white-space:nowrap; }
     .detail-play { width:100%; margin-top:14px; padding:14px; border:0; border-radius:8px; background:#fff; color:#101112; font-size:15px; font-weight:700; }
     .detail-recommended .game-grid .game-card { aspect-ratio:1 / 1.13; }
     @media (max-width:1100px) {
@@ -361,6 +380,16 @@
       .detail-copy h1 { font-size:18px; line-height:1.2; }
       .detail-tags { gap:9px; margin-top:10px; }
       .detail-tag-chip { padding:5px 9px; font-size:11px; }
+      .detail-top3 { padding:12px 10px 9px; }
+      .detail-top3-title { font-size:15px; }
+      .detail-top3-subtitle { font-size:11px; }
+      .detail-top3-trophy { font-size:30px; }
+      .detail-top3-players { margin:9px 0 7px; }
+      .detail-top3-player { padding:0 4px; }
+      .detail-top3-avatar { width:58px; height:58px; font-size:29px; }
+      .detail-top3-name { font-size:12px; }
+      .detail-top3-multiplier { font-size:15px; }
+      .detail-top3-footer { font-size:11px; }
     }
   </style>
 </head>
@@ -413,15 +442,15 @@
           <div class="leaderboard-head"><h2 id="leaderboardTitle">🏆 Casino Leaderboard</h2><button class="leaderboard-rules" type="button" data-demo="Leaderboard rules">Rules ⓘ</button></div>
           <div class="leaderboard-periods" role="group" aria-label="Leaderboard period"><button type="button" data-period="daily" aria-pressed="false">Daily</button><button type="button" data-period="weekly" aria-pressed="true">Weekly</button><button type="button" data-period="monthly" aria-pressed="false">Monthly</button></div>
           <div class="prize-pool"><span class="prize-trophy" aria-hidden="true">🏆</span><div><small id="prizePeriod"></small><strong id="prizePool"></strong></div><span class="prize-note">Example<br>prize pool</span></div>
-          <div class="leaderboard-columns"><span>Rank / Player · Wagered · VIP / rank change</span><span>Cash prize</span></div>
+          <div class="leaderboard-columns"><span>Rank / Player · Wagered · VIP / changes</span><span>Cash prize</span></div>
           <div class="leaderboard-list" id="leaderboardList" role="region" aria-label="User rankings with wagered turnover and rank movement, scroll to see all 100" tabindex="0"></div>
           <div class="my-rank"><span>My rank <strong id="myRank"></strong></span><span>Current prize <strong id="myPrize"></strong></span></div>
-          <div class="leaderboard-help"><span>Demo data · Turnover updates every 30 seconds · Scroll all 100</span><div class="leaderboard-scroll-controls"><button type="button" id="leaderboardPrev" aria-label="Scroll rankings up" aria-controls="leaderboardList">↑</button><button type="button" id="leaderboardDown" aria-label="Scroll rankings down" aria-controls="leaderboardList">↓</button></div></div>
+          <div class="leaderboard-help"><span>Demo data · Shared sample turnover for all periods, updates every 30 seconds · Scroll all 100</span><div class="leaderboard-scroll-controls"><button type="button" id="leaderboardPrev" aria-label="Scroll rankings up" aria-controls="leaderboardList">↑</button><button type="button" id="leaderboardDown" aria-label="Scroll rankings down" aria-controls="leaderboardList">↓</button></div></div>
           <a class="leaderboard-next" id="leaderboardNext" href="Megwin_Casino_Leaderboard.html">View full leaderboard ↓</a>
         </section>
         <section class="casino-activity" id="casino-activity" aria-labelledby="casinoActivityTitle">
           <div class="activity-head">
-            <div><h2 id="casinoActivityTitle">Casino Activity</h2><p>Net result · MXN ⓘ</p></div>
+            <div><h2 id="casinoActivityTitle">Casino Activity</h2><p>Net result · MXN · Demo data</p></div>
             <div class="activity-tabs" role="group" aria-label="Casino activity filter">
               <button type="button" data-activity="big-wins" aria-pressed="true">Big Wins</button>
               <button type="button" data-activity="all-bets" aria-pressed="false">All Bets</button>
@@ -566,6 +595,7 @@
     let activeLeaderboardPeriod = "weekly";
     let leaderboardTick = 0;
     let previousLeaderboardRanks = new Map();
+    let previousVipLevels = new Map([[1, 4], [20, 5]]);
     function vipTier(turnover) {
       return vipTiers.reduce((level, tier) => turnover >= tier.minimum ? tier : level, vipTiers[0]);
     }
@@ -610,12 +640,17 @@
       const rankedEntries = leaderboardEntries.slice().sort((a,b) => b.turnover - a.turnover || a.id - b.id);
       list.innerHTML = rankedEntries.map((entry, index) => {
         const rank = index + 1;
-        const name = entry.id <= 3 ? leaders[(entry.id - 1 + config.offset) % leaders.length] : `Player${String(entry.id).padStart(3, "0")}`;
+        const name = entry.id <= 3 ? leaders[entry.id - 1] : `Player${String(entry.id).padStart(3, "0")}`;
         const movement = rankMovement(previousLeaderboardRanks.get(entry.id), rank);
+        const tier = vipTier(entry.turnover);
+        const tierIndex = vipTiers.indexOf(tier) + 1;
+        const previousTier = previousVipLevels.get(entry.id);
+        const vipChange = previousTier && previousTier !== tierIndex
+          ? `<span class="leaderboard-movement ${tierIndex > previousTier ? "up" : "down"}">VIP ${tierIndex > previousTier ? "↑" : "↓"} ${previousTier}→${tierIndex}</span>`
+          : "";
         currentRanks.set(entry.id, rank);
-        return `<div class="leaderboard-row"><span class="rank-medal">${rank}</span><span class="player-avatar" aria-hidden="true">${escapeHTML(name.slice(0, 2).toUpperCase())}</span><span class="leaderboard-person"><span class="leaderboard-player">${escapeHTML(name)}</span><span class="leaderboard-meta"><span class="leaderboard-wager">${money(entry.turnover)}</span><span class="leaderboard-level">${vipTier(entry.turnover).label}</span><span class="leaderboard-movement ${movement.className}">${movement.label}</span></span></span><strong class="leaderboard-prize">${money(prizeFor(rank))}</strong></div>`;
+        return `<div class="leaderboard-row"><span class="rank-medal">${rank}</span><span class="player-avatar" aria-hidden="true">${escapeHTML(name.slice(0, 2).toUpperCase())}</span><span class="leaderboard-person"><span class="leaderboard-player">${escapeHTML(name)}</span><span class="leaderboard-meta"><span class="leaderboard-wager">${money(entry.turnover)}</span><span class="leaderboard-level">${tier.label}</span>${vipChange}<span class="leaderboard-movement ${movement.className}">Rank ${movement.label}</span></span></span><strong class="leaderboard-prize">${money(prizeFor(rank))}</strong></div>`;
       }).join("");
-      previousLeaderboardRanks = currentRanks;
       list.scrollTop = Math.min(scrollTop, list.scrollHeight - list.clientHeight);
       updateLeaderboardScrollControls();
       const myRank = currentRanks.get(28);
@@ -626,6 +661,8 @@
     renderLeaderboard("weekly");
     function advanceLeaderboard() {
       leaderboardTick += 1;
+      previousLeaderboardRanks = new Map(leaderboardEntries.slice().sort((a,b) => b.turnover - a.turnover || a.id - b.id).map((entry,index) => [entry.id, index + 1]));
+      previousVipLevels = new Map(leaderboardEntries.map(entry => [entry.id, vipTiers.indexOf(vipTier(entry.turnover)) + 1]));
       leaderboardEntries.forEach(entry => {
         const increase = entry.id <= 3
           ? 25000 + (entry.id - 1) * 100000
@@ -756,6 +793,15 @@
         <div class="detail-top"><button class="detail-back" type="button" data-detail-back aria-label="Back to previous page">‹</button><button class="detail-action" type="button" data-favorite="${index}" aria-label="Favourite ${escapeHTML(game.name)}" aria-pressed="${favorites.has(index)}">${favorites.has(index) ? "★" : "☆"}</button><button class="detail-action" type="button" data-detail-share aria-label="Share game">↗</button></div>
         <div class="detail-intro"><div class="detail-art"><img src="${game.image}" alt="${escapeHTML(game.name)}"><span class="game-count">♟ 1,238</span></div><div class="detail-copy"><h1>${escapeHTML(game.name)}</h1><div class="detail-provider">${provider}</div>${tagGroups.length ? `<div class="detail-tags">${tagGroups.map(([label, tags, category]) => `<div class="detail-tag-group"><b>${label}</b><div class="detail-tag-list">${tags.map(tag => `<span class="detail-tag-chip ${category}">${escapeHTML(tag)}</span>`).join("")}</div></div>`).join("")}</div>` : ""}</div></div>
         <div class="detail-metrics"><div class="detail-metric">Minimum bet ⓘ<strong>◉</strong>R$ 0.20</div><div class="detail-metric">RTP ⓘ<strong>◔</strong>96.75%</div><div class="detail-metric">Volatility ⓘ<strong>▥</strong>Medium</div></div>
+        <section class="detail-top3" aria-labelledby="detailTop3Title">
+          <div class="detail-top3-head"><div><h2 class="detail-top3-title" id="detailTop3Title">TOP 3 · THIS WEEK</h2><p class="detail-top3-subtitle">Highest win multiplier</p></div><span class="detail-top3-trophy" aria-hidden="true">🏆</span></div>
+          <div class="detail-top3-players" aria-label="Top three players this week">
+            <div class="detail-top3-player"><span class="detail-top3-crown" aria-hidden="true">♛</span><span class="detail-top3-avatar" aria-hidden="true">🧔🏻</span><strong class="detail-top3-name">LeoMX</strong><strong class="detail-top3-multiplier">328.50x</strong></div>
+            <div class="detail-top3-player"><span class="detail-top3-avatar" aria-hidden="true">👩🏻‍🦰</span><strong class="detail-top3-name">Sofia88</strong><strong class="detail-top3-multiplier">256.20x</strong></div>
+            <div class="detail-top3-player"><span class="detail-top3-avatar" aria-hidden="true">🤠</span><strong class="detail-top3-name">ElToro</strong><strong class="detail-top3-multiplier">189.75x</strong></div>
+          </div>
+          <div class="detail-top3-footer"><span class="detail-top3-countdown"><span aria-hidden="true">◷</span> Ends in 02d 14h</span><button class="detail-top3-view" type="button" data-demo="${escapeHTML(game.name)} Top 3">View all ›</button></div>
+        </section>
         <button class="detail-play" type="button" data-demo="${escapeHTML(game.name)} Real Play">Real Play</button>
         <section class="detail-recommended"><div class="section-heading"><h2>Juegos Recomendados</h2><button class="view-all" type="button" data-view-all="recommended-${index}">View All ›</button></div><div class="game-grid" id="detailRecommendations">${recommendations.slice(0, 6).map(i => gameCard(i)).join("")}</div></section>
         <section><div class="section-heading"><h2>Our Providers</h2><a class="view-all" href="#providers">View all ›</a></div><div class="providers">${providers.slice(0, 8).map(name => `<button class="provider" type="button" data-demo="${name}">${name}</button>`).join("")}</div></section>
