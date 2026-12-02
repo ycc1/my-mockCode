@@ -1984,6 +1984,7 @@
       const TAGS_STORE = "megwin_admin_tags_v1";
       const tagLayouts = ["Top 10 Row", "Top 10 Full", "1 Big + 4 Small", "4 Small 2 Rows", "4 Small 1 Row", "Rank Game", "Hot / Cold Rank", "Jackpot", "User Leaderboard", "Casino Activity", "Featured Games"];
       const tagLogoSizes = ["NA", "390x480", "450×345", "640x360", "650x260", "237x150", "424x240"];
+      const tagGameImageExtensions = ["jpg", "gif"];
       const tagStatisticsLayouts = new Set(["Top 10 Row", "Top 10 Full", "Hot / Cold Rank"]);
       const tagLobbies = [
         { id: 1001, name: "Megwin Main Lobby", country: "Global2", currency: "USD" },
@@ -2000,6 +2001,7 @@
         { id: 2002, name: "Hot Slots", lobbyId: 1002, lobbyName: "Brazil Casino", country: "Global2", currency: "USD", layout: "1 Big + 4 Small", status: "Active", sort: 2, games: gameListRows.slice(3, 6).map((game, index) => tagGameSnapshot(game, 3 - index)) },
         { id: 2003, name: "Jackpot Zone", lobbyId: 1002, lobbyName: "Brazil Casino", country: "Global2", currency: "USD", layout: "Jackpot", status: "Disabled", sort: 3, games: [] },
       ]);
+      let savedTags = JSON.stringify(tagRows);
       const tagsState = { page: 1, pageSize: 10, filters: { lobby: "", name: "", layout: "", status: "" } };
       const tagGamesState = { page: 1, pageSize: 10, tagId: null, filters: { name: "", type: "", vendor: "" }, selected: new Set() };
       const tagAddGamesState = { page: 1, pageSize: 10, filters: { name: "", type: "", vendor: "" }, selected: new Set() };
@@ -3250,6 +3252,19 @@
         return `<option value="">${placeholder}</option>${tagLobbies.map((lobby) => `<option value="${lobby.id}" ${String(lobby.id) === String(selected) ? "selected" : ""}>${escapeHtml(lobby.name)}</option>`).join("")}`;
       }
 
+      function persistTags() {
+        try {
+          saveState(TAGS_STORE, tagRows);
+          savedTags = JSON.stringify(tagRows);
+          return true;
+        } catch (error) {
+          console.error("Unable to save Tags:", error);
+          tagRows = JSON.parse(savedTags);
+          toast("Unable to save Tags. Check browser storage and try again.");
+          return false;
+        }
+      }
+
       function applyPendingTags() {
         let changed = false;
         tagRows.forEach((row) => {
@@ -3260,7 +3275,7 @@
             changed = true;
           }
         });
-        if (changed) saveState(TAGS_STORE, tagRows);
+        if (changed && !persistTags()) return null;
         return changed;
       }
 
@@ -3269,7 +3284,9 @@
         const times = tagRows.filter((row) => row.pendingChanges).map((row) => Date.parse(row.pendingEffectiveAt)).filter(Number.isFinite);
         if (!times.length) return;
         tagActivationTimer = setTimeout(() => {
-          if (applyPendingTags() && state.activeTab === "Tags") {
+          const changed = applyPendingTags();
+          if (changed === null) return;
+          if (changed && state.activeTab === "Tags") {
             if (tagGamesState.tagId !== null) renderTagGames();
             else renderTagsTable();
           }
@@ -3332,6 +3349,7 @@
           <div class="modal-field"><label for="tagsFormLayout">Layout Style</label><select id="tagsFormLayout" name="layout">${tagLayouts.map((layout) => `<option ${layout === value.layout ? "selected" : ""}>${escapeHtml(layout)}</option>`).join("")}</select></div>
           <div class="modal-field"><label for="tagsFormPcSize">PC Size</label><select id="tagsFormPcSize" name="pcSize">${tagLogoSizes.map((size) => `<option ${size === (value.pcSize || "390x480") ? "selected" : ""}>${escapeHtml(size)}</option>`).join("")}</select></div>
           <div class="modal-field"><label for="tagsFormH5Size">H5 Size</label><select id="tagsFormH5Size" name="h5Size">${tagLogoSizes.map((size) => `<option ${size === (value.h5Size || "390x480") ? "selected" : ""}>${escapeHtml(size)}</option>`).join("")}</select></div>
+          <div class="modal-field"><label for="tagsFormGameImageExtension">Game Image Extension</label><select id="tagsFormGameImageExtension" name="gameImageExtension">${tagGameImageExtensions.map((extension) => `<option value="${extension}" ${extension === (value.gameImageExtension || "jpg") ? "selected" : ""}>${extension}</option>`).join("")}</select><span class="form-note">Game images only; Tags icon upload is configured separately.</span></div>
           <div class="modal-field"><label for="tagsFormReadSize">Read Size</label><input id="tagsFormReadSize" name="readSize" type="number" min="10" max="100" step="1" required value="${escapeHtml(value.readSize ?? 10)}"></div>
           <div class="modal-field" id="tagsStatisticsField"><label for="tagsFormStatisticsDays">Statistics time (days)</label><input id="tagsFormStatisticsDays" name="statisticsDays" type="number" min="1" step="1" value="${escapeHtml(value.statisticsDays ?? "")}"></div>
           <div class="modal-field"><label for="tagsFormShowName">Game Tags Name display</label><select id="tagsFormShowName" name="showGameTagName"><option value="true" ${value.showGameTagName !== false ? "selected" : ""}>On</option><option value="false" ${value.showGameTagName === false ? "selected" : ""}>Off</option></select></div>
@@ -3369,13 +3387,14 @@
         if (!tagIcon && !id) { toast("Please upload Tags Icon"); return; }
         if (!lobby) { toast("Please select Lobby"); return; }
         if (!tagLayouts.includes(layout) || !tagLogoSizes.includes(fields.get("pcSize")) || !tagLogoSizes.includes(fields.get("h5Size"))) { toast("Please select valid layout and sizes"); return; }
+        if (!tagGameImageExtensions.includes(fields.get("gameImageExtension"))) { toast("Please select a valid game image extension"); return; }
         if (!Number.isInteger(readSize) || readSize < 10 || readSize > 100 || !Number.isInteger(sort) || sort < 0) { toast("Check Read Size and Sort"); return; }
         if (rawDays && (!Number.isInteger(Number(rawDays)) || Number(rawDays) < 1)) { toast("Statistics time must be a positive whole number"); return; }
         if (tagRows.some((row) => String(row.id) !== id && [row, row.pendingChanges].some((value) =>
           value && String(value.lobbyId) === String(lobby.id) && value.name?.toLowerCase() === name.toLowerCase()
         ))) { toast("Tags Name already exists in this Lobby"); return; }
         const values = { name, lobbyId: lobby.id, lobbyName: lobby.name, country: lobby.country, currency: lobby.currency, layout,
-          pcSize: fields.get("pcSize"), h5Size: fields.get("h5Size"), readSize, sort, status: fields.get("status"),
+          pcSize: fields.get("pcSize"), h5Size: fields.get("h5Size"), gameImageExtension: fields.get("gameImageExtension"), readSize, sort, status: fields.get("status"),
           icon: tagIcon, description: String(fields.get("description")).trim(), showGameTagName: fields.get("showGameTagName") === "true",
           statisticsDays: tagStatisticsLayouts.has(layout) && rawDays ? Number(rawDays) : "" };
         if (id) {
@@ -3386,7 +3405,7 @@
         } else {
           tagRows.push({ id: Math.max(2000, ...tagRows.map((row) => Number(row.id) || 0)) + 1, ...values, games: [] });
         }
-        saveState(TAGS_STORE, tagRows);
+        if (!persistTags()) return;
         scheduleTagChanges();
         content.querySelector("[data-tags-modal]").classList.remove("open");
         renderTagsTable();
@@ -3487,7 +3506,7 @@
         row.games ||= [];
         let sort = Math.max(0, ...row.games.map((game) => Number(game.sort) || 0));
         games.forEach((game) => row.games.push(tagGameSnapshot(game, ++sort)));
-        saveState(TAGS_STORE, tagRows);
+        if (!persistTags()) { renderTagGames(); return; }
         content.querySelector("[data-tag-add-modal]").classList.remove("open");
         renderTagGames();
         toast(`${games.length} game(s) added`);
@@ -3500,7 +3519,7 @@
         confirmAction(`Remove ${remove.size} selected game(s) from this Tags?`, () => {
           row.games = (row.games || []).filter((game) => !remove.has(String(game.id)));
           remove.forEach((id) => tagGamesState.selected.delete(id));
-          saveState(TAGS_STORE, tagRows);
+          if (!persistTags()) { renderTagGames(); return; }
           renderTagGames();
           toast(`${remove.size} game(s) removed`);
         });
@@ -3534,7 +3553,7 @@
           });
           if (!added && !updated) throw new Error("No valid games were imported; GameID and GameName are required.");
           row.games = games;
-          saveState(TAGS_STORE, tagRows);
+          if (!persistTags()) { renderTagGames(); return; }
           tagGamesState.page = 1;
           if (currentTag() === row) renderTagGames();
           toast(`Import complete: ${added} added, ${updated} updated, ${skipped} skipped`);
@@ -3573,8 +3592,7 @@
         }
 
         if (title === "Tags") {
-          applyPendingTags();
-          scheduleTagChanges();
+          if (applyPendingTags() !== null) scheduleTagChanges();
           tagGamesState.tagId = null;
           tagsState.page = 1;
           tagsState.filters = { lobby: "", name: "", layout: "", status: "" };
@@ -4115,7 +4133,7 @@
             else if (action === "games") openTagGames(row);
             else confirmAction(`Permanently delete Tags "${row.name}"?`, () => {
               tagRows = tagRows.filter((item) => String(item.id) !== String(row.id));
-              saveState(TAGS_STORE, tagRows);
+              if (!persistTags()) { renderTagsTable(); return; }
               scheduleTagChanges();
               renderTagsTable();
               toast("Tags deleted");
@@ -4326,7 +4344,7 @@
           if (!row) { toast("Tags data not found"); return; }
           row.pendingChanges = { ...(row.pendingChanges || {}), status: tagStatus.checked ? "Active" : "Disabled" };
           row.pendingEffectiveAt = nextTagEffectiveAt();
-          saveState(TAGS_STORE, tagRows);
+          if (!persistTags()) { renderTagsTable(); return; }
           scheduleTagChanges();
           renderTagsTable();
           toast(`Status change scheduled for ${new Date(row.pendingEffectiveAt).toLocaleString()}`);
@@ -4388,7 +4406,7 @@
           const value = Number(tagSort.value);
           if (!tagSort.value.trim() || !Number.isInteger(value)) { toast("Sort must be a whole number"); renderTagGames(); return; }
           game.sort = value;
-          saveState(TAGS_STORE, tagRows);
+          if (!persistTags()) { renderTagGames(); return; }
           renderTagGames();
           toast("Game sort updated");
           return;
@@ -4577,7 +4595,7 @@
           games.splice(to, 0, games.splice(from, 1)[0]);
           games.forEach((game, index) => { game.sort = games.length - index; });
           row.games = games;
-          saveState(TAGS_STORE, tagRows);
+          if (!persistTags()) { renderTagGames(); draggedTagGameId = null; return; }
           renderTagGames();
           toast("Game order updated");
         }
@@ -4665,8 +4683,7 @@
           `Local ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())} (+08:00)`;
       }
 
-      applyPendingTags();
-      scheduleTagChanges();
+      if (applyPendingTags() !== null) scheduleTagChanges();
       renderMenu();
       renderTabs();
       renderContent("Home");
