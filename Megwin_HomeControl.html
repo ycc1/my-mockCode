@@ -441,6 +441,19 @@
         min-width: 1080px;
       }
 
+      .tags-table { min-width: 900px; }
+      .tags-icon { width: 40px; height: 40px; border: 1px solid #d6deeb; border-radius: 6px; object-fit: contain; }
+      .tags-pending { display: block; margin-top: 4px; color: #b54708; font-size: 11px; }
+      .tags-modal-field textarea { width: 100%; min-height: 70px; padding: 10px; border: 1px solid #d6deeb; border-radius: 7px; resize: vertical; font: inherit; }
+      [data-tags-form] { display: flex; flex-direction: column; min-height: 0; }
+      #tagsStatisticsField[hidden] { display: none; }
+      .tags-icon-upload { display: flex; align-items: center; gap: 12px; }
+      .tags-icon-upload input { height: auto; padding: 5px; }
+      .tags-binding-sort { width: 75px; padding: 5px; border: 1px solid #d6deeb; border-radius: 5px; }
+      .tags-binding-row[draggable="true"] { cursor: grab; }
+      .tags-binding-row.drag-over td { background: #e8f1ff; }
+      .tags-demo-note { margin: 0 0 12px; color: #667085; font-size: 12px; }
+
       .third-party-tag-list {
         display: flex;
         flex-wrap: wrap;
@@ -1968,9 +1981,38 @@
         applied: { name: "", type: "", provider: "", vendor: "", rtp: "" },
       };
 
+      const TAGS_STORE = "megwin_admin_tags_v1";
+      const tagLayouts = ["Top 10 Row", "Top 10 Full", "1 Big + 4 Small", "4 Small 2 Rows", "4 Small 1 Row", "Rank Game", "Hot / Cold Rank", "Jackpot"];
+      const tagLogoSizes = ["NA", "390x480", "450×345", "640x360"];
+      const tagStatisticsLayouts = new Set(["Top 10 Row", "Top 10 Full", "Hot / Cold Rank"]);
+      const tagLobbies = [
+        { id: 1001, name: "Megwin Main Lobby", country: "Global2", currency: "USD" },
+        { id: 1002, name: "Brazil Casino", country: "Global2", currency: "USD" },
+        { id: 1003, name: "Brazil Slots", country: "Global2", currency: "USD" },
+        { id: 1004, name: "Mexico Casino", country: "Global2", currency: "USD" },
+      ];
+      const tagGameSnapshot = (game, sort) => ({
+        id: String(game.gameId), name: game.name, code: game.code, provider: game.provider,
+        vendor: game.vendor, type: game.type, logo_url: game.logo_url, sort,
+      });
+      let tagRows = loadState(TAGS_STORE, [
+        { id: 2001, name: "Popular Games", lobbyId: 1001, lobbyName: "Megwin Main Lobby", country: "Global2", currency: "USD", layout: "Top 10 Row", status: "Active", sort: 1, games: gameListRows.slice(0, 3).map((game, index) => tagGameSnapshot(game, 3 - index)) },
+        { id: 2002, name: "Hot Slots", lobbyId: 1002, lobbyName: "Brazil Casino", country: "Global2", currency: "USD", layout: "1 Big + 4 Small", status: "Active", sort: 2, games: gameListRows.slice(3, 6).map((game, index) => tagGameSnapshot(game, 3 - index)) },
+        { id: 2003, name: "Jackpot Zone", lobbyId: 1002, lobbyName: "Brazil Casino", country: "Global2", currency: "USD", layout: "Jackpot", status: "Disabled", sort: 3, games: [] },
+      ]);
+      const tagsState = { page: 1, pageSize: 10, filters: { lobby: "", name: "", layout: "", status: "" } };
+      const tagGamesState = { page: 1, pageSize: 10, tagId: null, filters: { name: "", type: "", vendor: "" }, selected: new Set() };
+      const tagAddGamesState = { page: 1, pageSize: 10, filters: { name: "", type: "", vendor: "" }, selected: new Set() };
+      let tagIcon = "";
+      let tagActivationTimer;
+      let draggedTagGameId = null;
+
       const paginationControllers = {
         gameList: { state: gameListState, render: renderGameListPage },
         thirdPartyTags: { state: thirdPartyTagPagination, render: renderThirdPartyTagTable },
+        tags: { state: tagsState, render: renderTagsTable },
+        tagGames: { state: tagGamesState, render: renderTagGames },
+        tagAddGames: { state: tagAddGamesState, render: renderTagAddGames },
       };
 
       function paginateRows(rows, state) {
@@ -3200,6 +3242,308 @@
         toast(`Game "${row.name}" updated.`);
       }
 
+      function tagOptions(values, selected = "", placeholder = "All") {
+        return `<option value="">${placeholder}</option>${values.map((value) => `<option value="${escapeHtml(value)}" ${String(value) === String(selected) ? "selected" : ""}>${escapeHtml(value)}</option>`).join("")}`;
+      }
+
+      function tagLobbyOptions(selected = "", placeholder = "All") {
+        return `<option value="">${placeholder}</option>${tagLobbies.map((lobby) => `<option value="${lobby.id}" ${String(lobby.id) === String(selected) ? "selected" : ""}>${escapeHtml(lobby.name)}</option>`).join("")}`;
+      }
+
+      function applyPendingTags() {
+        let changed = false;
+        tagRows.forEach((row) => {
+          if (row.pendingChanges && Date.parse(row.pendingEffectiveAt) <= Date.now()) {
+            Object.assign(row, row.pendingChanges);
+            delete row.pendingChanges;
+            delete row.pendingEffectiveAt;
+            changed = true;
+          }
+        });
+        if (changed) saveState(TAGS_STORE, tagRows);
+        return changed;
+      }
+
+      function scheduleTagChanges() {
+        clearTimeout(tagActivationTimer);
+        const times = tagRows.filter((row) => row.pendingChanges).map((row) => Date.parse(row.pendingEffectiveAt)).filter(Number.isFinite);
+        if (!times.length) return;
+        tagActivationTimer = setTimeout(() => {
+          if (applyPendingTags() && state.activeTab === "Tags") {
+            if (tagGamesState.tagId !== null) renderTagGames();
+            else renderTagsTable();
+          }
+          scheduleTagChanges();
+        }, Math.min(2147483647, Math.max(0, Math.min(...times) - Date.now())));
+      }
+
+      function nextTagEffectiveAt() {
+        const date = new Date();
+        date.setDate(date.getDate() + 1);
+        date.setHours(0, 0, 0, 0);
+        return date.toISOString();
+      }
+
+      function filteredTags() {
+        const f = tagsState.filters;
+        return tagRows.filter((row) => (!f.lobby || String(row.lobbyId) === f.lobby) &&
+          row.name.toLowerCase().includes(f.name.toLowerCase()) &&
+          (!f.layout || row.layout === f.layout) && (!f.status || row.status === f.status));
+      }
+
+      function tagsPageHtml() {
+        const f = tagsState.filters;
+        return `<div class="breadcrumb">Home / Casino Management / Tags</div><h1 class="page-title">Tags Management</h1>
+          <p class="tags-demo-note">Demo data · Lobby options are examples; game binding uses the local GameList.</p>
+          <div class="filter-box"><div class="filter-grid">
+            <div class="form-field"><label for="tagsSearchLobby">Lobby</label><select id="tagsSearchLobby" data-tags-filter="lobby">${tagLobbyOptions(f.lobby)}</select></div>
+            <div class="form-field"><label for="tagsSearchName">Tags Name</label><input id="tagsSearchName" data-tags-filter="name" value="${escapeHtml(f.name)}" placeholder="Please enter"></div>
+            <div class="form-field"><label for="tagsSearchLayout">Layout Style</label><select id="tagsSearchLayout" data-tags-filter="layout">${tagOptions(tagLayouts, f.layout)}</select></div>
+            <div class="form-field"><label for="tagsSearchStatus">Status</label><select id="tagsSearchStatus" data-tags-filter="status">${tagOptions(["Active", "Disabled"], f.status)}</select></div>
+          </div><div class="action-row"><button class="btn" type="button" data-tags-action="search">⌕ Search</button><button class="btn reset" type="button" data-tags-action="reset">↻ Reset</button></div></div>
+          <div class="panel"><div class="panel-head"><h2>Tags List</h2><button class="btn" type="button" data-tags-action="add">＋ Add Tags</button></div><div id="tagsTableArea"></div></div>
+          <div class="modal-mask" data-tags-modal><div class="modal" role="dialog" aria-modal="true" aria-labelledby="tagsModalTitle"><div class="modal-head"><h3 id="tagsModalTitle"></h3><button class="modal-close" type="button" data-tags-action="close-modal" aria-label="Close">×</button></div><form data-tags-form><div class="modal-body" id="tagsModalBody"></div><div class="modal-foot"><button class="btn light" type="button" data-tags-action="close-modal">Cancel</button><button class="btn" type="submit">Save</button></div></form></div></div>`;
+      }
+
+      function renderTagsTable() {
+        const area = content.querySelector("#tagsTableArea");
+        if (!area) return;
+        const rows = filteredTags();
+        const page = paginateRows(rows, tagsState);
+        area.innerHTML = `<div class="table-wrap"><table class="table tags-table"><thead><tr><th>ID</th><th>Icon</th><th>Tags Name</th><th>Lobby Name</th><th>Layout Style</th><th>Status</th><th>Sort</th><th>Action</th></tr></thead><tbody>${page.length ? page.map((row) => `<tr>
+          <td>${escapeHtml(row.id)}</td><td>${row.icon ? `<img class="tags-icon" src="${escapeHtml(row.icon)}" alt="${escapeHtml(row.name)} icon">` : "◇"}</td>
+          <td>${escapeHtml(row.name)}${row.pendingChanges ? `<span class="tags-pending">Pending${row.pendingChanges.status ? ` · ${escapeHtml(row.pendingChanges.status)}` : ""} · ${escapeHtml(new Date(row.pendingEffectiveAt).toLocaleString())}</span>` : ""}</td>
+          <td>${escapeHtml(row.lobbyName)}</td><td>${escapeHtml(row.layout)}</td>
+          <td><label class="status-switch game-list-status-switch"><input type="checkbox" role="switch" data-tags-status="${escapeHtml(row.id)}" aria-label="Toggle ${escapeHtml(row.name)} status" ${row.status === "Active" ? "checked" : ""}><span class="status-slider"></span></label></td>
+          <td>${escapeHtml(row.sort)}</td><td><button class="link-action" type="button" data-tags-action="games" data-id="${escapeHtml(row.id)}">Edit Game</button><button class="link-action" type="button" data-tags-action="edit" data-id="${escapeHtml(row.id)}">Edit</button><button class="link-action remove" type="button" data-tags-action="delete" data-id="${escapeHtml(row.id)}">Delete</button></td></tr>`).join("") : '<tr><td class="empty" colspan="8">No data available</td></tr>'}</tbody></table></div>${paginationHtml("tags", tagsState, rows.length)}`;
+      }
+
+      function openTagsModal(row = null) {
+        const value = row ? { ...row, ...(row.pendingChanges || {}) } : {};
+        tagIcon = value.icon || "";
+        const form = content.querySelector("[data-tags-form]");
+        form.dataset.id = row ? row.id : "";
+        content.querySelector("#tagsModalTitle").textContent = row ? "Edit Tags" : "Add Tags";
+        content.querySelector("#tagsModalBody").innerHTML = `<div class="modal-grid">
+          ${row?.pendingChanges ? `<div class="modal-field full tags-pending">Changes take effect at ${escapeHtml(new Date(row.pendingEffectiveAt).toLocaleString())}.</div>` : ""}
+          <div class="modal-field full"><label for="tagsIconFile"><span class="required">*</span> Icon</label><div class="tags-icon-upload"><span id="tagsIconPreview"></span><input id="tagsIconFile" type="file" accept=".gif,.jpg,.jpeg,.png,.svg,.webp,image/gif,image/jpeg,image/png,image/svg+xml,image/webp"><button class="btn light" type="button" data-tags-action="remove-icon">Remove Icon</button></div><span class="form-note">GIF, JPG, PNG, SVG or WEBP; maximum 300 KB.</span></div>
+          <div class="modal-field full"><label for="tagsFormName"><span class="required">*</span> Tags Name</label><input id="tagsFormName" name="name" maxlength="80" required value="${escapeHtml(value.name || "")}"></div>
+          <div class="modal-field"><label for="tagsFormLobby"><span class="required">*</span> Lobby Name</label><select id="tagsFormLobby" name="lobbyId" required>${tagLobbyOptions(value.lobbyId, "Please select")}</select></div>
+          <div class="modal-field"><label for="tagsFormLayout">Layout Style</label><select id="tagsFormLayout" name="layout">${tagLayouts.map((layout) => `<option ${layout === value.layout ? "selected" : ""}>${escapeHtml(layout)}</option>`).join("")}</select></div>
+          <div class="modal-field"><label for="tagsFormPcSize">PC Size</label><select id="tagsFormPcSize" name="pcSize">${tagLogoSizes.map((size) => `<option ${size === (value.pcSize || "390x480") ? "selected" : ""}>${escapeHtml(size)}</option>`).join("")}</select></div>
+          <div class="modal-field"><label for="tagsFormH5Size">H5 Size</label><select id="tagsFormH5Size" name="h5Size">${tagLogoSizes.map((size) => `<option ${size === (value.h5Size || "390x480") ? "selected" : ""}>${escapeHtml(size)}</option>`).join("")}</select></div>
+          <div class="modal-field"><label for="tagsFormReadSize">Read Size</label><input id="tagsFormReadSize" name="readSize" type="number" min="10" max="100" step="1" required value="${escapeHtml(value.readSize ?? 10)}"></div>
+          <div class="modal-field" id="tagsStatisticsField"><label for="tagsFormStatisticsDays">Statistics time (days)</label><input id="tagsFormStatisticsDays" name="statisticsDays" type="number" min="1" step="1" value="${escapeHtml(value.statisticsDays ?? "")}"></div>
+          <div class="modal-field"><label for="tagsFormShowName">Game Tags Name display</label><select id="tagsFormShowName" name="showGameTagName"><option value="true" ${value.showGameTagName !== false ? "selected" : ""}>On</option><option value="false" ${value.showGameTagName === false ? "selected" : ""}>Off</option></select></div>
+          <div class="modal-field"><label for="tagsFormCountry">Country</label><input id="tagsFormCountry" value="Global2" readonly></div>
+          <div class="modal-field"><label for="tagsFormStatus">Status</label><select id="tagsFormStatus" name="status"><option ${value.status === "Active" ? "selected" : ""}>Active</option><option ${value.status !== "Active" ? "selected" : ""}>Disabled</option></select></div>
+          <div class="modal-field"><label for="tagsFormSort">Sort</label><input id="tagsFormSort" name="sort" type="number" min="0" step="1" required value="${escapeHtml(value.sort ?? 0)}"></div>
+          <div class="modal-field full tags-modal-field"><label for="tagsFormDescription">Description</label><textarea id="tagsFormDescription" name="description">${escapeHtml(value.description || "")}</textarea></div>
+        </div>`;
+        renderTagIcon();
+        syncTagStatistics();
+        content.querySelector("[data-tags-modal]").classList.add("open");
+        content.querySelector("#tagsFormName").focus();
+      }
+
+      function renderTagIcon() {
+        content.querySelector("#tagsIconPreview").innerHTML = tagIcon ? `<img class="tags-icon" src="${escapeHtml(tagIcon)}" alt="Icon preview">` : "No Icon";
+      }
+
+      function syncTagStatistics() {
+        const visible = tagStatisticsLayouts.has(content.querySelector("#tagsFormLayout").value);
+        content.querySelector("#tagsStatisticsField").hidden = !visible;
+        content.querySelector("#tagsFormStatisticsDays").disabled = !visible;
+      }
+
+      function saveTagsForm(form) {
+        const fields = new FormData(form);
+        const id = form.dataset.id;
+        const name = String(fields.get("name")).trim();
+        const lobby = tagLobbies.find((item) => String(item.id) === fields.get("lobbyId"));
+        const layout = String(fields.get("layout"));
+        const readSize = Number(fields.get("readSize"));
+        const sort = Number(fields.get("sort"));
+        const rawDays = String(fields.get("statisticsDays") || "").trim();
+        if (!name) { toast("Please enter Tags Name"); return; }
+        if (!tagIcon && !id) { toast("Please upload Tags Icon"); return; }
+        if (!lobby) { toast("Please select Lobby"); return; }
+        if (!tagLayouts.includes(layout) || !tagLogoSizes.includes(fields.get("pcSize")) || !tagLogoSizes.includes(fields.get("h5Size"))) { toast("Please select valid layout and sizes"); return; }
+        if (!Number.isInteger(readSize) || readSize < 10 || readSize > 100 || !Number.isInteger(sort) || sort < 0) { toast("Check Read Size and Sort"); return; }
+        if (rawDays && (!Number.isInteger(Number(rawDays)) || Number(rawDays) < 1)) { toast("Statistics time must be a positive whole number"); return; }
+        if (tagRows.some((row) => {
+          const current = { ...row, ...(row.pendingChanges || {}) };
+          return String(row.id) !== id && String(current.lobbyId) === String(lobby.id) && current.name.toLowerCase() === name.toLowerCase();
+        })) { toast("Tags Name already exists in this Lobby"); return; }
+        const values = { name, lobbyId: lobby.id, lobbyName: lobby.name, country: lobby.country, currency: lobby.currency, layout,
+          pcSize: fields.get("pcSize"), h5Size: fields.get("h5Size"), readSize, sort, status: fields.get("status"),
+          icon: tagIcon, description: String(fields.get("description")).trim(), showGameTagName: fields.get("showGameTagName") === "true",
+          statisticsDays: tagStatisticsLayouts.has(layout) && rawDays ? Number(rawDays) : "" };
+        if (id) {
+          const row = tagRows.find((item) => String(item.id) === id);
+          if (!row) { toast("Tags data not found"); return; }
+          row.pendingChanges = values;
+          row.pendingEffectiveAt = nextTagEffectiveAt();
+          toast(`Changes scheduled for ${new Date(row.pendingEffectiveAt).toLocaleString()}`);
+        } else {
+          tagRows.push({ id: Math.max(2000, ...tagRows.map((row) => Number(row.id) || 0)) + 1, ...values, games: [] });
+          toast("Tags created");
+        }
+        saveState(TAGS_STORE, tagRows);
+        scheduleTagChanges();
+        content.querySelector("[data-tags-modal]").classList.remove("open");
+        renderTagsTable();
+      }
+
+      function currentTag() {
+        return tagRows.find((row) => String(row.id) === String(tagGamesState.tagId));
+      }
+
+      function tagGameValues(field) {
+        return [...new Set([...gameListRows, ...(currentTag()?.games || [])].map((game) => game[field]).filter(Boolean))].sort();
+      }
+
+      function filteredTagGames() {
+        const f = tagGamesState.filters;
+        return [...(currentTag()?.games || [])].filter((game) =>
+          game.name.toLowerCase().includes(f.name.toLowerCase()) &&
+          (!f.type || game.type === f.type) && (!f.vendor || game.vendor === f.vendor))
+          .sort((a, b) => Number(b.sort) - Number(a.sort));
+      }
+
+      function tagGameFilterHtml(prefix, filters) {
+        return `<div class="filter-grid">
+          <div class="form-field"><label for="${prefix}Name">Game Name</label><input id="${prefix}Name" data-${prefix}-filter="name" value="${escapeHtml(filters.name)}" placeholder="Please enter"></div>
+          <div class="form-field"><label for="${prefix}Type">Game Type</label><select id="${prefix}Type" data-${prefix}-filter="type">${tagOptions(tagGameValues("type"), filters.type)}</select></div>
+          <div class="form-field"><label for="${prefix}Vendor">Game vendor</label><select id="${prefix}Vendor" data-${prefix}-filter="vendor">${tagOptions(tagGameValues("vendor"), filters.vendor)}</select></div>
+        </div>`;
+      }
+
+      function openTagGames(row) {
+        tagGamesState.tagId = row.id;
+        tagGamesState.page = 1;
+        tagGamesState.filters = { name: "", type: "", vendor: "" };
+        tagGamesState.selected.clear();
+        content.innerHTML = `<div class="breadcrumb">Home / Casino Management / Tags / Edit Game</div>
+          <div class="panel-head"><div><button class="link-action" type="button" data-tags-action="back">← Back to Tags</button><h1 class="page-title">Tags: ${escapeHtml(row.name)}</h1><p class="tags-demo-note">Lobby: ${escapeHtml(row.lobbyName)} · Country: ${escapeHtml(row.country)}</p></div><div class="game-list-toolbar"><input class="game-list-file" type="file" accept=".csv,text/csv" data-tag-games-import><button class="btn" type="button" data-tags-action="import-games">Import games</button><button class="btn" type="button" data-tags-action="add-games">＋ Add games</button></div></div>
+          <div class="filter-box">${tagGameFilterHtml("tag-bind", tagGamesState.filters)}<div class="action-row"><button class="btn" type="button" data-tags-action="search-games">Search</button><button class="btn reset" type="button" data-tags-action="reset-games">Reset</button></div></div>
+          <div class="panel"><div class="panel-head"><button class="btn danger" type="button" data-tags-action="remove-selected-games">Remove Selected</button><span id="tagGamesSelected"></span></div><div id="tagGamesTable"></div></div>
+          <div class="modal-mask" data-tag-add-modal><div class="modal" role="dialog" aria-modal="true" aria-labelledby="tagAddTitle"><div class="modal-head"><h3 id="tagAddTitle">Add games</h3><button class="modal-close" type="button" data-tags-action="close-add-games" aria-label="Close">×</button></div><div class="modal-body" id="tagAddBody"></div><div class="modal-foot"><span id="tagAddSelected"></span><button class="btn light" type="button" data-tags-action="close-add-games">Cancel</button><button class="btn" type="button" data-tags-action="save-games">Save</button></div></div></div>`;
+        renderTagGames();
+      }
+
+      function renderTagGames() {
+        const area = content.querySelector("#tagGamesTable");
+        if (!area || !currentTag()) return;
+        const rows = filteredTagGames();
+        const shown = paginateRows(rows, tagGamesState);
+        const selected = tagGamesState.selected;
+        content.querySelector("#tagGamesSelected").textContent = `Selected: ${selected.size}`;
+        content.querySelector('[data-tags-action="remove-selected-games"]').disabled = !selected.size;
+        area.innerHTML = `<div class="table-wrap"><table class="table tags-table"><thead><tr><th><input type="checkbox" data-tag-bind-all aria-label="Select visible games"></th><th>Drag</th><th>Sort</th><th>Game vendor</th><th>Game Type</th><th>Game Name</th><th>Action</th></tr></thead><tbody>${shown.length ? shown.map((game) => `<tr class="tags-binding-row" draggable="true" data-tag-game-id="${escapeHtml(game.id)}"><td><input type="checkbox" data-tag-bind-check="${escapeHtml(game.id)}" aria-label="Select ${escapeHtml(game.name)}" ${selected.has(String(game.id)) ? "checked" : ""}></td><td title="Drag to reorder">☰</td><td><input class="tags-binding-sort" type="number" step="1" data-tag-game-sort="${escapeHtml(game.id)}" value="${escapeHtml(game.sort)}" aria-label="Sort ${escapeHtml(game.name)}"></td><td>${escapeHtml(game.vendor)}</td><td>${escapeHtml(game.type)}</td><td>${escapeHtml(game.name)}</td><td><button class="link-action remove" type="button" data-tags-action="remove-game" data-id="${escapeHtml(game.id)}">Remove</button></td></tr>`).join("") : '<tr><td class="empty" colspan="7">No bound games</td></tr>'}</tbody></table></div>${paginationHtml("tagGames", tagGamesState, rows.length)}`;
+        syncTagCheckAll("[data-tag-bind-all]", "[data-tag-bind-check]");
+      }
+
+      function availableTagGames() {
+        const bound = new Set((currentTag()?.games || []).map((game) => String(game.id)));
+        const f = tagAddGamesState.filters;
+        return gameListRows.filter((game) => game.status === "Enabled" && !bound.has(String(game.gameId)) &&
+          `${game.name} ${game.code}`.toLowerCase().includes(f.name.toLowerCase()) &&
+          (!f.type || game.type === f.type) && (!f.vendor || game.vendor === f.vendor));
+      }
+
+      function openTagAddGames() {
+        tagAddGamesState.page = 1;
+        tagAddGamesState.filters = { name: "", type: "", vendor: "" };
+        tagAddGamesState.selected.clear();
+        content.querySelector("[data-tag-add-modal]").classList.add("open");
+        renderTagAddGames();
+      }
+
+      function renderTagAddGames() {
+        const body = content.querySelector("#tagAddBody");
+        if (!body) return;
+        const rows = availableTagGames();
+        const shown = paginateRows(rows, tagAddGamesState);
+        const selected = tagAddGamesState.selected;
+        body.innerHTML = `<div class="filter-box">${tagGameFilterHtml("tag-add", tagAddGamesState.filters)}<div class="action-row"><button class="btn" type="button" data-tags-action="search-add-games">Search</button><button class="btn reset" type="button" data-tags-action="reset-add-games">Reset</button></div></div>
+          <div class="table-wrap"><table class="table tags-table"><thead><tr><th><input type="checkbox" data-tag-add-all aria-label="Select visible games"></th><th>Game vendor</th><th>Game Name</th><th>Game Type</th></tr></thead><tbody>${shown.length ? shown.map((game) => `<tr><td><input type="checkbox" data-tag-add-check="${escapeHtml(game.gameId)}" aria-label="Select ${escapeHtml(game.name)}" ${selected.has(String(game.gameId)) ? "checked" : ""}></td><td>${escapeHtml(game.vendor)}</td><td>${escapeHtml(game.name)}</td><td>${escapeHtml(game.type)}</td></tr>`).join("") : '<tr><td class="empty" colspan="4">No games available</td></tr>'}</tbody></table></div>${paginationHtml("tagAddGames", tagAddGamesState, rows.length)}`;
+        content.querySelector("#tagAddSelected").textContent = `Selected: ${selected.size}`;
+        syncTagCheckAll("[data-tag-add-all]", "[data-tag-add-check]");
+      }
+
+      function syncTagCheckAll(allSelector, itemSelector) {
+        const all = content.querySelector(allSelector);
+        const checks = [...content.querySelectorAll(itemSelector)];
+        all.checked = checks.length > 0 && checks.every((input) => input.checked);
+        all.indeterminate = checks.some((input) => input.checked) && !all.checked;
+      }
+
+      function saveAddedTagGames() {
+        const row = currentTag();
+        if (!row) { toast("Tags data not found"); return; }
+        const existing = new Set((row.games || []).map((game) => String(game.id)));
+        const games = gameListRows.filter((game) => tagAddGamesState.selected.has(String(game.gameId)) && game.status === "Enabled" && !existing.has(String(game.gameId)));
+        if (!games.length) { toast("Select at least one available game"); return; }
+        row.games ||= [];
+        let sort = Math.max(0, ...row.games.map((game) => Number(game.sort) || 0));
+        games.forEach((game) => row.games.push(tagGameSnapshot(game, ++sort)));
+        saveState(TAGS_STORE, tagRows);
+        content.querySelector("[data-tag-add-modal]").classList.remove("open");
+        renderTagGames();
+        toast(`${games.length} game(s) added`);
+      }
+
+      function removeTagGames(ids) {
+        const row = currentTag();
+        if (!row) { toast("Tags data not found"); return; }
+        const remove = new Set(ids.map(String));
+        confirmAction(`Remove ${remove.size} selected game(s) from this Tags?`, () => {
+          row.games = (row.games || []).filter((game) => !remove.has(String(game.id)));
+          remove.forEach((id) => tagGamesState.selected.delete(id));
+          saveState(TAGS_STORE, tagRows);
+          renderTagGames();
+          toast(`${remove.size} game(s) removed`);
+        });
+      }
+
+      async function importTagGames(file) {
+        const row = currentTag();
+        if (!row) { toast("Tags data not found"); return; }
+        if (!/\.csv$/i.test(file.name)) { toast("Please import a CSV file"); return; }
+        try {
+          const records = parseCsv((await file.text()).replace(/^\uFEFF/, ""));
+          const headers = (records.shift() || []).map((value) => value.trim().toLowerCase().replace(/\s/g, ""));
+          const columns = ["gameid", "gamename", "gamecode", "provider", "vendor"].map((header) => headers.indexOf(header));
+          if (columns.includes(-1)) throw new Error("CSV must include GameID, GameName, GameCode, Provider, and Vendor.");
+          if (!records.length) throw new Error("CSV has no game rows.");
+          const games = [...(row.games || [])];
+          let added = 0, updated = 0, skipped = 0;
+          records.forEach((values) => {
+            const [id, name, code, provider, vendor] = columns.map((index) => (values[index] || "").trim());
+            if (!id || !name) { skipped++; return; }
+            const match = games.find((game) => String(game.id).toLowerCase() === id.toLowerCase() || (code && String(game.code || "").toLowerCase() === code.toLowerCase()));
+            const master = gameListRows.find((game) => String(game.gameId).toLowerCase() === id.toLowerCase() || (code && String(game.code || "").toLowerCase() === code.toLowerCase()));
+            if (match) {
+              Object.assign(match, { id, name, code, provider: provider || "-", vendor: vendor || "-" });
+              updated++;
+            } else {
+              const sort = Math.max(0, ...games.map((game) => Number(game.sort) || 0)) + 1;
+              games.push({ id, name, code, provider: provider || "-", vendor: vendor || "-", type: master?.type || "slots", logo_url: master?.logo_url || "", sort });
+              added++;
+            }
+          });
+          if (!added && !updated) throw new Error("No valid games were imported; GameID and GameName are required.");
+          row.games = games;
+          saveState(TAGS_STORE, tagRows);
+          tagGamesState.page = 1;
+          if (currentTag() === row) renderTagGames();
+          toast(`Import complete: ${added} added, ${updated} updated, ${skipped} skipped`);
+        } catch (error) {
+          toast(`Import failed: ${error.message}`);
+        }
+      }
+
       function renderContent(title) {
         if (title === "Home") {
           content.innerHTML = homeHtml();
@@ -3226,6 +3570,17 @@
           thirdPartyTagPagination.page = 1;
           content.innerHTML = thirdPartyTagsPageHtml();
           renderThirdPartyTagTable();
+          return;
+        }
+
+        if (title === "Tags") {
+          applyPendingTags();
+          scheduleTagChanges();
+          tagGamesState.tagId = null;
+          tagsState.page = 1;
+          tagsState.filters = { lobby: "", name: "", layout: "", status: "" };
+          content.innerHTML = tagsPageHtml();
+          renderTagsTable();
           return;
         }
 
@@ -3734,6 +4089,75 @@
         const tagSelect = content.querySelector("#thirdPartyTagNameFilter");
         if (tagSelect?.open && !tagSelect.contains(event.target)) tagSelect.open = false;
 
+        const tagsAction = event.target.closest("[data-tags-action]");
+        if (tagsAction) {
+          const action = tagsAction.dataset.tagsAction;
+          const row = tagRows.find((item) => String(item.id) === tagsAction.dataset.id);
+          if (action === "search") {
+            tagsState.filters = Object.fromEntries([...content.querySelectorAll("[data-tags-filter]")].map((input) => [input.dataset.tagsFilter, input.value.trim()]));
+            tagsState.page = 1;
+            renderTagsTable();
+          } else if (action === "reset") {
+            tagsState.filters = { lobby: "", name: "", layout: "", status: "" };
+            tagsState.page = 1;
+            content.innerHTML = tagsPageHtml();
+            renderTagsTable();
+          } else if (action === "add") {
+            openTagsModal();
+          } else if (action === "close-modal") {
+            content.querySelector("[data-tags-modal]").classList.remove("open");
+          } else if (action === "remove-icon") {
+            tagIcon = "";
+            content.querySelector("#tagsIconFile").value = "";
+            renderTagIcon();
+          } else if (action === "edit" || action === "games" || action === "delete") {
+            if (!row) { toast("Tags data not found"); return; }
+            if (action === "edit") openTagsModal(row);
+            else if (action === "games") openTagGames(row);
+            else confirmAction(`Permanently delete Tags "${row.name}"?`, () => {
+              tagRows = tagRows.filter((item) => String(item.id) !== String(row.id));
+              saveState(TAGS_STORE, tagRows);
+              scheduleTagChanges();
+              renderTagsTable();
+              toast("Tags deleted");
+            });
+          } else if (action === "back") {
+            tagGamesState.tagId = null;
+            content.innerHTML = tagsPageHtml();
+            renderTagsTable();
+          } else if (action === "import-games") {
+            content.querySelector("[data-tag-games-import]").click();
+          } else if (action === "add-games") {
+            openTagAddGames();
+          } else if (action === "close-add-games") {
+            content.querySelector("[data-tag-add-modal]").classList.remove("open");
+          } else if (action === "save-games") {
+            saveAddedTagGames();
+          } else if (action === "remove-game") {
+            removeTagGames([tagsAction.dataset.id]);
+          } else if (action === "remove-selected-games") {
+            if (!tagGamesState.selected.size) { toast("Please select game"); return; }
+            removeTagGames([...tagGamesState.selected]);
+          } else if (action === "search-games" || action === "reset-games") {
+            tagGamesState.filters = action === "reset-games" ? { name: "", type: "", vendor: "" } : Object.fromEntries([...content.querySelectorAll("[data-tag-bind-filter]")].map((input) => [input.getAttribute("data-tag-bind-filter"), input.value.trim()]));
+            tagGamesState.page = 1;
+            const current = currentTag();
+            if (!current) { toast("Tags data not found"); return; }
+            const filters = { ...tagGamesState.filters };
+            const selected = new Set(tagGamesState.selected);
+            openTagGames(current);
+            tagGamesState.filters = filters;
+            tagGamesState.selected = selected;
+            ["name", "type", "vendor"].forEach((key) => { content.querySelector(`[data-tag-bind-filter="${key}"]`).value = filters[key]; });
+            renderTagGames();
+          } else if (action === "search-add-games" || action === "reset-add-games") {
+            tagAddGamesState.filters = action === "reset-add-games" ? { name: "", type: "", vendor: "" } : Object.fromEntries([...content.querySelectorAll("[data-tag-add-filter]")].map((input) => [input.getAttribute("data-tag-add-filter"), input.value.trim()]));
+            tagAddGamesState.page = 1;
+            renderTagAddGames();
+          }
+          return;
+        }
+
         if (event.target.closest("#kycSavePublishBtn")) {
           confirmAction(
             "确认发布 Validator and KYC Setting？发布后前台将使用目前配置。",
@@ -3897,6 +4321,80 @@
       });
 
       content.addEventListener("change", (event) => {
+        const tagStatus = event.target.closest("[data-tags-status]");
+        if (tagStatus) {
+          const row = tagRows.find((item) => String(item.id) === tagStatus.dataset.tagsStatus);
+          if (!row) { toast("Tags data not found"); return; }
+          row.pendingChanges = { ...(row.pendingChanges || {}), status: tagStatus.checked ? "Active" : "Disabled" };
+          row.pendingEffectiveAt = nextTagEffectiveAt();
+          saveState(TAGS_STORE, tagRows);
+          scheduleTagChanges();
+          renderTagsTable();
+          toast(`Status change scheduled for ${new Date(row.pendingEffectiveAt).toLocaleString()}`);
+          return;
+        }
+
+        if (event.target.id === "tagsFormLayout") { syncTagStatistics(); return; }
+        if (event.target.id === "tagsIconFile") {
+          const input = event.target;
+          const file = input.files[0];
+          if (!file) return;
+          if (!["image/gif", "image/jpeg", "image/png", "image/svg+xml", "image/webp"].includes(file.type) || file.size > 300 * 1024) {
+            input.value = "";
+            toast("Use a GIF, JPG, PNG, SVG or WEBP image up to 300 KB");
+            return;
+          }
+          const reader = new FileReader();
+          reader.onerror = () => toast("Unable to read image");
+          reader.onload = () => {
+            if (content.querySelector("#tagsIconFile") !== input) return;
+            tagIcon = String(reader.result);
+            renderTagIcon();
+          };
+          reader.readAsDataURL(file);
+          return;
+        }
+        const tagImport = event.target.closest("[data-tag-games-import]");
+        if (tagImport) {
+          const file = tagImport.files[0];
+          if (file) void importTagGames(file);
+          tagImport.value = "";
+          return;
+        }
+        const bindAll = event.target.closest("[data-tag-bind-all]");
+        const addAll = event.target.closest("[data-tag-add-all]");
+        if (bindAll || addAll) {
+          const selected = bindAll ? tagGamesState.selected : tagAddGamesState.selected;
+          const selector = bindAll ? "[data-tag-bind-check]" : "[data-tag-add-check]";
+          content.querySelectorAll(selector).forEach((input) => {
+            const id = input.getAttribute(bindAll ? "data-tag-bind-check" : "data-tag-add-check");
+            if (event.target.checked) selected.add(id); else selected.delete(id);
+          });
+          if (bindAll) renderTagGames(); else renderTagAddGames();
+          return;
+        }
+        const bindCheck = event.target.closest("[data-tag-bind-check]");
+        const addCheck = event.target.closest("[data-tag-add-check]");
+        if (bindCheck || addCheck) {
+          const selected = bindCheck ? tagGamesState.selected : tagAddGamesState.selected;
+          const id = event.target.getAttribute(bindCheck ? "data-tag-bind-check" : "data-tag-add-check");
+          if (event.target.checked) selected.add(id); else selected.delete(id);
+          if (bindCheck) renderTagGames(); else renderTagAddGames();
+          return;
+        }
+        const tagSort = event.target.closest("[data-tag-game-sort]");
+        if (tagSort) {
+          const game = currentTag()?.games.find((item) => String(item.id) === tagSort.dataset.tagGameSort);
+          if (!game) { toast("Game record not found"); return; }
+          const value = Number(tagSort.value);
+          if (!tagSort.value.trim() || !Number.isInteger(value)) { toast("Sort must be a whole number"); renderTagGames(); return; }
+          game.sort = value;
+          saveState(TAGS_STORE, tagRows);
+          renderTagGames();
+          toast("Game sort updated");
+          return;
+        }
+
         if (event.target.matches("[data-third-party-tag-all], [data-third-party-tag-option]")) {
           const all = content.querySelector("[data-third-party-tag-all]");
           const options = [...content.querySelectorAll("[data-third-party-tag-option]")];
@@ -4016,6 +4514,16 @@
       });
 
       content.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          const modal = content.querySelector("[data-tag-add-modal].open, [data-tags-modal].open");
+          if (modal) { modal.classList.remove("open"); return; }
+        }
+        if (event.key === "Enter" && event.target.closest("[data-tags-filter], [data-tag-bind-filter], [data-tag-add-filter]")) {
+          event.preventDefault();
+          const action = event.target.hasAttribute("data-tags-filter") ? "search" : event.target.hasAttribute("data-tag-bind-filter") ? "search-games" : "search-add-games";
+          content.querySelector(`[data-tags-action="${action}"]`).click();
+          return;
+        }
         if (event.key === "Enter" && event.target.closest("[data-game-list-filter]")) {
           event.preventDefault();
           applyGameListSearch();
@@ -4023,6 +4531,12 @@
       });
 
       content.addEventListener("submit", (event) => {
+        const tagsForm = event.target.closest("[data-tags-form]");
+        if (tagsForm) {
+          event.preventDefault();
+          saveTagsForm(tagsForm);
+          return;
+        }
         const form = event.target.closest("[data-game-list-edit-form]");
         if (!form) return;
         event.preventDefault();
