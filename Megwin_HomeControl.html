@@ -441,6 +441,72 @@
         min-width: 1080px;
       }
 
+      .third-party-tags-select {
+        position: relative;
+      }
+
+      .third-party-tags-select summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid #d6deeb;
+        border-radius: 6px;
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .third-party-tags-select summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .third-party-tags-select summary::after {
+        content: "▾";
+        margin-left: 8px;
+      }
+
+      .third-party-tags-select-summary {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .third-party-tags-options {
+        position: absolute;
+        z-index: 10;
+        top: calc(100% + 4px);
+        right: 0;
+        left: 0;
+        max-height: 220px;
+        overflow: auto;
+        padding: 4px;
+        border: 1px solid #d6deeb;
+        border-radius: 6px;
+        background: #fff;
+        box-shadow: var(--shadow);
+      }
+
+      .form-field .third-party-tags-options label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        padding: 6px;
+        cursor: pointer;
+        font-weight: normal;
+      }
+
+      .form-field .third-party-tags-options label:hover {
+        background: #f2f7ff;
+      }
+
+      .form-field .third-party-tags-options input {
+        width: 15px;
+        height: 15px;
+        margin: 0;
+      }
+
       .game-list-filter-grid {
         grid-template-columns: repeat(5, minmax(140px, 1fr));
       }
@@ -1667,6 +1733,7 @@
       const thirdPartyTagRows = [
         {
           id: 1,
+          vendor: "PG",
           gameId: "PG-23002",
           gameName: "Gates of Olympus",
           tagsName: "Hot, Popular",
@@ -1677,6 +1744,7 @@
         },
         {
           id: 2,
+          vendor: "PG",
           gameId: "PG-23003",
           gameName: "Sweet Bonanza",
           tagsName: "Featured, Trending",
@@ -1687,6 +1755,7 @@
         },
         {
           id: 3,
+          vendor: "PG",
           gameId: "PG-23020",
           gameName: "Panda's Fortune 2",
           tagsName: "New, Animals",
@@ -1697,6 +1766,7 @@
         },
         {
           id: 4,
+          vendor: "SPR",
           gameId: "SPR-001",
           gameName: "Aviator",
           tagsName: "Crash, Popular",
@@ -1707,6 +1777,7 @@
         },
         {
           id: 5,
+          vendor: "PG",
           gameId: "PG-24358",
           gameName: "Great Ghosts!",
           tagsName: "Halloween, Seasonal",
@@ -1717,6 +1788,7 @@
         },
         {
           id: 6,
+          vendor: "TA",
           gameId: "TA-30066",
           gameName: "Banana Bingo",
           tagsName: "Bingo, Casual",
@@ -1727,6 +1799,7 @@
         },
         {
           id: 7,
+          vendor: "PG",
           gameId: "PG-24069",
           gameName: "Emotiwins",
           tagsName: "Casual, Featured",
@@ -1737,6 +1810,7 @@
         },
         {
           id: 8,
+          vendor: "PG",
           gameId: "PG-23868",
           gameName: "Sumo Supreme Megaways",
           tagsName: "Megaways, Asian",
@@ -1747,6 +1821,7 @@
         },
         {
           id: 9,
+          vendor: "PG",
           gameId: "PG-24082",
           gameName: "Fortune Rabbit",
           tagsName: "Animals, Fortune",
@@ -1757,6 +1832,7 @@
         },
         {
           id: 10,
+          vendor: "PG",
           gameId: "PG-23004",
           gameName: "Great Rhino",
           tagsName: "Adventure, Popular",
@@ -1767,6 +1843,7 @@
         },
         {
           id: 11,
+          vendor: "TA",
           gameId: "TA-30068",
           gameName: "Lucky Jaguar",
           tagsName: "Animals, Trending",
@@ -1777,6 +1854,7 @@
         },
         {
           id: 12,
+          vendor: "PG",
           gameId: "PG-23005",
           gameName: "The Dog House",
           tagsName: "Animals, Hot",
@@ -1787,6 +1865,7 @@
         },
         {
           id: 13,
+          vendor: "JDB",
           gameId: "JDB-101",
           gameName: "Dragon Treasure",
           tagsName: "Asian, Jackpot",
@@ -1797,6 +1876,7 @@
         },
         {
           id: 14,
+          vendor: "PG",
           gameId: "PG-24070",
           gameName: "Sugar Rush",
           tagsName: "Candy, Trending",
@@ -1807,6 +1887,7 @@
         },
         {
           id: 15,
+          vendor: "CAL",
           gameId: "CAL-30072",
           gameName: "Fiesta de Muertos",
           tagsName: "Seasonal, New",
@@ -1817,6 +1898,7 @@
         },
         {
           id: 16,
+          vendor: "PG",
           gameId: "PG-23006",
           gameName: "Gates of Olympus 1000",
           tagsName: "Mythology, Featured",
@@ -2606,22 +2688,27 @@
       }
 
       function thirdPartyTagsPageHtml() {
+        const vendors = [...new Set(thirdPartyTagRows.map((row) => row.vendor))].sort();
+        const tags = [...new Set(thirdPartyTagRows.flatMap((row) => row.tagsName.split(",").map((tag) => tag.trim()).filter(Boolean)))].sort();
         return `
                 <div class="breadcrumb">Home / Casino Management / ThirdParty Tags</div>
                 <h1 class="page-title">ThirdParty Tags</h1>
                 <div class="filter-box">
                     <div class="filter-grid">
                         <div class="form-field">
-                            <label for="thirdPartyTagGameIdFilter">Game Id</label>
-                            <input id="thirdPartyTagGameIdFilter" type="search" placeholder="Search Game Id">
+                            <label for="thirdPartyTagVendorFilter">Vender</label>
+                            <select id="thirdPartyTagVendorFilter"><option value="">All</option>${vendors.map((vendor) => `<option value="${escapeHtml(vendor)}">${escapeHtml(vendor)}</option>`).join("")}</select>
+                        </div>
+                        <div class="form-field">
+                            <label id="thirdPartyTagNameLabel">Tags Name</label>
+                            <details class="third-party-tags-select" id="thirdPartyTagNameFilter">
+                                <summary aria-labelledby="thirdPartyTagNameLabel thirdPartyTagNameSummary"><span class="third-party-tags-select-summary" id="thirdPartyTagNameSummary">All</span></summary>
+                                <div class="third-party-tags-options"><label><input type="checkbox" data-third-party-tag-all>All</label>${tags.map((tag) => `<label><input type="checkbox" value="${escapeHtml(tag)}" data-third-party-tag-option>${escapeHtml(tag)}</label>`).join("")}</div>
+                            </details>
                         </div>
                         <div class="form-field">
                             <label for="thirdPartyTagGameNameFilter">Game Name</label>
                             <input id="thirdPartyTagGameNameFilter" type="search" placeholder="Search Game Name">
-                        </div>
-                        <div class="form-field">
-                            <label for="thirdPartyTagNameFilter">Tags Name</label>
-                            <input id="thirdPartyTagNameFilter" type="search" placeholder="Search Tags Name">
                         </div>
                     </div>
                     <div class="action-row">
@@ -2637,7 +2724,7 @@
                     <div class="table-wrap">
                         <table class="table third-party-tags-table">
                             <thead><tr>
-                                <th>Id</th><th>Game Id</th><th>Game Name</th><th>Tags Name</th>
+                                <th>Id</th><th>Vender</th><th>Game Id</th><th>Game Name</th><th>Tags Name</th>
                                 <th>Create at</th><th>Create</th><th>Update at</th><th>Update</th>
                             </tr></thead>
                             <tbody id="thirdPartyTagRows">${thirdPartyTagRowsHtml(thirdPartyTagPagination.rows.slice(0, thirdPartyTagPagination.pageSize))}</tbody>
@@ -2655,6 +2742,7 @@
                 (row) => `
                 <tr>
                     <td>${escapeHtml(row.id)}</td>
+                    <td>${escapeHtml(row.vendor)}</td>
                     <td>${escapeHtml(row.gameId)}</td>
                     <td>${escapeHtml(row.gameName)}</td>
                     <td>${escapeHtml(row.tagsName)}</td>
@@ -2666,7 +2754,7 @@
             `,
               )
               .join("")
-          : '<tr><td colspan="8" style="text-align:center;color:#667085">No matching ThirdParty Tags.</td></tr>';
+          : '<tr><td colspan="9" style="text-align:center;color:#667085">No matching ThirdParty Tags.</td></tr>';
       }
 
       function renderThirdPartyTagTable() {
@@ -2677,21 +2765,20 @@
       }
 
       function applyThirdPartyTagFilter() {
-        const gameId = ($("#thirdPartyTagGameIdFilter").value || "")
-          .trim()
-          .toLowerCase();
+        const vendor = $("#thirdPartyTagVendorFilter").value;
         const gameName = ($("#thirdPartyTagGameNameFilter").value || "")
           .trim()
           .toLowerCase();
-        const tagsName = ($("#thirdPartyTagNameFilter").value || "")
-          .trim()
-          .toLowerCase();
+        const tags = [...content.querySelectorAll("[data-third-party-tag-option]:checked")]
+          .map((input) => input.value);
+        const allTags = content.querySelector("[data-third-party-tag-all]").checked;
         thirdPartyTagPagination.rows = thirdPartyTagRows.filter(
           (row) =>
-            row.gameId.toLowerCase().includes(gameId) &&
+            (!vendor || row.vendor === vendor) &&
             row.gameName.toLowerCase().includes(gameName) &&
-            row.tagsName.toLowerCase().includes(tagsName),
+            (!tags.length || allTags || row.tagsName.split(",").some((tag) => tags.includes(tag.trim()))),
         );
+        $("#thirdPartyTagNameFilter").open = false;
         thirdPartyTagPagination.page = 1;
         renderThirdPartyTagTable();
       }
@@ -3508,6 +3595,9 @@
       });
 
       content.addEventListener("click", (event) => {
+        const tagSelect = content.querySelector("#thirdPartyTagNameFilter");
+        if (tagSelect?.open && !tagSelect.contains(event.target)) tagSelect.open = false;
+
         if (event.target.closest("#kycSavePublishBtn")) {
           confirmAction(
             "确认发布 Validator and KYC Setting？发布后前台将使用目前配置。",
@@ -3659,6 +3749,18 @@
       });
 
       content.addEventListener("change", (event) => {
+        if (event.target.matches("[data-third-party-tag-all], [data-third-party-tag-option]")) {
+          const all = content.querySelector("[data-third-party-tag-all]");
+          const options = [...content.querySelectorAll("[data-third-party-tag-option]")];
+          if (event.target === all) options.forEach((input) => { input.checked = all.checked; });
+          const tags = options.filter((input) => input.checked)
+            .map((input) => input.value);
+          all.checked = options.length > 0 && tags.length === options.length;
+          all.indeterminate = tags.length > 0 && !all.checked;
+          $("#thirdPartyTagNameSummary").textContent = !tags.length || all.checked ? "All" : tags.join(", ");
+          return;
+        }
+
         const pageSize = event.target.closest("[data-pagination-page-size]");
         if (pageSize) {
           const controller = paginationControllers[pageSize.closest("[data-pagination]").dataset.pagination];
