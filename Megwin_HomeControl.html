@@ -441,6 +441,27 @@
         min-width: 1080px;
       }
 
+      .third-party-tag-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .third-party-tag {
+        padding: 4px 8px;
+        border: 1px solid #00c96b;
+        border-radius: 20px;
+        background: #17251d;
+        color: #f0f3f1;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+
+      .third-party-tag:nth-child(even) {
+        border-color: #ff9a19;
+        background: #2b2116;
+      }
+
       .third-party-tags-select {
         position: relative;
       }
@@ -2700,9 +2721,13 @@
         ["updatedBy", "Update"],
       ];
 
+      function splitThirdPartyTags(tagsName) {
+        return tagsName.split(",").map((tag) => tag.trim()).filter(Boolean);
+      }
+
       function thirdPartyTagsPageHtml() {
         const vendors = [...new Set(thirdPartyTagRows.map((row) => row.vendor))].sort();
-        const tags = [...new Set(thirdPartyTagRows.flatMap((row) => row.tagsName.split(",").map((tag) => tag.trim()).filter(Boolean)))].sort();
+        const tags = [...new Set(thirdPartyTagRows.flatMap((row) => splitThirdPartyTags(row.tagsName)))].sort();
         return `
                 <div class="breadcrumb">Home / Casino Management / ThirdParty Tags</div>
                 <h1 class="page-title">ThirdParty Tags</h1>
@@ -2764,7 +2789,7 @@
                     <td>${escapeHtml(row.vendor)}</td>
                     <td>${escapeHtml(row.gameId)}</td>
                     <td>${escapeHtml(row.gameName)}</td>
-                    <td>${escapeHtml(row.tagsName)}</td>
+                    <td><div class="third-party-tag-list">${splitThirdPartyTags(row.tagsName).map((tag) => `<span class="third-party-tag">${escapeHtml(tag)}</span>`).join(" ")}</div></td>
                     <td>${escapeHtml(row.createdAt)}</td>
                     <td>${escapeHtml(row.createdBy)}</td>
                     <td>${escapeHtml(row.updatedAt)}</td>
@@ -2795,7 +2820,7 @@
           (row) =>
             (!vendor || row.vendor === vendor) &&
             row.gameName.toLowerCase().includes(gameName) &&
-            (!tags.length || allTags || row.tagsName.split(",").some((tag) => tags.includes(tag.trim()))),
+            (!tags.length || allTags || splitThirdPartyTags(row.tagsName).some((tag) => tags.includes(tag))),
         );
         $("#thirdPartyTagNameFilter").open = false;
         thirdPartyTagPagination.page = 1;
