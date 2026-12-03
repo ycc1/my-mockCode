@@ -123,9 +123,14 @@
     .event-teams { display:flex; align-items:center; justify-content:center; gap:24px; margin:20px 0 8px; font-size:18px; font-weight:700; text-align:center; overflow-wrap:anywhere; }
     .event-teams span { flex:1; }
     .event-teams small { color:#99aaa8; font-size:12px; }
-    .event-layout { display:grid; gap:12px; margin-top:12px; }
+    .event-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:12px; }
+    .event-layout > div { width:100%; min-width:0; }
     .event-market { padding:16px; border-radius:10px; background:#1b1c1e; }
     .event-market + .event-market { margin-top:10px; }
+    .event-bestpicks { width:100%; max-width:100%; min-width:0; margin-bottom:16px; }
+    .event-bestpicks-heading { display:flex; align-items:baseline; gap:9px; margin:4px 0 10px; }
+    .event-bestpicks-heading small { color:var(--muted); }
+    .event-bestpick-cards { margin-top:0; }
     .event-market h2 { margin:0 0 12px; }
     .event-section-title { display:flex; align-items:baseline; gap:10px; margin:4px 0 10px; }
     .event-section-title small { color:var(--muted); font-weight:400; }
@@ -329,7 +334,55 @@
       },
     };
     let moduleConfig = readStored(MODULE_KEY, defaultModuleConfig);
-    let sourceBoostItems = readStored(BEST_PICK_KEY, []);
+    const sharedDemoLegs = {
+      arsenal: { event:"Arsenal vs Tottenham", league:"Premier League", selection:"Arsenal to win", market:"Full Time Result", oldOdds:"1.72" },
+      borneo: { event:"Borneo Samarinda vs Persita Tangerang", league:"Liga 1", selection:"Borneo Samarinda to win", market:"Full Time Result", oldOdds:"1.68" },
+    };
+    const defaultBoostItems = [
+      {
+        id:"demo-acca-6-leg", sort:1, type:"parlay", name:"Featured Leagues · 6 Leg Acca",
+        event:"6 prematch events", groupTitle:"Featured Leagues", cardTitle:"Six-Match Parlay Boost",
+        subtitle:"6 matches · 6 picks", boost:"20", oldOdds:"18.40", newOdds:"21.88",
+        legs:[
+          sharedDemoLegs.arsenal,
+          { event:"Club América vs Tigres UANL", league:"Liga MX", selection:"Over 2.5 Goals", market:"Total Goals", oldOdds:"1.85" },
+          sharedDemoLegs.borneo,
+          { event:"Bayern Munich vs Borussia Dortmund", league:"Bundesliga", selection:"Bayern Munich to win", market:"Full Time Result", oldOdds:"1.75" },
+          { event:"Inter vs AC Milan", league:"Serie A", selection:"Over 1.5 Goals", market:"Total Goals", oldOdds:"1.32" },
+          { event:"South Melbourne FC vs Oakleigh Cannons", league:"Australian Championship", selection:"South Melbourne FC to win", market:"Full Time Result", oldOdds:"1.62" },
+        ],
+        placements:["home","event"], end:"2027-12-31T23:59", enabled:true,
+      },
+      {
+        id:"demo-acca-4-leg", sort:2, type:"parlay", name:"Weekend Acca · Shared Fixtures",
+        event:"4 prematch events", groupTitle:"Weekend Acca", cardTitle:"Weekend Fourfold",
+        subtitle:"4 matches · 4 picks", boost:"20", oldOdds:"8.40", newOdds:"9.88",
+        legs:[
+          sharedDemoLegs.arsenal,
+          sharedDemoLegs.borneo,
+          { event:"Real Madrid vs Getafe", league:"La Liga", selection:"Real Madrid to win", market:"Full Time Result", oldOdds:"1.55" },
+          { event:"Inter vs AC Milan", league:"Serie A", selection:"Over 1.5 Goals", market:"Total Goals", oldOdds:"1.32" },
+        ],
+        placements:["home","event"], end:"2027-12-31T23:59", enabled:true,
+      },
+      {
+        id:"demo-acca-8-leg", sort:3, type:"parlay", name:"Goal Rush · Shared Fixtures",
+        event:"8 prematch events", groupTitle:"Goal Rush", cardTitle:"Eight-Match Goal Rush",
+        subtitle:"8 matches · 8 picks", boost:"20", oldOdds:"32.50", newOdds:"38.80",
+        legs:[
+          sharedDemoLegs.arsenal,
+          sharedDemoLegs.borneo,
+          { event:"Chelsea vs Aston Villa", league:"Premier League", selection:"Over 2.5 Goals", market:"Total Goals", oldOdds:"1.78" },
+          { event:"Bayern Munich vs Borussia Dortmund", league:"Bundesliga", selection:"Bayern Munich to win", market:"Full Time Result", oldOdds:"1.75" },
+          { event:"Club América vs Tigres UANL", league:"Liga MX", selection:"Both Teams to Score", market:"Both Teams to Score", oldOdds:"1.70" },
+          { event:"Ajax vs PSV", league:"Eredivisie", selection:"Over 2.5 Goals", market:"Total Goals", oldOdds:"1.65" },
+          { event:"Napoli vs Juventus", league:"Serie A", selection:"Under 3.5 Goals", market:"Total Goals", oldOdds:"1.58" },
+          { event:"South Melbourne FC vs Oakleigh Cannons", league:"Australian Championship", selection:"South Melbourne FC to win", market:"Full Time Result", oldOdds:"1.62" },
+        ],
+        placements:["home","event"], end:"2027-12-31T23:59", enabled:true,
+      },
+    ];
+    let sourceBoostItems = readStored(BEST_PICK_KEY, defaultBoostItems);
     let boostItems = sourceBoostItems;
     let activeCategory = null;
     let activeParlayGroup = null;
@@ -417,6 +470,25 @@
       if (itemId && eventId && !itemId.startsWith("demo-") && !eventId.startsWith("demo-")) return itemId === eventId;
       return String(item.event || "").trim().toLowerCase() === event.trim().toLowerCase();
     }
+    function offerHasEventLeg(item, event, eventId) {
+      return (item.legs || []).some((leg) => {
+        if (leg.eventId && eventId && !String(leg.eventId).startsWith("demo-") && !eventId.startsWith("demo-")) {
+          return leg.eventId === eventId;
+        }
+        return String(leg.event || item.event || "").trim().toLowerCase() === event.trim().toLowerCase();
+      }) || matchesEvent(item, event, eventId);
+    }
+    function eventBestPickMarkup(event, eventId, league, offers) {
+      const recommendations = offers.filter((item) => item.type === "parlay" && offerHasEventLeg(item, event, eventId));
+      if (!recommendations.length) return "";
+      return `<section class="event-bestpicks" aria-labelledby="eventBestPicksTitle"><div class="event-bestpicks-heading"><h2 id="eventBestPicksTitle">BestPick</h2><small>Recomendaciones Parlay Boost</small></div><div class="picks parlay-picks event-bestpick-cards">${recommendations.map((item) => {
+        const expanded = expandedOffers.has(item.id);
+        const legs = item.legs || [];
+        const shown = expanded ? legs : legs.slice(0, 4);
+        const selected = slip.some((pick) => pick.id === `boost:${item.id}`);
+        return `<article class="pick boost-card parlay-card ${selected ? "selected" : ""} ${expanded ? "expanded" : ""}" style="--extra-legs:${Math.max(1, legs.length - 4)}"><div class="boost-meta"><span>${esc(item.groupTitle || "—")} · ${legs.length} legs</span>${offerExpandButton(item, expanded)}</div><div class="pick-title"><span class="parlay-title">${esc(item.cardTitle || item.name)}</span><small>${esc(item.subtitle || "")}</small></div>${shown.map((leg) => `<div class="boost-note"><strong>• ${esc(leg.selection || leg.label)}</strong><span class="boost-note-detail"><a class="event-link" href="${esc(eventHref(leg.event || item.event, leg.eventId, leg.league || item.groupTitle))}">${esc(leg.event || item.event)}</a> · ${esc(leg.market || "")}</span></div>`).join("")}<div class="parlay-boost">+${esc(item.boost)}% ACCA BOOST</div><button class="add-pick" type="button" data-placement="event" data-offer-id="${esc(item.id)}" data-pick-id="boost:${esc(item.id)}" data-pick-label="${esc(item.cardTitle || item.name)}" data-pick-event="${esc(item.event)}" data-pick-market="${esc(item.subtitle || item.type)}" data-pick-odd="${esc(item.newOdds)}"><del>${esc(item.oldOdds)}</del> ${esc(item.newOdds)} · ${selected ? "✓" : "Añadir al boleto"}</button></article>`;
+      }).join("")}</div></section>`;
+    }
     function superSelectionButton(item, leg, index, label, placement = "home") {
       const id = `boost:${item.id}:${index}`;
       return `<button class="price-row ${slip.some((pick) => pick.id === id) ? "selected" : ""}" type="button" data-placement="${placement}" data-super-offer-id="${esc(item.id)}" data-super-leg-index="${index}" data-pick-id="${esc(id)}" data-pick-label="${esc(leg.selection)}" data-pick-event="${esc(item.event)}" data-pick-market="${esc(item.market || item.subtitle)}" data-pick-odd="${esc(leg.newOdds)}" aria-label="${esc(`${leg.selection}: ${leg.oldOdds} to ${leg.newOdds}`)}" ${!Number.isFinite(Number(leg.newOdds)) || Number(leg.newOdds) <= 1 ? "disabled" : ""}><span>${esc(label)}</span><span><del>${esc(leg.oldOdds)}</del><strong class="price">${esc(leg.newOdds)}</strong></span></button>`;
@@ -484,8 +556,10 @@
       }
       const teams = event.split(/\s+vs\s+/i);
       const heading = teams.length === 2 ? `<span>${esc(teams[0])}</span><small>VS</small><span>${esc(teams[1])}</span>` : `<span>${esc(event)}</span>`;
-      const markets = eventMarketMarkup(event, eventId, []);
-      detail.innerHTML = `<a class="event-back" href="#">‹ Volver a Best Picks</a><div class="event-header"><div class="event-league">⚽ ${esc(league || "Evento deportivo")}</div><div class="event-teams">${heading}</div></div><div class="event-layout"><div><div class="event-section-title"><h2>Mercados Principales</h2><small>Cuotas de demostración</small></div><div class="event-markets">${markets || '<div class="event-empty">No hay mercados de demostración para este evento.</div>'}</div></div></div>`;
+      const offers = activeBoostItems("event");
+      const markets = eventMarketMarkup(event, eventId, offers);
+      const bestPicks = eventBestPickMarkup(event, eventId, league, offers);
+      detail.innerHTML = `<a class="event-back" href="#">‹ Volver a Best Picks</a><div class="event-header"><div class="event-league">⚽ ${esc(league || "Evento deportivo")}</div><div class="event-teams">${heading}</div></div><div class="event-layout"><div>${bestPicks}<div class="event-section-title"><h2>Mercados Principales</h2><small>Cuotas de demostración</small></div><div class="event-markets">${markets || '<div class="event-empty">No hay mercados de demostración para este evento.</div>'}</div></div></div>`;
       if (focusedId) [...detail.querySelectorAll("[data-pick-id]")].find((button) => button.dataset.pickId === focusedId)?.focus({ preventScroll:true });
     }
     function categories() {
@@ -500,6 +574,18 @@
     function offerExpandButton(item, expanded) {
       const count = (item.legs || []).length;
       return count > 4 ? `<button class="card-more" type="button" data-expand-offer="${esc(item.id)}" aria-expanded="${expanded}" aria-label="${esc(`${expanded ? "Close" : "View all"} ${count} selections for ${item.event}`)}">${expanded ? "Close" : `View All (${count})`}</button>` : "";
+    }
+    function toggleOfferExpansion(toggle, root) {
+      const id = toggle.dataset.expandOffer;
+      const cardList = root.id === "eventDetail" ? root.querySelector(".event-bestpick-cards") : root;
+      const scrollLeft = cardList?.scrollLeft || 0;
+      if (expandedOffers.has(id)) expandedOffers.delete(id);
+      else expandedOffers.add(id);
+      renderPicks();
+      const updatedList = root.id === "eventDetail" ? root.querySelector(".event-bestpick-cards") : root;
+      if (!updatedList) return;
+      updatedList.scrollLeft = scrollLeft;
+      [...updatedList.querySelectorAll("[data-expand-offer]")].find((button) => button.dataset.expandOffer === id)?.focus({ preventScroll:true });
     }
     function renderPicks() {
       clearTimeout(boostExpiryTimer);
@@ -545,7 +631,7 @@
             const legs = item.legs || [];
             const shown = expanded ? legs : legs.slice(0, 4);
             const selected = slip.some((pick) => pick.id === `boost:${item.id}`);
-            return `<article class="pick boost-card parlay-card ${selected ? "selected" : ""} ${expanded ? "expanded" : ""}" style="--extra-legs:${Math.max(1, legs.length - 4)}"><div class="boost-meta"><span>${esc(item.groupTitle)} · ${legs.length} legs</span>${offerExpandButton(item, expanded)}</div><div class="pick-title"><span class="parlay-title">${esc(item.cardTitle || item.name)}</span><small>${esc(item.subtitle || "")}</small></div>${shown.map((leg) => `<div class="boost-note"><strong>• ${esc(leg.selection || leg.label)}</strong><span class="boost-note-detail">${esc(leg.event || item.event)} · ${esc(leg.market || "")}</span></div>`).join("")}<div class="parlay-boost">+${esc(item.boost)}% ACCA BOOST</div><button class="add-pick" type="button" data-offer-id="${esc(item.id)}" data-pick-id="boost:${esc(item.id)}" data-pick-label="${esc(item.cardTitle || item.name)}" data-pick-event="${esc(item.event)}" data-pick-market="${esc(item.subtitle || item.type)}" data-pick-odd="${esc(item.newOdds)}"><del>${esc(item.oldOdds)}</del> ${esc(item.newOdds)} · ${selected ? "✓" : "Añadir al boleto"}</button></article>`;
+            return `<article class="pick boost-card parlay-card ${selected ? "selected" : ""} ${expanded ? "expanded" : ""}" style="--extra-legs:${Math.max(1, legs.length - 4)}"><div class="boost-meta"><span>${esc(item.groupTitle)} · ${legs.length} legs</span>${offerExpandButton(item, expanded)}</div><div class="pick-title"><span class="parlay-title">${esc(item.cardTitle || item.name)}</span><small>${esc(item.subtitle || "")}</small></div>${shown.map((leg) => `<div class="boost-note"><strong>• ${esc(leg.selection || leg.label)}</strong><span class="boost-note-detail"><a class="event-link" href="${esc(eventHref(leg.event || item.event, leg.eventId, leg.league || item.groupTitle))}">${esc(leg.event || item.event)}</a> · ${esc(leg.market || "")}</span></div>`).join("")}<div class="parlay-boost">+${esc(item.boost)}% ACCA BOOST</div><button class="add-pick" type="button" data-offer-id="${esc(item.id)}" data-pick-id="boost:${esc(item.id)}" data-pick-label="${esc(item.cardTitle || item.name)}" data-pick-event="${esc(item.event)}" data-pick-market="${esc(item.subtitle || item.type)}" data-pick-odd="${esc(item.newOdds)}"><del>${esc(item.oldOdds)}</del> ${esc(item.newOdds)} · ${selected ? "✓" : "Añadir al boleto"}</button></article>`;
           }
           if (item.type === "sgp") {
             const legs = item.legs || [];
@@ -635,19 +721,18 @@
     document.getElementById("picks").addEventListener("click", (event) => {
       const toggle = event.target.closest("[data-expand-offer]");
       if (toggle) {
-        const id = toggle.dataset.expandOffer;
-        const scrollLeft = event.currentTarget.scrollLeft;
-        if (expandedOffers.has(id)) expandedOffers.delete(id);
-        else expandedOffers.add(id);
-        renderPicks();
-        event.currentTarget.scrollLeft = scrollLeft;
-        [...event.currentTarget.querySelectorAll("[data-expand-offer]")].find((button) => button.dataset.expandOffer === id)?.focus({ preventScroll:true });
+        toggleOfferExpansion(toggle, event.currentTarget);
         return;
       }
       const button = event.target.closest("[data-pick-id]");
       if (button && !button.disabled) addPick(button);
     });
     document.getElementById("eventDetail").addEventListener("click", (event) => {
+      const toggle = event.target.closest("[data-expand-offer]");
+      if (toggle) {
+        toggleOfferExpansion(toggle, event.currentTarget);
+        return;
+      }
       const button = event.target.closest("[data-pick-id]");
       if (button && !button.disabled) addPick(button);
     });
