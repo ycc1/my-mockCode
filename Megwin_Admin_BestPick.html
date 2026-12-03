@@ -202,6 +202,7 @@
       .button:hover { border-color: #9abde5; color: var(--blue); }
       .button.primary { border-color: var(--blue); background: var(--blue); color: #fff; }
       .button.primary:hover { border-color: var(--blue-dark); background: var(--blue-dark); }
+      .button:disabled, .icon-button:disabled { cursor: not-allowed; opacity: .5; }
       .button.subtle { border-color: transparent; background: transparent; color: var(--blue); }
       .button.danger { color: var(--red); }
       .button.small { min-height: 27px; padding: 0 8px; font-size: 11px; }
@@ -382,6 +383,12 @@
       .status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
       .status.paused { background: #f1f3f6; color: #8994a1; }
       .status.scheduled { background: #fff6e8; color: #c38324; }
+      .status-control { display: inline-flex; align-items: center; gap: 7px; }
+      .status-control .toggle { width: 32px; height: 18px; }
+      .status-control .toggle span::before { top: 3px; left: 3px; width: 12px; height: 12px; }
+      .status-control .toggle input:checked + span::before { transform: translateX(14px); }
+      .status-control-text { min-width: 40px; color: #667085; font-size: 10px; }
+      .status-control-text.enabled { color: #258d5d; }
       .row-actions { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
       .icon-button {
         min-width: 25px;
@@ -454,6 +461,18 @@
       .toggle span::before { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0002; transition: .15s; content: ""; }
       .toggle input:checked + span { background: var(--blue-dark); }
       .toggle input:checked + span::before { transform: translateX(16px); }
+      .parlay-config-row { margin-top: 12px; }
+      .parlay-config-row .switch-copy strong { font-size: 12px; }
+      .locked-note {
+        margin: 12px 0 0;
+        padding: 8px 10px;
+        border: 1px solid #f2d59b;
+        border-radius: 4px;
+        background: #fff9eb;
+        color: #9a6700;
+        font-size: 10px;
+      }
+      .locked-note[hidden] { display: none; }
       .legs-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
       .legs-header strong { color: #566576; font-size: 11px; }
       .leg-row {
@@ -692,7 +711,6 @@
                 <option value="all">All placements</option>
                 <option value="home">Homepage</option>
                 <option value="event">Event details</option>
-                <option value="betslip">Bet slip</option>
               </select>
             </div>
             <button class="button" id="resetFilters" type="button">Reset</button>
@@ -754,7 +772,26 @@
           <div class="field" id="parlayGroupField"><label class="required" for="parlayGroup">Group</label><select class="select" id="parlayGroup"><option value="">Select a group</option></select></div>
           <div class="field"><label class="required" for="parlayName">Recommendation title</label><input class="input" id="parlayName" placeholder="e.g. UCL FAVS"></div>
           <div class="field"><label for="parlaySubtitle">Subtitle</label><input class="input" id="parlaySubtitle" placeholder="e.g. Full Time Result"></div>
+          <div class="field full">
+            <span>Placement</span>
+            <div class="placement-options" aria-label="Placement">
+              <label class="check-option"><input type="checkbox" name="parlayPlacement" value="home"> Homepage</label>
+              <label class="check-option"><input type="checkbox" name="parlayPlacement" value="event"> Event details</label>
+            </div>
+            <small>Select every placement where this offer should be displayed.</small>
+          </div>
         </div>
+        <div class="switch-row parlay-config-row">
+          <div class="switch-copy">
+            <strong>Status</strong>
+            <small>Turn Status off before changing this Parlay Boost configuration.</small>
+          </div>
+          <label class="toggle">
+            <input id="parlayStatus" type="checkbox" role="switch" aria-label="Parlay Boost status">
+            <span></span>
+          </label>
+        </div>
+        <p class="locked-note" id="parlayLockedNote" hidden>Status is enabled. Turn it off to edit the configuration.</p>
         <div class="parlay-selected">
           <div class="legs-header"><strong>Prematch selections</strong><button class="button small" id="chooseParlayLegs" type="button">＋ Select events and markets</button></div>
           <div id="parlayLegs"></div>
@@ -813,7 +850,7 @@
           cardTitle: "UCL Favourites", subtitle: "Full Time Result · 3 picks",
           boost: "25", oldOdds: "4.20", newOdds: "5.00",
           legs: defaultLegs([["Real Madrid", "Full Time Result", "1.80", "2.25"], ["Over 2.5 Goals", "Total Goals", "1.55", "1.94"], ["Both Teams to Score", "Goals", "1.50", "1.88"]]),
-          placements: ["home", "event", "betslip"], start: "2026-11-25T18:00",
+          placements: ["home", "event"], start: "2026-11-25T18:00",
           end: "2026-12-31T23:59", enabled: true, note: "Feature in the Champions League carousel.",
         },
         {
@@ -831,7 +868,7 @@
           cardTitle: "Madrid Derby Special", subtitle: "Same Game Parlay",
           boost: "20", oldOdds: "6.50", newOdds: "7.80",
           legs: defaultLegs([["Real Madrid or Draw", "Double Chance", "1.25", "1.25"], ["Over 2.5 Goals", "Total Goals", "1.80", "1.80"], ["Jude Bellingham to score", "Anytime Scorer", "2.90", "2.90"], ["Both Teams to Score", "Goals", "1.70", "1.70"]]),
-          placements: ["home", "event", "betslip"], start: "2026-11-26T12:00",
+          placements: ["home", "event"], start: "2026-11-26T12:00",
           end: "2026-11-27T23:59", enabled: true, note: "Keep all legs related to the selected event.",
         },
         {
@@ -927,6 +964,11 @@
         console.error("Could not load Best Pick data from local storage.", error);
         items = structuredClone(initialItems);
       }
+      items.forEach((item) => {
+        if (["parlay", "sgp"].includes(item.type)) {
+          item.placements = (item.placements || []).filter((placement) => placement !== "betslip");
+        }
+      });
       let activeType = "all";
       let modalItem = null;
       let toastTimer;
@@ -1016,12 +1058,17 @@
               ? item.legs.map((leg) => `<span class="item-sub">${esc(leg.selection)}: <del>${esc(leg.oldOdds || "—")}</del> → ${esc(leg.newOdds || "—")}</span>`).join("")
               : `<span class="item-sub"><del>${esc(item.oldOdds || "—")}</del> → ${esc(item.newOdds || "—")}</span>`}</td>
             <td><span class="schedule">${esc((item.parlayBuilder || item.superBuilder) && !item.start ? "Immediately" : formatDate(item.start))}<br>to ${esc(formatDate(item.end))}</span></td>
-            <td><span class="status ${item.enabled ? "" : "paused"}">${item.enabled ? "Enabled" : "Paused"}</span></td>
+            <td><span class="status-control">
+              <label class="toggle" title="${item.enabled ? "Turn off to edit" : "Enable Best Pick"}">
+                <input type="checkbox" role="switch" data-status-toggle="${esc(item.id)}" aria-label="${item.enabled ? "Disable" : "Enable"} ${esc(item.name)}" ${item.enabled ? "checked" : ""}>
+                <span></span>
+              </label>
+              <span class="status-control-text ${item.enabled ? "enabled" : ""}">${item.enabled ? "Enabled" : "Off"}</span>
+            </span></td>
             <td><div class="row-actions">
-              ${item.parlayBuilder || item.sgpBuilder ? '<button class="icon-button edit-parlay" title="Edit recommendation">Edit</button>' : ""}
+              ${["parlay", "sgp"].includes(item.type) ? '<button class="icon-button edit-parlay" title="Edit recommendation">Edit</button>' : ""}
               ${item.superBuilder ? '<button class="icon-button edit-super" title="Edit MegwinOdds">Edit</button>' : ""}
               <button class="icon-button preview-row" title="Preview">◉</button>
-              <button class="icon-button pause-row" title="${item.enabled ? "Pause" : "Enable"}">${item.enabled ? "Ⅱ" : "▶"}</button>
               <button class="icon-button delete delete-row" title="Delete">×</button>
             </div></td>
           </tr>`;
@@ -1119,12 +1166,6 @@
         if (button.classList.contains("edit-parlay")) openParlayEditor(item);
         if (button.classList.contains("edit-super")) openSuperEditor(item);
         if (button.classList.contains("preview-row")) showPreview(item);
-        if (button.classList.contains("pause-row")) {
-          item.enabled = !item.enabled;
-          saveState();
-          renderList();
-          notify(item.enabled ? "Best Pick enabled." : "Best Pick paused.");
-        }
         if (button.classList.contains("delete-row")) {
           if (confirm(`Delete "${item.name}"?`)) {
             items = items.filter((entry) => entry.id !== item.id).sort((a, b) => a.sort - b.sort);
@@ -1561,6 +1602,14 @@
       }
       function parlayPrices() {
         if (!parlayLegs.length) return null;
+        const previous = items.find((item) => item.id === editingParlayId);
+        if (previous && parlayLegs.every((leg) => leg.savedFromItemId === previous.id)) {
+          return {
+            original: previous.oldOdds,
+            boosted: previous.newOdds,
+            boost: Number(previous.boost) || 0,
+          };
+        }
         const rawOdds = parlayLegs.reduce((total, leg) => total * Number(leg.oldOdds), 1);
         const original = Number(rawOdds.toFixed(editingParlayType === "sgp" ? 3 : 2));
         if (editingParlayType === "sgp") {
@@ -1614,17 +1663,39 @@
         document.getElementById("sgpBoostFactor").value = String(sgpBoostFactor);
         document.getElementById("chooseParlayLegs").textContent = isSgp ? "＋ Select same-game markets and outcomes" : "＋ Select events and markets";
         renderParlayPrices();
+        updateParlayEditorLock();
+      }
+      function updateParlayEditorLock() {
+        const locked = document.getElementById("parlayStatus").checked;
+        document.querySelectorAll("#parlayModal input, #parlayModal select, #parlayModal button")
+          .forEach((control) => {
+            if (control.id === "parlayStatus" || control.id === "parlayClose" || control.id === "parlayCancel" || control.id === "parlaySave") return;
+            control.disabled = locked;
+          });
+        document.getElementById("parlayLockedNote").hidden = !locked;
       }
       function openParlayEditor(item = null) {
         editingParlayId = item ? item.id : null;
         editingParlayType = item?.type || (activeType === "sgp" ? "sgp" : "parlay");
         sgpBoostFactor = item?.boostFactor ?? 1;
-        sgpPrices = item?.type === "sgp" ? Object.fromEntries(item.legs.map((leg) => [leg.candidateId, leg.newOdds])) : {};
-        parlayLegs = item ? item.legs.map((leg) => prematchPool.find((candidate) => candidate.id === leg.candidateId)).filter(Boolean) : [];
-        if (item && parlayLegs.length !== item.legs.length) {
-          notify("This recommendation contains selections no longer available in the candidate pool.");
-          return;
-        }
+        sgpPrices = item?.type === "sgp"
+          ? Object.fromEntries(item.legs.map((leg, index) => [leg.candidateId || `saved-${item.id}-${index}`, leg.newOdds]))
+          : {};
+        parlayLegs = item ? item.legs.map((leg, index) => {
+          const candidate = prematchPool.find((entry) => entry.id === leg.candidateId);
+          if (candidate) return candidate;
+          return {
+            id: leg.candidateId || `saved-${item.id}-${index}`,
+            eventId: leg.eventId || `saved-event-${item.id}-${index}`,
+            event: leg.event || item.event || "Saved event",
+            league: item.groupTitle || "Saved group",
+            market: leg.market || "",
+            outcome: leg.selection || "Selection",
+            oldOdds: leg.oldOdds,
+            kickoff: leg.kickoff || item.end || "",
+            savedFromItemId: item.id,
+          };
+        }) : [];
         document.getElementById("parlayTitle").textContent = item
           ? editingParlayType === "sgp" ? "Edit SGP Boost" : "Edit Parlay Boost"
           : editingParlayType === "sgp" ? "Create SGP Boost" : activeType === "parlay" ? "Create Parlay Boost" : "Create Parlay Recommendation";
@@ -1635,10 +1706,19 @@
         groupSelect.value = editingParlayType === "sgp" ? "" : item?.groupTitle || "";
         document.getElementById("parlayName").value = item?.cardTitle || "";
         document.getElementById("parlaySubtitle").value = item?.subtitle || "";
+        document.getElementById("parlayStatus").checked = item?.enabled ?? false;
+        const selectedPlacements = item?.placements || ["home", "event"];
+        document.querySelectorAll('input[name="parlayPlacement"]').forEach((input) => {
+          input.checked = selectedPlacements.includes(input.value);
+        });
         document.getElementById("parlayError").classList.remove("show");
         renderParlayEditor();
         document.getElementById("parlayModal").classList.add("open");
       }
+      document.getElementById("parlayStatus").addEventListener("change", () => {
+        updateParlayEditorLock();
+        document.getElementById("parlayError").classList.remove("show");
+      });
       document.getElementById("sgpBoostFactor").addEventListener("change", (event) => {
         sgpBoostFactor = Number(event.target.value);
         fillSgpPrices(true);
@@ -1653,9 +1733,12 @@
         const group = document.getElementById("parlayGroup").value.trim();
         const name = document.getElementById("parlayName").value.trim();
         const subtitle = document.getElementById("parlaySubtitle").value.trim();
+        const placements = [...document.querySelectorAll('input[name="parlayPlacement"]:checked')].map((input) => input.value);
+        const enabled = document.getElementById("parlayStatus").checked;
         const prices = parlayPrices();
         const errors = [];
         const eventCount = new Set(parlayLegs.map((leg) => leg.eventId)).size;
+        if (!placements.length) errors.push("Select at least one placement.");
         if (editingParlayType === "sgp" ? !name : !group || !name) errors.push(editingParlayType === "sgp" ? "Enter a recommendation title." : "Enter a group and recommendation title.");
         if (editingParlayType === "sgp" && (parlayLegs.length < 2 || eventCount !== 1)) errors.push("Select at least two outcomes from the same event for an SGP.");
         if (editingParlayType === "sgp" && parlayLegs.some((leg) => {
@@ -1685,8 +1768,8 @@
           name, cardTitle: name, groupTitle: sgp ? "" : group, subtitle, boost: String(prices.boost), oldOdds: prices.original, newOdds: prices.boosted,
           event: sgp ? parlayLegs[0].event : `${eventCount} prematch events`,
           legs: parlayLegs.map((leg) => ({ candidateId: leg.id, event: leg.event, eventId: leg.eventId, kickoff: leg.kickoff, selection: leg.outcome, market: leg.market, oldOdds: leg.oldOdds, newOdds: sgp ? formatDecimalOdds(Number(sgpLegPrice(leg))) : leg.oldOdds })),
-          placements: sgp ? ["home", "event", "betslip"] : ["home", "betslip"], start: previous?.start || "", end: parlayLegs.map((leg) => leg.kickoff).sort()[0],
-          enabled: previous ? previous.enabled : true,
+          placements, start: previous?.start || "", end: parlayLegs.map((leg) => leg.kickoff).sort()[0],
+          enabled,
         };
         if (previous) items[items.indexOf(previous)] = item;
         else items.push(item);
@@ -1920,6 +2003,16 @@
       document.getElementById("candidateClose").addEventListener("click", closeCandidate);
       document.getElementById("candidateCancel").addEventListener("click", closeCandidate);
       document.getElementById("tableBody").addEventListener("click", handleTableClick);
+      document.getElementById("tableBody").addEventListener("change", (event) => {
+        const toggle = event.target.closest("[data-status-toggle]");
+        if (!toggle) return;
+        const item = items.find((entry) => entry.id === toggle.dataset.statusToggle);
+        if (!item) return;
+        item.enabled = toggle.checked;
+        saveState();
+        renderList();
+        notify(item.enabled ? "Best Pick enabled." : "Best Pick turned off. Editing is now available.");
+      });
       document.getElementById("tableBody").addEventListener("dragstart", (event) => {
         const handle = event.target.closest("[data-drag-handle]");
         const row = handle?.closest("tr[data-id]");
