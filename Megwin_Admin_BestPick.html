@@ -687,7 +687,7 @@
           </div>
           <div class="header-actions">
             <button class="button" id="previewAllBtn" type="button">◉ Preview</button>
-            <button class="button" id="createParlayBtn" type="button">＋ Create Parlay Recommendation</button>
+            <button class="button primary" id="publishParlayBtn" type="button">➤ &nbsp; Save &amp; Publish</button>
           </div>
         </div>
 
@@ -739,6 +739,7 @@
               <tbody id="tableBody"></tbody>
             </table>
           </div>
+          <button class="button candidate-add" id="createParlayBtn" type="button">＋ Create Parlay Recommendation</button>
           <div class="table-footer">
             <span>Best Pick content is managed for Sport Homepage.</span>
             <span id="lastSaved">Last saved —</span>
@@ -798,7 +799,7 @@
         </div>
         <div class="field boost-factor-field" id="sgpBoostFactorField" hidden><label for="sgpBoostFactor">Boost factor (k)</label><select class="select" id="sgpBoostFactor"><option value="0">0 · Original odds</option><option value="0.5">0.5 · Half</option><option value="1" selected>1 · Standard</option><option value="1.5">1.5 · 1.5×</option></select><small>Home/away: O×[1+k×0.016×min(O,21)]; draw: O×[1+k×0.0067×min(O,10)].</small></div>
         <div class="field"><strong id="parlayOdds">Combined odds: —</strong><small id="parlayOddsHelp">Original odds are multiplied; boost applies to net winnings. The recommendation expires at the earliest kickoff.</small></div>
-        <div class="modal-actions"><button class="button" id="parlayCancel" type="button">Cancel</button><button class="button primary" id="parlaySave" type="button">Save &amp; Publish</button></div>
+        <div class="modal-actions"><button class="button" id="parlayCancel" type="button">Cancel</button><button class="button primary" id="parlaySave" type="button">Save Draft</button></div>
       </div>
     </div>
     <div class="modal-backdrop" id="superModal">
@@ -828,6 +829,7 @@
     <script src="Megwin_BestPick_Odds.js"></script>
     <script>
       const STORAGE_KEY = "megwin_best_pick_setting_v1";
+      const STORAGE_DRAFT_KEY = "megwin_best_pick_setting_v1_draft";
       const SYNC_CHANNEL = "megwin-best-pick-sync-v1";
       let bestPickSync;
       try {
@@ -1005,18 +1007,33 @@
           { ...base, id: `${eventId}-under`, market: "Total Goals", outcome: "Under 2.5 Goals", oldOdds: "1.95" },
         ];
       });
-      let items;
+      function normalizeParlayPlacements(list = []) {
+        list.forEach((item) => {
+          if (["parlay", "sgp"].includes(item.type)) {
+            item.placements = (item.placements || []).filter((placement) => placement !== "betslip");
+          }
+        });
+        return list;
+      }
+
+      let publishedItems;
       try {
-        items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(initialItems);
+        publishedItems = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(initialItems);
       } catch (error) {
         console.error("Could not load Best Pick data from local storage.", error);
-        items = structuredClone(initialItems);
+        publishedItems = structuredClone(initialItems);
       }
-      items.forEach((item) => {
-        if (["parlay", "sgp"].includes(item.type)) {
-          item.placements = (item.placements || []).filter((placement) => placement !== "betslip");
-        }
-      });
+      normalizeParlayPlacements(publishedItems);
+
+      let items;
+      try {
+        const draftItems = JSON.parse(localStorage.getItem(STORAGE_DRAFT_KEY));
+        items = Array.isArray(draftItems) ? draftItems : structuredClone(publishedItems);
+      } catch (error) {
+        console.error("Could not load Best Pick draft data from local storage.", error);
+        items = structuredClone(publishedItems);
+      }
+      normalizeParlayPlacements(items);
       let activeType = "all";
       let modalItem = null;
       let toastTimer;
@@ -1048,10 +1065,16 @@
         return Number(value.toFixed(3)).toString();
       }
 
-      function saveState() {
+      function saveDraftState() {
+        localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(items));
+        document.getElementById("lastSaved").textContent = `Draft saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+      }
+      function publishState() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-        bestPickSync?.postMessage({ type:"published", boostItems:items });
-        document.getElementById("lastSaved").textContent = `Last saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+        localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(items));
+        publishedItems = clone(items);
+        bestPickSync?.postMessage({ type:"published", boostItems:publishedItems });
+        document.getElementById("lastSaved").textContent = `Published ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
       }
       function notify(message) {
         const toast = document.getElementById("toast");
@@ -1182,7 +1205,7 @@
         if (targetIndex < 0) return;
         sorted.splice(targetIndex + (insertAfter ? 1 : 0), 0, dragged);
         sorted.forEach((item, order) => { item.sort = order + 1; });
-        saveState();
+        saveDraftState();
         renderList();
       }
       function reorderGroups(sourceGroup, targetGroup, insertAfter) {
@@ -1201,7 +1224,7 @@
           if (item.type === "parlay") sorted[position] = reordered[parlayIndex++];
         });
         sorted.forEach((item, position) => { item.sort = position + 1; });
-        saveState();
+        saveDraftState();
         renderList();
       }
       function handleTableClick(event) {
@@ -1218,7 +1241,7 @@
           if (confirm(`Delete "${item.name}"?`)) {
             items = items.filter((entry) => entry.id !== item.id).sort((a, b) => a.sort - b.sort);
             items.forEach((entry, index) => { entry.sort = index + 1; });
-            saveState();
+            saveDraftState();
             renderList();
             notify("Best Pick deleted.");
           }
@@ -1597,11 +1620,11 @@
         };
         if (previous) items[items.indexOf(previous)] = item;
         else items.push(item);
-        saveState();
+        saveDraftState();
         if (editingSuperId) document.getElementById("superModal").classList.remove("open");
         else closeCandidate();
         renderList();
-        notify("MegwinOdds saved and published.");
+        notify("MegwinOdds saved to draft.");
       }
       document.getElementById("superClose").addEventListener("click", () => document.getElementById("superModal").classList.remove("open"));
       document.getElementById("superCancel").addEventListener("click", () => document.getElementById("superModal").classList.remove("open"));
@@ -1821,10 +1844,10 @@
         };
         if (previous) items[items.indexOf(previous)] = item;
         else items.push(item);
-        saveState();
+        saveDraftState();
         document.getElementById("parlayModal").classList.remove("open");
         renderList();
-        notify(sgp ? "SGP boost saved and published." : "Parlay recommendation saved and published.");
+        notify(sgp ? "SGP boost saved to draft." : "Parlay recommendation saved to draft.");
       }
       document.getElementById("createParlayBtn").addEventListener("click", () => openParlayEditor());
       document.getElementById("parlayClose").addEventListener("click", () => document.getElementById("parlayModal").classList.remove("open"));
@@ -2037,10 +2060,10 @@
               items.push({ ...clone(offer), sort: items.length + 1, enabled: true });
             }
           });
-          saveState();
+          saveDraftState();
           closeCandidate();
           renderList();
-          notify("Offers added and published.");
+          notify("Offers added to draft.");
           return;
         }
         legacyDraft.lists[legacyCategory].push(...candidateSelection);
@@ -2057,9 +2080,9 @@
         const item = items.find((entry) => entry.id === toggle.dataset.statusToggle);
         if (!item) return;
         item.enabled = toggle.checked;
-        saveState();
+        saveDraftState();
         renderList();
-        notify(item.enabled ? "Best Pick enabled." : "Best Pick turned off. Editing is now available.");
+        notify(item.enabled ? "Best Pick enabled in draft." : "Best Pick turned off in draft. Editing is now available.");
       });
       document.getElementById("tableBody").addEventListener("dragstart", (event) => {
         const handle = event.target.closest("[data-drag-handle]");
@@ -2160,10 +2183,14 @@
         if (item) showPreview(item);
         else notify("No offers available to preview.");
       });
+      document.getElementById("publishParlayBtn").addEventListener("click", () => {
+        publishState();
+        notify("Best Picks draft saved and published.");
+      });
       renderList();
       bestPickSync?.addEventListener("message", (event) => {
         if (event.data?.type === "request-state") {
-          bestPickSync.postMessage({ type:"state", moduleConfig:legacyPublished, boostItems:items });
+          bestPickSync.postMessage({ type:"state", moduleConfig:legacyPublished, boostItems:publishedItems });
         }
       });
     </script>
