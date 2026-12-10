@@ -94,7 +94,7 @@
     .parlay-card, .sgp-card { display:flex; flex-direction:column; align-self:end; height:314px; min-height:314px; overflow-wrap:anywhere; }
     .parlay-card.expanded, .sgp-card.expanded { height:auto; min-height:calc(314px + var(--extra-legs) * 42px); }
     .parlay-card .parlay-boost { margin: auto 2px 0; padding-top:8px; }
-    .parlay-card:not(.expanded) .boost-meta > span, .parlay-card:not(.expanded) .parlay-title, .sgp-card:not(.expanded) .sgp-event { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+    .parlay-card:not(.expanded) .boost-meta > span, .parlay-card:not(.expanded) .parlay-title, .sgp-card:not(.expanded) .sgp-event { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
     .parlay-card:not(.expanded) .pick-title small, .parlay-card:not(.expanded) .boost-note strong, .parlay-card:not(.expanded) .boost-note-detail, .sgp-card:not(.expanded) .sgp-selection, .sgp-card:not(.expanded) .sgp-leg small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .sgp-card { padding:12px; border-radius:14px; background:#202124; }
     .sgp-card > * { flex-shrink:0; }
@@ -180,33 +180,47 @@
     .demo-note { margin:15px 0 0; color:#85878a; font-size:10px; }
     .sync-badge { display:inline-flex; align-items:center; gap:5px; padding:5px 8px; border-radius:12px; background:#171f1e; color:#8cded4; font-size:10px; }
     .sync-badge::before { content:""; width:6px; height:6px; border-radius:50%; background:#53d5c6; box-shadow:0 0 0 3px #53d5c622; }
-    .betslip { position:fixed; z-index:20; right:18px; bottom:18px; width:350px; max-height:calc(100vh - 36px); display:flex; flex-direction:column; overflow:hidden; border:1px solid #45474b; border-radius:12px; background:#18191b; box-shadow:0 18px 60px #000c; transform:translateY(calc(100% + 30px)); transition:transform .22s ease; }
+    .betslip { position:fixed; z-index:20; right:16px; bottom:16px; width:min(660px, calc(100vw - 24px)); max-height:calc(100vh - 24px); display:flex; flex-direction:column; overflow:hidden; border:1px solid #dfe1e6; border-radius:20px; background:#fff; color:#1e2128; box-shadow:0 18px 55px #0009; transform:translateY(calc(100% + 30px)); transition:transform .22s ease; }
     .betslip.open { transform:translateY(0); }
-    .betslip-launch { position:fixed; z-index:19; right:18px; bottom:18px; padding:12px 16px; border:1px solid #53d5c6; border-radius:24px; background:#163b36; color:#eafffc; font-weight:700; box-shadow:0 8px 28px #0009; cursor:pointer; }
+    .betslip-launch { position:fixed; z-index:19; right:16px; bottom:16px; padding:12px 16px; border:1px solid #14be61; border-radius:24px; background:#14be61; color:#03240f; font-weight:700; box-shadow:0 8px 28px #0009; cursor:pointer; }
     .betslip-launch.hidden { display:none; }
-    .betslip-head { display:flex; align-items:center; justify-content:space-between; padding:13px 15px; border-bottom:1px solid #303134; font-weight:700; }
-    .betslip-head button { border:0; background:transparent; color:#aeb0b4; font-size:20px; cursor:pointer; }
-    .betslip-body { min-height:0; overflow:auto; padding:10px; }
-    .slip-empty { padding:30px 10px; color:#96989d; text-align:center; line-height:1.5; }
-    .slip-item { position:relative; margin-bottom:7px; padding:10px 34px 10px 10px; border-radius:7px; background:#242528; }
-    .slip-item strong { display:block; padding-right:4px; color:#fff; font-size:11px; }
-    .slip-item span { display:block; margin-top:4px; color:#9fa1a6; font-size:10px; line-height:1.35; }
-    .slip-item .slip-odd { position:absolute; right:10px; top:10px; color:#53d5c6; font-weight:700; }
-    .remove-slip { position:absolute; right:9px; bottom:8px; border:0; background:transparent; color:#a5a6aa; cursor:pointer; }
-    .betslip-foot { padding:12px; border-top:1px solid #303134; }
-    .stake-label { display:flex; justify-content:space-between; margin-bottom:6px; color:#a9abb0; font-size:10px; }
-    .stake-input { width:100%; padding:10px 12px; border:1px solid #44474b; border-radius:6px; outline:0; background:#101113; color:#fff; }
-    .stake-input:focus { border-color:#53d5c6; }
-    .slip-summary { display:flex; justify-content:space-between; margin:10px 0; color:#bfc1c4; font-size:11px; }
-    .slip-summary strong { color:#53d5c6; }
-    .place-bet { width:100%; padding:11px; border:0; border-radius:6px; background:#53d5c6; color:#072b27; font-weight:700; cursor:pointer; }
-    .place-bet:disabled { background:#424548; color:#8e9195; cursor:not-allowed; }
-    .receipt { margin:0 0 9px; padding:10px; border:1px solid #36756d; border-radius:7px; background:#16332f; color:#d9fffa; font-size:11px; line-height:1.5; }
+    .betslip-head { display:flex; align-items:center; justify-content:space-between; padding:16px 18px 14px; border-bottom:1px solid #eceff4; font-weight:700; }
+    .betslip-head span { font-size:14px; color:#151923; font-weight:800; }
+    .betslip-head button { border:0; background:transparent; color:#9aa0aa; font-size:24px; cursor:pointer; }
+    .betslip-body { min-height:0; overflow:auto; padding:10px 14px 0; background:#f6f7f9; }
+    .slip-empty { padding:30px 10px; color:#7f8691; text-align:center; line-height:1.5; }
+    .slip-list { border-radius:16px; background:#fff; border:1px solid #e8ebf0; overflow:hidden; }
+    .slip-topbar { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid #edf0f5; color:#7f8895; font-weight:700; background:#f9fafc; }
+    .slip-topbar .bb { padding:2px 6px; border-radius:5px; background:#12b258; color:#fff; }
+    .slip-topbar .switch { display:inline-flex; width:34px; height:18px; border-radius:16px; background:#18bc60; vertical-align:middle; margin:0 6px; }
+    .slip-row { display:grid; grid-template-columns:24px minmax(0,1fr) auto 112px; gap:8px; align-items:center; padding:11px 12px; border-bottom:1px solid #edf0f5; }
+    .slip-row:last-child { border-bottom:0; }
+    .slip-remove { border:0; background:transparent; color:#adb3bc; font-size:26px; line-height:1; cursor:pointer; }
+    .slip-main strong { display:block; color:#1f2330; font-size:13px; }
+    .slip-main small { display:block; margin-top:3px; color:#7d8590; font-size:10px; line-height:1.4; }
+    .slip-odd-badge { min-width:72px; padding:5px 8px; border-radius:6px; background:#d8f6e5; color:#188548; font-size:13px; font-weight:800; text-align:center; }
+    .slip-stake { width:100%; padding:6px 9px; border-radius:9px; border:0; background:#eceef2; color:#9aa0aa; text-align:center; }
+    .slip-fold-row { display:grid; grid-template-columns:minmax(0,1fr) auto 112px; gap:8px; align-items:center; padding:10px 12px; border-top:1px solid #edf0f5; background:#fbfcff; color:#1f2330; font-weight:800; }
+    .slip-multiples { margin-top:10px; border-radius:14px; background:#fff; border:1px solid #e8ebf0; overflow:hidden; }
+    .slip-multiples-title { display:flex; align-items:center; justify-content:space-between; padding:11px 12px; font-size:16px; font-weight:800; color:#202532; border-bottom:1px solid #edf0f5; }
+    .slip-multiple-row { display:grid; grid-template-columns:minmax(0,1fr) 64px 112px; gap:8px; align-items:center; padding:12px; border-top:1px solid #edf0f5; }
+    .slip-multiple-row:first-child { border-top:0; }
+    .slip-multiple-row b { color:#1f2330; text-decoration:underline; }
+    .slip-count-tag { color:#7d8590; text-align:center; }
+    .betslip-foot { padding:12px 14px 14px; border-top:1px solid #eceff4; background:#fff; }
+    .stake-label { display:flex; justify-content:space-between; margin-bottom:6px; color:#69717d; font-size:11px; }
+    .stake-input { width:100%; padding:10px 12px; border:1px solid #d7dbe2; border-radius:10px; outline:0; background:#f8f9fb; color:#111521; }
+    .stake-input:focus { border-color:#13b95d; background:#fff; }
+    .slip-summary { display:flex; justify-content:space-between; margin:10px 0; color:#5f6774; font-size:12px; }
+    .slip-summary strong { color:#139e53; }
+    .place-bet { width:100%; padding:12px; border:0; border-radius:12px; background:#14be61; color:#03240f; font-weight:800; cursor:pointer; }
+    .place-bet:disabled { background:#cfd4db; color:#8b919a; cursor:not-allowed; }
+    .receipt { margin:0 0 9px; padding:10px; border:1px solid #8cc9a5; border-radius:10px; background:#ebfff3; color:#0d5830; font-size:11px; line-height:1.5; }
     .toast { position:fixed; z-index:40; left:50%; bottom:24px; padding:10px 15px; border:1px solid #53d5c6; border-radius:7px; background:#172d2a; color:#eafffc; box-shadow:0 10px 30px #000b; transform:translate(-50%,100px); opacity:0; transition:.2s; pointer-events:none; }
     .toast.show { transform:translate(-50%,0); opacity:1; }
     @media (max-width:1200px) { .layout { grid-template-columns:minmax(0,1fr); } .promo { display:none; } .sidebar { width:64px; padding-inline:6px; } .shell { grid-template-columns:64px minmax(0,1fr); } .side-item { justify-content:center; padding:0; } .side-item .label,.side-count,.side-heading { display:none; } }
     @media (max-width:1100px) { .nav-item:nth-child(n+4) { display:none; } }
-    @media (max-width:760px) { .utility { height:25px; padding:0 10px; font-size:10px; } .utility-right { gap:10px; } .header { gap:10px; height:46px; padding:0 10px; } .logo { width:116px; } .nav { display:none; } .header-actions { gap:5px; } .header-icon { width:29px; height:29px; } .login,.join { padding:7px; font-size:10px; } .shell { display:block; } .sidebar { display:none; } .content { padding:10px 10px 30px; } .banners img { width:min(320px,86vw); height:auto; aspect-ratio:320/104; } .sport { flex-basis:72px; min-width:72px; } .empty-live { height:180px; } .empty-live img { width:95px; height:95px; } .picks, .picks.sgp-picks, .picks.parlay-picks, .picks.super-picks { grid-auto-columns:minmax(230px,76%); } .match { grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr)); gap:5px; padding:8px; } .match-time { grid-column:1 / -1; } .match-teams,.match-option { overflow-wrap:anywhere; } .match-option { flex-direction:column; justify-content:center; text-align:center; min-height:47px; font-size:10px; } .games { grid-auto-columns:125px; } .betslip { inset:auto 8px 8px; width:auto; max-height:75vh; } .betslip-launch { right:10px; bottom:10px; } }
+    @media (max-width:760px) { .utility { height:25px; padding:0 10px; font-size:10px; } .utility-right { gap:10px; } .header { gap:10px; height:46px; padding:0 10px; } .logo { width:116px; } .nav { display:none; } .header-actions { gap:5px; } .header-icon { width:29px; height:29px; } .login,.join { padding:7px; font-size:10px; } .shell { display:block; } .sidebar { display:none; } .content { padding:10px 10px 30px; } .banners img { width:min(320px,86vw); height:auto; aspect-ratio:320/104; } .sport { flex-basis:72px; min-width:72px; } .empty-live { height:180px; } .empty-live img { width:95px; height:95px; } .picks, .picks.sgp-picks, .picks.parlay-picks, .picks.super-picks { grid-auto-columns:minmax(230px,76%); } .match { grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr)); gap:5px; padding:8px; } .match-time { grid-column:1 / -1; } .match-teams,.match-option { overflow-wrap:anywhere; } .match-option { flex-direction:column; justify-content:center; text-align:center; min-height:47px; font-size:10px; } .games { grid-auto-columns:125px; } .betslip { inset:auto 8px 8px; width:auto; max-height:80vh; border-radius:16px; } .betslip-launch { right:10px; bottom:10px; } .slip-row { grid-template-columns:20px minmax(0,1fr) auto; } .slip-stake { grid-column:2 / -1; margin-top:4px; } .slip-fold-row { grid-template-columns:minmax(0,1fr) auto; } .slip-fold-row .slip-stake { grid-column:auto; margin:0; } .slip-multiple-row { grid-template-columns:minmax(0,1fr) 52px 92px; } }
     @media (max-width:500px) { .header-icon { display:none; } }
     @media (max-width:760px) { .event-markets { grid-template-columns:minmax(0,1fr); } .event-teams { gap:8px; font-size:15px; } }
     @media (max-width:350px) { .header { gap:5px; } .logo { width:94px; } .utility-right span:first-child { display:none; } }
@@ -430,6 +444,29 @@
       const odd = Number(value);
       if (!Number.isFinite(odd) || odd <= 1) return "—";
       return odd >= 2 ? `+${Math.round((odd - 1) * 100)}` : `${Math.round(-100 / (odd - 1))}`;
+    }
+    function parseOdd(value, fallback = 1) {
+      const odd = Number(value);
+      return Number.isFinite(odd) && odd > 1 ? odd : fallback;
+    }
+    function cloneBundleLegs(legs = [], fallbackEvent = "") {
+      return legs.map((leg, index) => ({
+        id: leg.id || `leg-${index}`,
+        selection: leg.selection || leg.label || `Leg ${index + 1}`,
+        event: leg.event || fallbackEvent,
+        market: leg.market || "",
+        oldOdds: parseOdd(leg.oldOdds),
+      }));
+    }
+    function slipItemCombinedOdd(item) {
+      if (item.bundleLegs?.length) {
+        const base = item.bundleLegs.reduce((total, leg) => total * parseOdd(leg.oldOdds), 1);
+        return base * parseOdd(item.boostMultiplier, 1);
+      }
+      return parseOdd(item.odd, 1);
+    }
+    function slipItemSelectionCount(item) {
+      return item.bundleLegs?.length || 1;
     }
     function refreshMegwinOdds() {
       boostItems = sourceBoostItems.filter((item) => item.type === "parlay");
@@ -680,7 +717,29 @@
         slip.splice(existing, 1);
         notify("Selección eliminada del boleto.");
       } else {
-        slip.push({ id, label:button.dataset.pickLabel, event:button.dataset.pickEvent, market:button.dataset.pickMarket, odd:Number(button.dataset.pickOdd), ...((offer || superOffer) ? { placement } : {}), ...(offer ? { offerId:offer.id, offerType:offer.type, legs:offer.legs, boost:offer.boost, oldOdds:offer.oldOdds, end:offer.end } : {}), ...(superOffer ? { superOfferId:superOffer.id, superLegIndex:Number(button.dataset.superLegIndex), oldOdds:superLeg.oldOdds, end:superOffer.end } : {}), ...(originalOffer ? { originalOfferId:originalOffer.id, originalLegIndex:Number(button.dataset.originalLegIndex), end:originalOffer.end } : {}) });
+        const isBundleOffer = Boolean(offer?.type === "parlay" || offer?.type === "sgp");
+        slip.push({
+          id,
+          label:button.dataset.pickLabel,
+          event:button.dataset.pickEvent,
+          market:button.dataset.pickMarket,
+          odd:Number(button.dataset.pickOdd),
+          ...((offer || superOffer) ? { placement } : {}),
+          ...(offer ? {
+            offerId:offer.id,
+            offerType:offer.type,
+            legs:offer.legs,
+            boost:offer.boost,
+            oldOdds:offer.oldOdds,
+            end:offer.end,
+            ...(isBundleOffer ? {
+              bundleLegs:cloneBundleLegs(offer.legs, offer.event),
+              boostMultiplier:parseOdd(offer.newOdds) / parseOdd(offer.oldOdds),
+            } : {}),
+          } : {}),
+          ...(superOffer ? { superOfferId:superOffer.id, superLegIndex:Number(button.dataset.superLegIndex), oldOdds:superLeg.oldOdds, end:superOffer.end } : {}),
+          ...(originalOffer ? { originalOfferId:originalOffer.id, originalLegIndex:Number(button.dataset.originalLegIndex), end:originalOffer.end } : {}),
+        });
         notify("Selección añadida al boleto.");
       }
       receipt = null;
@@ -689,14 +748,28 @@
       openSlip();
     }
     function renderSlip() {
-      const count = slip.length;
-      const odd = count ? slip.reduce((total, item) => total * item.odd, 1) : 0;
+      const count = slip.reduce((total, item) => total + slipItemSelectionCount(item), 0);
+      const odd = count ? slip.reduce((total, item) => total * slipItemCombinedOdd(item), 1) : 0;
       const stake = Number(document.getElementById("stake").value);
       document.getElementById("slipCount").textContent = `(${count})`;
       document.getElementById("combinedOdds").textContent = count ? `${slip.some((item) => item.superOfferId) ? formatMegwinOdds(odd) : odd.toFixed(2)} · ${decimalToAmerican(odd)}` : "—";
       document.getElementById("potentialReturn").textContent = `$${(Number.isFinite(stake) ? stake * odd : 0).toLocaleString("es-MX", { minimumFractionDigits:2, maximumFractionDigits:2 })}`;
       document.getElementById("placeBet").disabled = !count || !Number.isFinite(stake) || stake <= 0 || stake > 10000;
-      document.getElementById("slipBody").innerHTML = `${receipt ? `<div class="receipt">${esc(receipt)}</div>` : ""}${count ? slip.map((item) => `<div class="slip-item"><strong>${esc(item.label)}</strong><span>${esc(item.event)}<br>${esc(item.market)}${item.superOfferId ? "<br>MegwinOdds" : ""}${item.legs ? `<br>${item.offerType === "sgp" ? "SGP Boost" : "Parlay Boost"} · +${esc(item.boost)}% · ${item.legs.length} legs${item.legs.map((leg) => `<br>• ${esc(leg.selection || leg.label)}<br>${esc(leg.event || item.event)} · ${esc(leg.market || "")}`).join("")}` : ""}</span><b class="slip-odd">${item.legs || item.superOfferId ? `<del>${esc(item.oldOdds)}</del> ${item.superOfferId ? formatMegwinOdds(item.odd) : item.odd.toFixed(2)}` : decimalToAmerican(item.odd)}</b><button class="remove-slip" type="button" data-remove-pick="${esc(item.id)}" aria-label="Eliminar selección">×</button></div>`).join("") : '<div class="pick-empty">Selecciona una cuota para comenzar tu apuesta.</div>'}`;
+      const multipleRows = [
+        ["Singles", `${count}x`],
+        ["Doubles", `${Math.max(0, count - 1)}x`],
+        ["Trebles", `${Math.max(0, count - 2)}x`],
+        ["4 Folds", `${Math.max(0, count - 3)}x`],
+        ["Canadian", `${Math.max(0, count + 1)}x`],
+        ["Lucky 31", `${Math.max(0, count + 2)}x`],
+      ];
+      document.getElementById("slipBody").innerHTML = `${receipt ? `<div class="receipt">${esc(receipt)}</div>` : ""}${count ? `<div class="slip-list"><div class="slip-topbar"><span>🗑 Remove All</span><span><span class="bb">BB</span> Bet Builder <span class="switch"></span> i</span></div>${slip.map((item) => {
+        if (item.bundleLegs?.length) {
+          const legsMarkup = item.bundleLegs.map((leg, index) => `<div class="slip-row"><button class="slip-remove" type="button" data-remove-leg-pick="${esc(item.id)}" data-remove-leg-index="${index}" aria-label="Eliminar pierna">×</button><div class="slip-main"><strong>${esc(leg.selection)}</strong><small>${esc(leg.market || "")}</small><small>${esc(leg.event || item.event)}</small></div><div class="slip-odd-badge">${esc(decimalToAmerican(leg.oldOdds))}</div><input class="slip-stake" type="text" value="Stake" readonly></div>`).join("");
+          return `${legsMarkup}<div class="slip-fold-row"><span>${item.bundleLegs.length} Fold</span><span class="slip-odd-badge">${esc(decimalToAmerican(slipItemCombinedOdd(item)))}</span><input class="slip-stake" type="text" value="Stake" readonly></div>`;
+        }
+        return `<div class="slip-row"><button class="slip-remove" type="button" data-remove-pick="${esc(item.id)}" aria-label="Eliminar selección">×</button><div class="slip-main"><strong>${esc(item.label)}</strong><small>${esc(item.market)}</small><small>${esc(item.event)}${item.superOfferId ? " · MegwinOdds" : ""}</small></div><div class="slip-odd-badge">${esc(decimalToAmerican(item.odd))}</div><input class="slip-stake" type="text" value="Stake" readonly></div>`;
+      }).join("")}</div><div class="slip-multiples"><div class="slip-multiples-title"><span>Fewer Multiples</span><span>⌃</span></div>${multipleRows.map(([name, qty]) => `<div class="slip-multiple-row"><b>${esc(name)}</b><span class="slip-count-tag">${esc(qty)}</span><input class="slip-stake" type="text" value="Stake" readonly></div>`).join("")}</div>` : '<div class="pick-empty">Selecciona una cuota para comenzar tu apuesta.</div>'}`;
       document.getElementById("openBetslip").classList.toggle("hidden", document.getElementById("betslip").classList.contains("open"));
     }
     function openSlip() {
@@ -746,6 +819,20 @@
       if (button) addPick(button);
     });
     document.getElementById("slipBody").addEventListener("click", (event) => {
+      const removeLegButton = event.target.closest("[data-remove-leg-pick]");
+      if (removeLegButton) {
+        const pickId = removeLegButton.dataset.removeLegPick;
+        const legIndex = Number(removeLegButton.dataset.removeLegIndex);
+        const item = slip.find((entry) => entry.id === pickId);
+        if (item?.bundleLegs && item.bundleLegs[legIndex]) {
+          item.bundleLegs.splice(legIndex, 1);
+          if (!item.bundleLegs.length) slip = slip.filter((entry) => entry.id !== pickId);
+          receipt = null;
+          renderPicks();
+          renderSlip();
+        }
+        return;
+      }
       const button = event.target.closest("[data-remove-pick]");
       if (!button) return;
       slip = slip.filter((item) => item.id !== button.dataset.removePick);
@@ -767,19 +854,29 @@
         notify("Una selección ya no está disponible. Retírala del boleto.");
         return;
       }
-      if (slip.some((item) => item.offerId && !activeBoostItems(item.placement || "home").some((offer) => offer.id === item.offerId && Number(offer.newOdds) === item.odd && JSON.stringify(offer.legs) === JSON.stringify(item.legs)))) {
+      if (slip.some((item) => item.offerId && !activeBoostItems(item.placement || "home").some((offer) => {
+        if (offer.id !== item.offerId) return false;
+        if (item.bundleLegs?.length) {
+          return item.bundleLegs.every((leg) => offer.legs?.some((sourceLeg) =>
+            String(sourceLeg.selection || sourceLeg.label) === String(leg.selection)
+            && String(sourceLeg.market || "") === String(leg.market || "")
+            && String(sourceLeg.event || offer.event || "") === String(leg.event || "")
+            && parseOdd(sourceLeg.oldOdds) === parseOdd(leg.oldOdds)));
+        }
+        return Number(offer.newOdds) === item.odd && JSON.stringify(offer.legs) === JSON.stringify(item.legs);
+      }))) {
         notify("Una recomendación cambió o ya no está disponible. Retírala del boleto y vuelve a seleccionarla.");
         return;
       }
-      if (slip.some((item) => item.superOfferId && !activeBoostItems(item.placement || "home").some((offer) => offer.id === item.superOfferId && offer.event === item.event && (offer.market || offer.subtitle) === item.market && offer.legs[item.superLegIndex]?.selection === item.label && Number(offer.legs[item.superLegIndex]?.newOdds) === item.odd))) {
+      if (slip.some((item) => item.superOfferId && !activeBoostItems(item.placement || "home").some((offer) => offer.id === item.superOfferId && offer.event === item.event && (offer.market || offer.subtitle) === item.market && offer.legs[item.superLegIndex]?.selection === item.label && parseOdd(offer.legs[item.superLegIndex]?.newOdds) === parseOdd(item.odd)))) {
         notify("Una cuota de MegwinOdds cambió o ya no está disponible. Retírala del boleto y vuelve a seleccionarla.");
         return;
       }
-      if (slip.some((item) => item.originalOfferId && !activeBoostItems("event").some((offer) => offer.id === item.originalOfferId && offer.event === item.event && (offer.market || offer.subtitle) === item.market && offer.legs[item.originalLegIndex]?.selection === item.label && Number(offer.legs[item.originalLegIndex]?.oldOdds) === item.odd))) {
+      if (slip.some((item) => item.originalOfferId && !activeBoostItems("event").some((offer) => offer.id === item.originalOfferId && offer.event === item.event && (offer.market || offer.subtitle) === item.market && offer.legs[item.originalLegIndex]?.selection === item.label && parseOdd(offer.legs[item.originalLegIndex]?.oldOdds) === parseOdd(item.odd)))) {
         notify("Una cuota cambió o ya no está disponible. Retírala del boleto y vuelve a seleccionarla.");
         return;
       }
-      const combined = slip.reduce((total, item) => total * item.odd, 1);
+      const combined = slip.reduce((total, item) => total * slipItemCombinedOdd(item), 1);
       const amount = stake * combined;
       receipt = `Apuesta demo #${String(Date.now()).slice(-6)} confirmada por $${stake.toFixed(2)}. Pago potencial: $${amount.toFixed(2)}.`;
       slip = [];
