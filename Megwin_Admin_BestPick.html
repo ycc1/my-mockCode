@@ -682,6 +682,10 @@
       .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
       .modal-head h3 { margin: 0; font-size: 15px; }
       .modal-close { border: 0; background: transparent; color: #8592a0; font-size: 20px; }
+      .management-form-modal { width: min(510px, 100%); padding: 0; }
+      .management-form-modal .modal-head { padding: 15px 18px 12px; margin: 0; border-bottom: 1px solid var(--line); }
+      .management-modal-form { padding: 17px 15px 20px; }
+      .management-form-modal .modal-actions { padding: 10px 18px; margin: 0; border-top: 1px solid var(--line); }
       .modal-preview { min-height: 380px; }
       .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 13px; }
       @media (max-width: 1050px) {
@@ -958,9 +962,10 @@
             <table style="min-width: 720px;">
               <thead>
                 <tr>
-                  <th style="width:140px">串关数</th>
-                  <th style="width:180px">加赔百分比</th>
-                  <th>最大中奖金额</th>
+                  <th style="width:140px">Parlay Count</th>
+                  <th style="width:180px">Boost Percentage</th>
+                  <th style="width:140px">Minimum Odds</th>
+                  <th>Maximum Win Amount</th>
                   <th style="width:120px">Action</th>
                 </tr>
               </thead>
@@ -972,6 +977,71 @@
 
     </main>
 
+    <div class="modal-backdrop" id="parlayGroupModal">
+      <div class="modal management-form-modal" role="dialog" aria-modal="true" aria-labelledby="parlayGroupModalTitle">
+        <div class="modal-head">
+          <h3 id="parlayGroupModalTitle">Add Parlay Group</h3>
+          <button class="modal-close" id="parlayGroupModalClose" type="button" aria-label="Close">×</button>
+        </div>
+        <form class="management-modal-form" id="parlayGroupForm" novalidate>
+          <div class="form-error" id="parlayGroupFormError" role="alert"></div>
+          <div class="form-grid">
+            <div class="field full">
+              <label class="required" for="parlayGroupModalName">Name</label>
+              <input class="input" id="parlayGroupModalName" type="text" placeholder="Please enter" required>
+            </div>
+            <div class="field">
+              <label for="parlayGroupModalStatus">Status</label>
+              <select class="select" id="parlayGroupModalStatus">
+                <option value="enabled">Enabled</option>
+                <option value="disabled">Disabled</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="required" for="parlayGroupModalSort">Sort</label>
+              <input class="input" id="parlayGroupModalSort" type="number" min="1" step="1" required>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="button" id="parlayGroupModalCancel" type="button">Cancel</button>
+            <button class="button primary" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="modal-backdrop" id="parlayBoostOddsModal">
+      <div class="modal management-form-modal" role="dialog" aria-modal="true" aria-labelledby="parlayBoostOddsModalTitle">
+        <div class="modal-head">
+          <h3 id="parlayBoostOddsModalTitle">Add Parlay Boost Odds</h3>
+          <button class="modal-close" id="parlayBoostOddsModalClose" type="button" aria-label="Close">×</button>
+        </div>
+        <form class="management-modal-form" id="parlayBoostOddsForm" novalidate>
+          <div class="form-error" id="parlayBoostOddsFormError" role="alert"></div>
+          <div class="form-grid">
+            <div class="field">
+              <label class="required" for="parlayBoostOddsModalCount">Parlay Count</label>
+              <input class="input" id="parlayBoostOddsModalCount" type="text" placeholder="Please enter" required>
+            </div>
+            <div class="field">
+              <label class="required" for="parlayBoostOddsModalMinimum">Minimum Odds</label>
+              <input class="input" id="parlayBoostOddsModalMinimum" type="text" inputmode="decimal" placeholder="Please enter" required>
+            </div>
+            <div class="field">
+              <label class="required" for="parlayBoostOddsModalPercent">Boost Percentage</label>
+              <input class="input" id="parlayBoostOddsModalPercent" type="text" inputmode="decimal" placeholder="Please enter" required>
+            </div>
+            <div class="field">
+              <label class="required" for="parlayBoostOddsModalMaxWin">Maximum Win Amount</label>
+              <input class="input" id="parlayBoostOddsModalMaxWin" type="text" placeholder="Please enter" required>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="button" id="parlayBoostOddsModalCancel" type="button">Cancel</button>
+            <button class="button primary" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
     <div class="modal-backdrop" id="previewModal">
       <div class="modal">
         <div class="modal-head">
@@ -1380,6 +1450,7 @@
             id: String(row.id || `odds-${Date.now()}-${index}`),
             parlayCount: String(row.parlayCount || "").trim(),
             boostPercent: String(row.boostPercent || "").trim(),
+            minimumOdds: String(row.minimumOdds || "").trim(),
             maxWinAmount: String(row.maxWinAmount || "").trim(),
           }));
       }
@@ -1804,12 +1875,13 @@
         const body = document.getElementById("parlayBoostOddsBody");
         document.getElementById("parlayBoostOddsResult").textContent = `Showing ${parlayBoostOddsRules.length} records`;
         if (!parlayBoostOddsRules.length) {
-          body.innerHTML = '<tr><td class="empty-row" colspan="4">No Parlay Boost Odds rules yet. Add one to start.</td></tr>';
+          body.innerHTML = '<tr><td class="empty-row" colspan="5">No Parlay Boost Odds rules yet. Add one to start.</td></tr>';
           return;
         }
         body.innerHTML = parlayBoostOddsRules.map((row) => `<tr data-odds-rule-id="${esc(row.id)}">
           <td>${esc(row.parlayCount)}</td>
           <td>${esc(row.boostPercent)}</td>
+          <td>${esc(row.minimumOdds || "—")}</td>
           <td>${esc(row.maxWinAmount)}</td>
           <td><div class="row-actions"><button class="icon-button delete" type="button" data-delete-boost-odds="${esc(row.id)}">Delete</button></div></td>
         </tr>`).join("");
@@ -1872,6 +1944,9 @@
         renderParlayGroupTable();
         renderList();
         return true;
+      }
+      function closeParlayGroupModal() {
+        document.getElementById("parlayGroupModal").classList.remove("open");
       }
       adminMenu.addEventListener("click", (event) => {
         const rootItem = event.target.closest(".admin-menu-item");
@@ -2482,22 +2557,56 @@
         renderParlayGroupTable();
       });
       document.getElementById("addParlayGroup").addEventListener("click", () => {
-        const input = prompt("Parlay group name");
-        if (input === null) return;
-        const name = input.trim();
+        const form = document.getElementById("parlayGroupForm");
+        form.reset();
+        document.getElementById("parlayGroupModalSort").value = String(parlayGroups.length + 1);
+        document.getElementById("parlayGroupFormError").classList.remove("show");
+        document.getElementById("parlayGroupModal").classList.add("open");
+        document.getElementById("parlayGroupModalName").focus();
+      });
+      document.getElementById("parlayGroupForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = document.getElementById("parlayGroupModalName").value.trim();
+        const sort = Number(document.getElementById("parlayGroupModalSort").value);
+        const error = document.getElementById("parlayGroupFormError");
+        error.classList.remove("show");
         if (!name) {
-          notify("Parlay group name is required.");
+          error.textContent = "Parlay group name is required.";
+          error.classList.add("show");
+          document.getElementById("parlayGroupModalName").focus();
           return;
         }
         if (findParlayGroupByName(name)) {
-          notify("Parlay group name already exists.");
+          error.textContent = "Parlay group name already exists.";
+          error.classList.add("show");
+          document.getElementById("parlayGroupModalName").focus();
           return;
         }
-        parlayGroups.push({ id: nextParlayGroupId(), name, enabled: true, sort: parlayGroups.length + 1 });
-        parlayGroups = normalizeParlayGroups(parlayGroups);
+        if (!Number.isInteger(sort) || sort < 1 || sort > parlayGroups.length + 1) {
+          error.textContent = `Sort must be between 1 and ${parlayGroups.length + 1}.`;
+          error.classList.add("show");
+          document.getElementById("parlayGroupModalSort").focus();
+          return;
+        }
+        const orderedGroups = sortedParlayGroups();
+        orderedGroups.splice(sort - 1, 0, {
+          id: nextParlayGroupId(),
+          name,
+          enabled: document.getElementById("parlayGroupModalStatus").value === "enabled",
+          sort,
+        });
+        orderedGroups.forEach((group, index) => { group.sort = index + 1; });
+        parlayGroups = orderedGroups;
         saveParlayGroups();
+        closeParlayGroupModal();
         renderParlayGroupTable();
         renderList();
+        notify("Parlay group added.");
+      });
+      document.getElementById("parlayGroupModalClose").addEventListener("click", closeParlayGroupModal);
+      document.getElementById("parlayGroupModalCancel").addEventListener("click", closeParlayGroupModal);
+      document.getElementById("parlayGroupModal").addEventListener("click", (event) => {
+        if (event.target.id === "parlayGroupModal") closeParlayGroupModal();
       });
       document.getElementById("parlayGroupBody").addEventListener("click", (event) => {
         const editButton = event.target.closest("[data-edit-parlay-group]");
@@ -2846,29 +2955,50 @@
         }
       });
       document.getElementById("addParlayBoostOdds").addEventListener("click", () => {
-        const parlayCount = prompt("串关数", "");
-        if (parlayCount === null) return;
-        const countValue = parlayCount.trim();
+        document.getElementById("parlayBoostOddsForm").reset();
+        document.getElementById("parlayBoostOddsFormError").classList.remove("show");
+        document.getElementById("parlayBoostOddsModal").classList.add("open");
+        document.getElementById("parlayBoostOddsModalCount").focus();
+      });
+      function closeParlayBoostOddsModal() {
+        document.getElementById("parlayBoostOddsModal").classList.remove("open");
+      }
+      document.getElementById("parlayBoostOddsForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const countValue = document.getElementById("parlayBoostOddsModalCount").value.trim();
+        const minimumOddsValue = document.getElementById("parlayBoostOddsModalMinimum").value.trim();
+        const boostPercentValue = document.getElementById("parlayBoostOddsModalPercent").value.trim();
+        const maxWinAmountValue = document.getElementById("parlayBoostOddsModalMaxWin").value.trim();
+        const error = document.getElementById("parlayBoostOddsFormError");
+        error.classList.remove("show");
         if (!countValue) {
-          notify("串关数不能为空。");
+          error.textContent = "Parlay Count is required.";
+          error.classList.add("show");
+          document.getElementById("parlayBoostOddsModalCount").focus();
           return;
         }
         if (parlayBoostOddsRules.some((row) => row.parlayCount === countValue)) {
-          notify("该串关数规则已存在。");
+          error.textContent = "A rule for this Parlay Count already exists.";
+          error.classList.add("show");
+          document.getElementById("parlayBoostOddsModalCount").focus();
           return;
         }
-        const boostPercentInput = prompt("加赔百分比", "");
-        if (boostPercentInput === null) return;
-        const boostPercentValue = boostPercentInput.trim();
+        if (!minimumOddsValue) {
+          error.textContent = "Minimum Odds is required.";
+          error.classList.add("show");
+          document.getElementById("parlayBoostOddsModalMinimum").focus();
+          return;
+        }
         if (!boostPercentValue) {
-          notify("加赔百分比不能为空。");
+          error.textContent = "Boost Percentage is required.";
+          error.classList.add("show");
+          document.getElementById("parlayBoostOddsModalPercent").focus();
           return;
         }
-        const maxWinAmount = prompt("最大中奖金额", "");
-        if (maxWinAmount === null) return;
-        const maxWinAmountValue = maxWinAmount.trim();
         if (!maxWinAmountValue) {
-          notify("最大中奖金额不能为空。");
+          error.textContent = "Maximum Win Amount is required.";
+          error.classList.add("show");
+          document.getElementById("parlayBoostOddsModalMaxWin").focus();
           return;
         }
         const normalizedPercent = /%$/.test(boostPercentValue) ? boostPercentValue : `${boostPercentValue}%`;
@@ -2876,11 +3006,18 @@
           id: `odds-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
           parlayCount: countValue,
           boostPercent: normalizedPercent,
+          minimumOdds: minimumOddsValue,
           maxWinAmount: maxWinAmountValue,
         });
         saveParlayBoostOddsRules();
+        closeParlayBoostOddsModal();
         renderParlayBoostOddsTable();
         notify("Parlay Boost Odds rule added.");
+      });
+      document.getElementById("parlayBoostOddsModalClose").addEventListener("click", closeParlayBoostOddsModal);
+      document.getElementById("parlayBoostOddsModalCancel").addEventListener("click", closeParlayBoostOddsModal);
+      document.getElementById("parlayBoostOddsModal").addEventListener("click", (event) => {
+        if (event.target.id === "parlayBoostOddsModal") closeParlayBoostOddsModal();
       });
       document.getElementById("parlayBoostOddsBody").addEventListener("click", (event) => {
         const button = event.target.closest("[data-delete-boost-odds]");
