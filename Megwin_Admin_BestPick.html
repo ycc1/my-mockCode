@@ -238,8 +238,17 @@
       .boost-link { margin: 12px 0 0; }
       .group-order { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 16px 12px; color: #667085; font-size: 11px; }
       .group-order-item { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; border: 1px solid #e4e7ec; border-radius: 4px; }
-      .group-order-item[draggable="true"] { cursor: grab; user-select: none; }
-      .group-order-item[draggable="true"]:active { cursor: grabbing; }
+      .group-order-note { color: #98a2b3; }
+      .sport-mgmt-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+      .sport-mgmt-tab { min-height: 32px; padding: 0 12px; border: 1px solid #d0d5dd; border-radius: 4px; background: #fff; color: #344054; font-size: 12px; }
+      .sport-mgmt-tab.active { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); font-weight: 600; }
+      .sport-mgmt-panel { padding: 12px; }
+      .sport-mgmt-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+      .sport-mgmt-toolbar .filter-field { min-width: 220px; }
+      .sport-mgmt-toolbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+      .sport-mgmt-placeholder { padding: 24px; color: #667085; font-size: 13px; }
+      .group-name { display: block; color: #344054; font-weight: 600; }
+      .group-meta { display: block; margin-top: 4px; color: #98a2b3; font-size: 11px; }
       .legacy-panel { padding: 18px; }
       .legacy-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
       .legacy-heading .homepage-modules-heading { margin: 0; }
@@ -259,6 +268,7 @@
       .modal.candidate-modal { width: min(950px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; }
       .candidate-toolbar { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
       .candidate-toolbar .input { flex: 1; }
+      .candidate-toolbar .select { width: 220px; }
       .candidate-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); min-height: 260px; }
       .candidate-path { padding: 12px; border-right: 1px solid var(--line); }
       .candidate-path button { display: block; width: 100%; margin-bottom: 6px; padding: 8px; border: 1px solid #e4e7ec; border-radius: 4px; background: #fff; color: #475467; text-align: left; }
@@ -270,6 +280,9 @@
       .candidate-choice { display: block; width: 100%; margin: 6px 0; padding: 10px; border: 1px solid #e4e7ec; border-radius: 4px; background: #fff; color: #344054; text-align: left; }
       .candidate-choice:hover, .candidate-choice.selected { border-color: var(--blue-dark); color: var(--blue-dark); }
       .candidate-choice .event-meta { display: block; margin-top: 4px; color: #98a2b3; font-size: 11px; }
+      .candidate-choice-split { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; margin: 6px 0; }
+      .candidate-choice-split .candidate-choice { margin: 0; }
+      .candidate-choice-split .button { min-height: 100%; }
       .candidate-selected { padding: 12px 0; border-top: 1px solid var(--line); color: #667085; font-size: 12px; }
       .candidate-selected button { margin: 6px 6px 0 0; padding: 5px 8px; border: 1px solid #d0d5dd; border-radius: 4px; background: white; color: #344054; }
       .parlay-modal { width: min(760px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; }
@@ -293,6 +306,7 @@
         border-bottom: 1px solid var(--line);
       }
       .filter-field { display: grid; gap: 6px; min-width: 145px; }
+      .filter-field.parlay-group { min-width: 240px; }
       .filter-field.search { flex: 1; min-width: 200px; }
       .filter-field label, .field label {
         color: #344054;
@@ -322,6 +336,104 @@
         font-size: 17px;
       }
       .search-wrap .input { padding-left: 31px; }
+      .parlay-group-multi { position: relative; }
+      .parlay-group-select { display: none; }
+      .parlay-group-trigger {
+        width: 100%;
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 3px 32px 3px 7px;
+        border: 1px solid #d0d5dd;
+        border-radius: 4px;
+        background: #fff;
+        color: #344054;
+        cursor: pointer;
+      }
+      .parlay-group-multi.open .parlay-group-trigger,
+      .parlay-group-trigger:focus-visible { border-color: #78ade8; box-shadow: 0 0 0 2px #dceeff; outline: none; }
+      .parlay-group-trigger-icon {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #98a2b3;
+        font-size: 15px;
+        pointer-events: none;
+      }
+      .parlay-group-tags { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+      .parlay-group-placeholder { color: #98a2b3; font-size: 12px; white-space: nowrap; }
+      .parlay-group-chip,
+      .parlay-group-overflow {
+        max-width: 140px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 8px;
+        border: 1px solid #d0d5dd;
+        border-radius: 10px;
+        background: #edf4ff;
+        color: #1d2939;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .parlay-group-chip-text { overflow: hidden; text-overflow: ellipsis; }
+      .parlay-group-chip-remove {
+        width: 14px;
+        height: 14px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #667085;
+        font-size: 12px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .parlay-group-overflow { background: #f2f4f7; color: #344054; }
+      .parlay-group-dropdown {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        z-index: 20;
+        width: 100%;
+        border: 1px solid #e4e7ec;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 16px 36px rgba(16, 24, 40, 0.14);
+        overflow: hidden;
+      }
+      .parlay-group-dropdown-head { padding: 8px; border-bottom: 1px solid #eef2f6; }
+      .parlay-group-search {
+        width: 100%;
+        min-height: 30px;
+        padding: 0 10px;
+        border: 1px solid #d0d5dd;
+        border-radius: 8px;
+        outline: none;
+        color: #344054;
+        font-size: 12px;
+      }
+      .parlay-group-search:focus { border-color: #78ade8; box-shadow: 0 0 0 2px #dceeff; }
+      .parlay-group-options { max-height: 220px; overflow-y: auto; padding: 8px; display: grid; gap: 6px; }
+      .parlay-group-option {
+        min-height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 0 10px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: #fff;
+        color: #1d2939;
+        text-align: left;
+        font-size: 14px;
+      }
+      .parlay-group-option:hover { background: #f5f8fc; }
+      .parlay-group-option.selected { background: #deecff; color: #163f78; }
+      .parlay-group-option-check { color: #297add; font-weight: 700; }
+      .parlay-group-empty { padding: 12px; color: #98a2b3; font-size: 12px; text-align: center; }
       .table-tools {
         display: flex;
         align-items: center;
@@ -389,6 +501,10 @@
       .status-control .toggle input:checked + span::before { transform: translateX(14px); }
       .status-control-text { min-width: 40px; color: #667085; font-size: 10px; }
       .status-control-text.enabled { color: #258d5d; }
+      .parlay-group-status { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 20px; }
+      .parlay-group-status .toggle { width: 32px; height: 18px; }
+      .parlay-group-status .toggle span::before { top: 3px; left: 3px; width: 12px; height: 12px; }
+      .parlay-group-status .toggle input:checked + span::before { transform: translateX(14px); }
       .row-actions { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
       .icon-button {
         min-width: 25px;
@@ -713,13 +829,28 @@
                 <option value="event">Event details</option>
               </select>
             </div>
+            <div class="filter-field parlay-group">
+              <label for="parlayGroupFilter">Parlay group</label>
+              <div class="parlay-group-multi" id="parlayGroupMulti">
+                <div class="parlay-group-trigger" id="parlayGroupTrigger" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false" aria-controls="parlayGroupDropdown">
+                  <div class="parlay-group-tags" id="parlayGroupTags"></div>
+                  <span class="parlay-group-trigger-icon">⌕</span>
+                </div>
+                <div class="parlay-group-dropdown" id="parlayGroupDropdown" hidden>
+                  <div class="parlay-group-dropdown-head">
+                    <input class="parlay-group-search" id="parlayGroupSearch" placeholder="Search group" aria-label="Search parlay group">
+                  </div>
+                  <div class="parlay-group-options" id="parlayGroupOptions" role="listbox" aria-multiselectable="true"></div>
+                </div>
+                <select class="select parlay-group-select" id="parlayGroupFilter" multiple aria-label="Parlay group multi select"></select>
+              </div>
+            </div>
             <button class="button" id="resetFilters" type="button">Reset</button>
           </div>
           <div class="table-tools">
             <span class="result-label" id="resultLabel">Showing 0 records</span>
             <span class="result-label">Drag rows to change display order</span>
           </div>
-          <div class="group-order" id="groupOrder"></div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -746,6 +877,97 @@
           </div>
         </section>
         </div>
+      </div>
+
+      <div id="sportManagementView" hidden>
+        <div class="page-heading">
+          <div>
+            <p class="crumb" id="sportManagementCrumb">Content　/　Sport Management　/　Parlay group</p>
+            <h1 id="sportManagementTitle">Parlay group</h1>
+            <p class="page-subtitle" id="sportManagementSubtitle">Maintain parlay groups used by Best Picks.</p>
+          </div>
+        </div>
+        <section class="card sport-mgmt-panel" id="parlayGroupPanel">
+          <div class="sport-mgmt-toolbar">
+            <div class="filter-field search">
+              <label for="parlayGroupNameFilter">Name</label>
+              <div class="search-wrap"><input class="input" id="parlayGroupNameFilter" placeholder="Please enter" /></div>
+            </div>
+            <div class="filter-field">
+              <label for="parlayGroupStatusFilter">Status</label>
+              <select class="select" id="parlayGroupStatusFilter">
+                <option value="all">All</option>
+                <option value="enabled">Enabled</option>
+                <option value="disabled">Disabled</option>
+              </select>
+            </div>
+            <div class="sport-mgmt-toolbar-actions">
+              <button class="button primary" id="searchParlayGroups" type="button">Search</button>
+              <button class="button" id="resetParlayGroups" type="button">Reset</button>
+              <button class="button primary" id="addParlayGroup" type="button">＋ Add Parlay group</button>
+            </div>
+          </div>
+          <div class="table-tools">
+            <span class="result-label" id="parlayGroupResult">Showing 0 records</span>
+            <span class="result-label">Drag rows to reorder Parlay groups</span>
+          </div>
+          <div class="table-wrap">
+            <table style="min-width: 720px;">
+              <thead>
+                <tr>
+                  <th style="width:38px"></th>
+                  <th>Name</th>
+                  <th style="width:80px">Sort</th>
+                  <th style="width:120px">Status</th>
+                  <th style="width:170px">Action</th>
+                </tr>
+              </thead>
+              <tbody id="parlayGroupBody"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card sport-mgmt-panel" id="parlayWhitelistPanel" hidden>
+          <div class="table-tools">
+            <span class="result-label" id="parlayWhitelistResult">Showing 0 records</span>
+            <div class="sport-mgmt-toolbar-actions">
+              <button class="button primary" id="addParlayWhitelist" type="button">＋ Add</button>
+              <button class="button" id="exportParlayWhitelist" type="button">Export</button>
+              <button class="button" id="importParlayWhitelist" type="button">Import</button>
+              <input id="importParlayWhitelistFile" type="file" accept=".json,application/json" hidden>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table style="min-width: 720px;">
+              <thead>
+                <tr>
+                  <th>League / Competition</th>
+                  <th>Outcome</th>
+                  <th style="width:180px">Event Time</th>
+                </tr>
+              </thead>
+              <tbody id="parlayWhitelistBody"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card sport-mgmt-panel" id="parlayBoostOddsPanel" hidden>
+          <div class="table-tools">
+            <span class="result-label" id="parlayBoostOddsResult">Showing 0 records</span>
+            <button class="button primary" id="addParlayBoostOdds" type="button">＋ Add</button>
+          </div>
+          <div class="table-wrap">
+            <table style="min-width: 720px;">
+              <thead>
+                <tr>
+                  <th style="width:140px">串关数</th>
+                  <th style="width:180px">加赔百分比</th>
+                  <th>最大中奖金额</th>
+                  <th style="width:120px">Action</th>
+                </tr>
+              </thead>
+              <tbody id="parlayBoostOddsBody"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
 
     </main>
@@ -816,12 +1038,12 @@
     <div class="modal-backdrop" id="candidateModal">
       <div class="modal candidate-modal" role="dialog" aria-modal="true" aria-labelledby="candidateTitle">
         <div class="modal-head"><h3 id="candidateTitle">Select Sports Events</h3><button class="modal-close" id="candidateClose" type="button" aria-label="Close">×</button></div>
-        <div class="candidate-toolbar"><strong id="candidateLevel"></strong><input class="input" id="candidateSearch" placeholder="Search events, markets or selections" aria-label="Search candidates" /></div>
+        <div class="candidate-toolbar"><strong id="candidateLevel"></strong><select class="select" id="candidateOutcomeFilter" hidden aria-label="Outcome filter"></select><input class="input" id="candidateSearch" placeholder="Search events, markets or selections" aria-label="Search candidates" /></div>
         <div class="candidate-layout"><div class="candidate-path" id="candidatePath"></div><div class="candidate-options" id="candidateOptions"></div></div>
         <div class="candidate-selected" id="candidateSelected"></div>
         <div id="candidateSuperError" class="form-error" role="alert"></div>
         <div id="candidateSuperOdds"></div>
-        <div class="modal-actions"><button class="button" id="candidateCancel" type="button">Cancel</button><button class="button primary" id="candidateConfirm" type="button" disabled>Confirm</button></div>
+        <div class="modal-actions"><button class="button" id="candidateCancel" type="button">Cancel</button><button class="button" id="candidateSelectAll" type="button" hidden>Add Current Filter Results</button><button class="button primary" id="candidateConfirm" type="button" disabled>Confirm</button></div>
       </div>
     </div>
     <div class="toast" id="toast"></div>
@@ -830,6 +1052,9 @@
     <script>
       const STORAGE_KEY = "megwin_best_pick_setting_v1";
       const STORAGE_DRAFT_KEY = "megwin_best_pick_setting_v1_draft";
+      const PARLAY_GROUP_STORAGE_KEY = "megwin_parlay_group_setting_v1";
+      const PARLAY_WHITELIST_STORAGE_KEY = "megwin_parlay_boost_whitelist_v1";
+      const PARLAY_BOOST_ODDS_STORAGE_KEY = "megwin_parlay_boost_odds_v1";
       const SYNC_CHANNEL = "megwin-best-pick-sync-v1";
       let bestPickSync;
       try {
@@ -978,6 +1203,31 @@
           legs: defaultLegs([["Arsenal", "Home", "2.10", "2.10"], ["Over 2.5 Goals", "Total Goals", "1.85", "1.85"]]),
         },
       ];
+      const initialParlayGroups = [
+        { id: "pg-ucl", name: "UEFA Champions League", sort: 1, enabled: true },
+        { id: "pg-pl", name: "Premier League", sort: 2, enabled: true },
+        { id: "pg-mx", name: "Liga MX", sort: 3, enabled: true },
+        { id: "pg-other", name: "Other", sort: 4, enabled: true },
+      ];
+      const defaultParlayBoostOddsRules = [
+        { id: "odds-4", parlayCount: "4", boostPercent: "6%", maxWinAmount: "$50,000" },
+        { id: "odds-5", parlayCount: "5", boostPercent: "8%", maxWinAmount: "$50,000" },
+        { id: "odds-6", parlayCount: "6", boostPercent: "10%", maxWinAmount: "$50,000" },
+        { id: "odds-7", parlayCount: "7", boostPercent: "12%", maxWinAmount: "$50,000" },
+        { id: "odds-8", parlayCount: "8", boostPercent: "15%", maxWinAmount: "$50,000" },
+        { id: "odds-9", parlayCount: "9", boostPercent: "17%", maxWinAmount: "$50,000" },
+        { id: "odds-10", parlayCount: "10", boostPercent: "20%", maxWinAmount: "$50,000" },
+        { id: "odds-11", parlayCount: "11", boostPercent: "22%", maxWinAmount: "$50,000" },
+        { id: "odds-12", parlayCount: "12", boostPercent: "25%", maxWinAmount: "$50,000" },
+        { id: "odds-13", parlayCount: "13", boostPercent: "27%", maxWinAmount: "$50,000" },
+        { id: "odds-14", parlayCount: "14", boostPercent: "30%", maxWinAmount: "$50,000" },
+        { id: "odds-15", parlayCount: "15", boostPercent: "35%", maxWinAmount: "$50,000" },
+        { id: "odds-16", parlayCount: "16", boostPercent: "40%", maxWinAmount: "$50,000" },
+        { id: "odds-17", parlayCount: "17", boostPercent: "45%", maxWinAmount: "$50,000" },
+        { id: "odds-18", parlayCount: "18", boostPercent: "50%", maxWinAmount: "$50,000" },
+        { id: "odds-19", parlayCount: "19", boostPercent: "75%", maxWinAmount: "$50,000" },
+        { id: "odds-20plus", parlayCount: "20+", boostPercent: "100%", maxWinAmount: "$50,000" },
+      ];
       const prematchEvents = [
         ["ucl-1", "UEFA Champions League", "Europe", "Real Madrid", "AEK Athens", "2026-12-15T20:00", "1.45"],
         ["ucl-2", "UEFA Champions League", "Europe", "Liverpool", "Fenerbahce", "2026-12-15T20:00", "1.50"],
@@ -1037,6 +1287,13 @@
       let activeType = "all";
       let modalItem = null;
       let toastTimer;
+      let parlayGroupSearchQuery = "";
+      let whitelistOutcomeFilter = "all";
+      let parlayGroups;
+      let parlayWhitelistItems = [];
+      let parlayBoostOddsRules = [];
+      let sportManagementTab = "parlay-group";
+      let draggedParlayGroupId = null;
 
       const esc = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -1069,6 +1326,123 @@
         localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(items));
         document.getElementById("lastSaved").textContent = `Draft saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
       }
+      function normalizeParlayWhitelist(list) {
+        if (!Array.isArray(list)) return [];
+        const deduped = [];
+        const seen = new Set();
+        list.forEach((row) => {
+          if (!row) return;
+          const rowId = String(row.id || row.candidateId || "").trim();
+          if (!rowId || seen.has(rowId)) return;
+          seen.add(rowId);
+          deduped.push({
+            id: rowId,
+            league: String(row.league || row.competition || ""),
+            outcome: String(row.outcome || ""),
+            kickoff: String(row.kickoff || row.eventTime || ""),
+          });
+        });
+        return deduped;
+      }
+      function saveParlayWhitelist() {
+        localStorage.setItem(PARLAY_WHITELIST_STORAGE_KEY, JSON.stringify(parlayWhitelistItems));
+      }
+      function exportParlayWhitelist() {
+        const now = new Date();
+        const stamp = now.toISOString().replace(/[:.]/g, "-");
+        const payload = {
+          version: 1,
+          exportedAt: now.toISOString(),
+          total: parlayWhitelistItems.length,
+          items: parlayWhitelistItems,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `parlay-boost-whitelist-${stamp}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        notify("Parlay Boost WhiteList exported.");
+      }
+      function parseParlayWhitelistImportPayload(payload) {
+        if (Array.isArray(payload)) return payload;
+        if (payload && Array.isArray(payload.items)) return payload.items;
+        throw new Error("Invalid import format.");
+      }
+      function normalizeParlayBoostOddsRules(list) {
+        if (!Array.isArray(list)) return [];
+        return list
+          .filter((row) => row && String(row.parlayCount || "").trim())
+          .map((row, index) => ({
+            id: String(row.id || `odds-${Date.now()}-${index}`),
+            parlayCount: String(row.parlayCount || "").trim(),
+            boostPercent: String(row.boostPercent || "").trim(),
+            maxWinAmount: String(row.maxWinAmount || "").trim(),
+          }));
+      }
+      function saveParlayBoostOddsRules() {
+        localStorage.setItem(PARLAY_BOOST_ODDS_STORAGE_KEY, JSON.stringify(parlayBoostOddsRules));
+      }
+      function normalizeParlayGroups(list) {
+        const normalized = Array.isArray(list)
+          ? list
+            .filter((group) => group && String(group.name || "").trim())
+            .map((group, index) => ({
+              id: String(group.id || `pg-${index + 1}`),
+              name: String(group.name || "").trim(),
+              sort: Number(group.sort) || index + 1,
+              enabled: group.enabled !== false,
+            }))
+          : [];
+        const seen = new Set();
+        const deduped = normalized.filter((group) => {
+          const key = group.name.toLowerCase();
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        deduped.sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
+        deduped.forEach((group, index) => { group.sort = index + 1; });
+        return deduped;
+      }
+      try {
+        const savedParlayGroups = JSON.parse(localStorage.getItem(PARLAY_GROUP_STORAGE_KEY));
+        parlayGroups = normalizeParlayGroups(savedParlayGroups);
+      } catch (error) {
+        console.error("Could not load Parlay group data from local storage.", error);
+        parlayGroups = [];
+      }
+      if (!parlayGroups.length) {
+        parlayGroups = normalizeParlayGroups(initialParlayGroups);
+      }
+      try {
+        parlayWhitelistItems = normalizeParlayWhitelist(JSON.parse(localStorage.getItem(PARLAY_WHITELIST_STORAGE_KEY)));
+      } catch (error) {
+        console.error("Could not load Parlay Boost WhiteList data from local storage.", error);
+        parlayWhitelistItems = [];
+      }
+      try {
+        parlayBoostOddsRules = normalizeParlayBoostOddsRules(JSON.parse(localStorage.getItem(PARLAY_BOOST_ODDS_STORAGE_KEY)));
+      } catch (error) {
+        console.error("Could not load Parlay Boost Odds data from local storage.", error);
+        parlayBoostOddsRules = [];
+      }
+      if (!parlayBoostOddsRules.length) {
+        parlayBoostOddsRules = normalizeParlayBoostOddsRules(defaultParlayBoostOddsRules);
+      }
+      function sortedParlayGroups() {
+        return [...parlayGroups].sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
+      }
+      function saveParlayGroups() {
+        localStorage.setItem(PARLAY_GROUP_STORAGE_KEY, JSON.stringify(parlayGroups));
+      }
+      function findParlayGroupByName(name) {
+        const key = String(name || "").trim().toLowerCase();
+        return parlayGroups.find((group) => group.name.toLowerCase() === key) || null;
+      }
       function publishState() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
         localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(items));
@@ -1091,23 +1465,72 @@
         const query = document.getElementById("searchInput").value.trim().toLowerCase();
         const status = document.getElementById("statusFilter").value;
         const placement = document.getElementById("placementFilter").value;
+        const selectedParlayGroups = [...document.getElementById("parlayGroupFilter").selectedOptions].map((option) => option.value);
         return [...items].sort((a, b) => a.sort - b.sort).filter((item) => {
           const matchesType = item.type === "parlay" && (activeType === "all" || item.type === activeType);
           const matchesStatus = status === "all" || (status === "enabled" ? item.enabled : !item.enabled);
           const matchesPlacement = placement === "all" || item.placements.includes(placement);
+          const matchesParlayGroup = !selectedParlayGroups.length || selectedParlayGroups.includes(item.groupTitle || "");
           const haystack = `${item.name} ${item.event} ${item.cardTitle} ${item.type === "sgp" ? "" : item.groupTitle || ""}`.toLowerCase();
-          return matchesType && matchesStatus && matchesPlacement && (!query || haystack.includes(query));
+          return matchesType && matchesStatus && matchesPlacement && matchesParlayGroup && (!query || haystack.includes(query));
         });
+      }
+      function renderParlayGroupFilterOptions() {
+        const filter = document.getElementById("parlayGroupFilter");
+        const selectedValues = new Set([...filter.selectedOptions].map((option) => option.value));
+        const groups = [...new Set([
+          ...sortedParlayGroups().map((group) => group.name),
+          ...items.filter((item) => item.type === "parlay").map((item) => item.groupTitle || "").filter(Boolean),
+        ])];
+        filter.innerHTML = groups.map((group) => `<option value="${esc(group)}">${esc(group)}</option>`).join("");
+        [...filter.options].forEach((option) => {
+          option.selected = selectedValues.has(option.value);
+        });
+        renderParlayGroupFilterDropdown(groups);
+      }
+      function renderParlayGroupFilterDropdown(groups) {
+        const filter = document.getElementById("parlayGroupFilter");
+        const tags = document.getElementById("parlayGroupTags");
+        const optionsHost = document.getElementById("parlayGroupOptions");
+        const selectedValues = [...filter.selectedOptions].map((option) => option.value);
+        if (!selectedValues.length) {
+          tags.innerHTML = '<span class="parlay-group-placeholder">Please select</span>';
+        } else {
+          const first = selectedValues[0];
+          const overflow = selectedValues.length - 1;
+          tags.innerHTML = `<span class="parlay-group-chip"><span class="parlay-group-chip-text">${esc(first)}</span><button class="parlay-group-chip-remove" type="button" data-remove-parlay-group="${esc(first)}" aria-label="Remove ${esc(first)}">×</button></span>${overflow > 0 ? `<span class="parlay-group-overflow">+ ${overflow} ...</span>` : ""}`;
+        }
+        const filteredGroups = groups.filter((group) => group.toLowerCase().includes(parlayGroupSearchQuery));
+        if (!filteredGroups.length) {
+          optionsHost.innerHTML = '<div class="parlay-group-empty">No group found</div>';
+          return;
+        }
+        optionsHost.innerHTML = filteredGroups.map((group) => {
+          const selected = selectedValues.includes(group);
+          return `<button type="button" class="parlay-group-option ${selected ? "selected" : ""}" data-parlay-group-option="${esc(group)}" role="option" aria-selected="${selected ? "true" : "false"}"><span>${esc(group)}</span><span class="parlay-group-option-check">${selected ? "✓" : ""}</span></button>`;
+        }).join("");
+      }
+      function setParlayGroupDropdownOpen(open) {
+        const wrapper = document.getElementById("parlayGroupMulti");
+        const dropdown = document.getElementById("parlayGroupDropdown");
+        const trigger = document.getElementById("parlayGroupTrigger");
+        wrapper.classList.toggle("open", open);
+        dropdown.hidden = !open;
+        trigger.setAttribute("aria-expanded", String(open));
+        if (open) {
+          const search = document.getElementById("parlayGroupSearch");
+          search.value = parlayGroupSearchQuery;
+          search.focus();
+        }
       }
       function renderList() {
         const createParlayButton = document.getElementById("createParlayBtn");
         createParlayButton.hidden = !["all", "parlay", "sgp"].includes(activeType);
         createParlayButton.textContent = activeType === "sgp" ? "＋ Create SGP Boost" : activeType === "parlay" ? "＋ Create Parlay Boost" : "＋ Create Parlay Recommendation";
+        renderParlayGroupFilterOptions();
         const filtered = getFilteredItems();
         const parlayOrder = [...items].filter((item) => item.type === "parlay").sort((a, b) => a.sort - b.sort);
         document.getElementById("resultLabel").textContent = `Showing ${filtered.length} of ${parlayOrder.length} records`;
-        const groups = [...new Set([...items].sort((a, b) => a.sort - b.sort).filter((item) => item.type === "parlay").map((item) => item.groupTitle || ""))];
-        document.getElementById("groupOrder").innerHTML = activeType !== "sgp" && groups.length ? `Parlay group order (drag to reorder): ${groups.map((group) => `<span class="group-order-item" draggable="true" data-group-drag="${esc(group)}">⠿ ${esc(group || "—")}</span>`).join("")}` : "";
         const body = document.getElementById("tableBody");
         if (!filtered.length) {
           body.innerHTML = '<tr><td class="empty-row" colspan="10">No Best Picks found. Adjust your filters or add an offer from the candidate pool.</td></tr>';
@@ -1208,25 +1631,6 @@
         saveDraftState();
         renderList();
       }
-      function reorderGroups(sourceGroup, targetGroup, insertAfter) {
-        const sorted = [...items].sort((a, b) => a.sort - b.sort);
-        const parlays = sorted.filter((item) => item.type === "parlay");
-        const groups = [...new Set(parlays.map((item) => item.groupTitle || ""))];
-        const sourceIndex = groups.indexOf(sourceGroup);
-        if (sourceIndex < 0 || sourceGroup === targetGroup) return;
-        const [group] = groups.splice(sourceIndex, 1);
-        const targetIndex = groups.indexOf(targetGroup);
-        if (targetIndex < 0) return;
-        groups.splice(targetIndex + (insertAfter ? 1 : 0), 0, group);
-        const reordered = groups.flatMap((groupName) => parlays.filter((item) => (item.groupTitle || "") === groupName));
-        let parlayIndex = 0;
-        sorted.forEach((item, position) => {
-          if (item.type === "parlay") sorted[position] = reordered[parlayIndex++];
-        });
-        sorted.forEach((item, position) => { item.sort = position + 1; });
-        saveDraftState();
-        renderList();
-      }
       function handleTableClick(event) {
         const button = event.target.closest("button");
         if (!button) return;
@@ -1254,6 +1658,14 @@
           icon: "▤",
           children: [
             { title: "Sport HomePage" },
+            {
+              title: "Sport Management",
+              children: [
+                { title: "Parlay group" },
+                { title: "Parlay Boost WhiteList" },
+                { title: "Parlay Boost Odds" },
+              ],
+            },
             {
               title: "Casino HomePage",
               children: [
@@ -1346,6 +1758,121 @@
           parent = parent.parentElement;
         }
       }
+      function openSportHomepage() {
+        document.getElementById("listView").hidden = false;
+        document.getElementById("sportManagementView").hidden = true;
+      }
+      function nextParlayGroupId() {
+        return `pg-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      }
+      function renderParlayGroupTable() {
+        const nameFilter = document.getElementById("parlayGroupNameFilter").value.trim().toLowerCase();
+        const statusFilter = document.getElementById("parlayGroupStatusFilter").value;
+        const filtered = sortedParlayGroups().filter((group) => {
+          const matchedName = !nameFilter || group.name.toLowerCase().includes(nameFilter);
+          const matchedStatus = statusFilter === "all" || (statusFilter === "enabled" ? group.enabled : !group.enabled);
+          return matchedName && matchedStatus;
+        });
+        document.getElementById("parlayGroupResult").textContent = `Showing ${filtered.length} of ${parlayGroups.length} records`;
+        const body = document.getElementById("parlayGroupBody");
+        if (!filtered.length) {
+          body.innerHTML = '<tr><td class="empty-row" colspan="5">No Parlay group found.</td></tr>';
+          return;
+        }
+        body.innerHTML = filtered.map((group) => `<tr data-parlay-group-id="${esc(group.id)}">
+          <td class="drag-cell" draggable="true" data-parlay-group-drag title="Drag to reorder" aria-label="Drag to reorder">⠿</td>
+          <td><span class="group-name">${esc(group.name)}</span><span class="group-meta">Used in Best Picks group order</span></td>
+          <td>${group.sort}</td>
+          <td><span class="parlay-group-status"><label class="toggle"><input type="checkbox" data-parlay-group-status="${esc(group.id)}" ${group.enabled ? "checked" : ""}><span></span></label></span></td>
+          <td><div class="row-actions"><button class="icon-button" type="button" data-edit-parlay-group="${esc(group.id)}">Edit</button><button class="icon-button delete" type="button" data-delete-parlay-group="${esc(group.id)}">Delete</button></div></td>
+        </tr>`).join("");
+      }
+      function renderParlayWhitelistTable() {
+        const body = document.getElementById("parlayWhitelistBody");
+        document.getElementById("parlayWhitelistResult").textContent = `Showing ${parlayWhitelistItems.length} records`;
+        if (!parlayWhitelistItems.length) {
+          body.innerHTML = '<tr><td class="empty-row" colspan="3">No whitelist selections yet. Copy from Prematch selections.</td></tr>';
+          return;
+        }
+        body.innerHTML = parlayWhitelistItems.map((row) => `<tr>
+          <td>${esc(row.league || "—")}</td>
+          <td>${esc(row.outcome || "—")}</td>
+          <td>${esc(formatDate(row.kickoff))}</td>
+        </tr>`).join("");
+      }
+      function renderParlayBoostOddsTable() {
+        const body = document.getElementById("parlayBoostOddsBody");
+        document.getElementById("parlayBoostOddsResult").textContent = `Showing ${parlayBoostOddsRules.length} records`;
+        if (!parlayBoostOddsRules.length) {
+          body.innerHTML = '<tr><td class="empty-row" colspan="4">No Parlay Boost Odds rules yet. Add one to start.</td></tr>';
+          return;
+        }
+        body.innerHTML = parlayBoostOddsRules.map((row) => `<tr data-odds-rule-id="${esc(row.id)}">
+          <td>${esc(row.parlayCount)}</td>
+          <td>${esc(row.boostPercent)}</td>
+          <td>${esc(row.maxWinAmount)}</td>
+          <td><div class="row-actions"><button class="icon-button delete" type="button" data-delete-boost-odds="${esc(row.id)}">Delete</button></div></td>
+        </tr>`).join("");
+      }
+      function renderSportManagement() {
+        const isParlayGroup = sportManagementTab === "parlay-group";
+        const isWhitelist = sportManagementTab === "whitelist";
+        const isOdds = sportManagementTab === "odds";
+        const pageTitle = isParlayGroup ? "Parlay group" : isWhitelist ? "Parlay Boost WhiteList" : "Parlay Boost Odds";
+        document.getElementById("sportManagementTitle").textContent = pageTitle;
+        document.getElementById("sportManagementCrumb").textContent = isParlayGroup
+          ? "Content　/　Sport Management　/　Parlay group"
+          : isWhitelist
+            ? "Content　/　Sport Management　/　Parlay Boost WhiteList"
+            : "Content　/　Sport Management　/　Parlay Boost Odds";
+        document.getElementById("sportManagementSubtitle").textContent = isParlayGroup
+          ? "Maintain parlay groups used by Best Picks."
+          : isWhitelist
+            ? "Maintain whitelist rules for Parlay Boost."
+            : "Maintain odds rules for Parlay Boost.";
+        document.getElementById("parlayGroupPanel").hidden = !isParlayGroup;
+        document.getElementById("parlayWhitelistPanel").hidden = !isWhitelist;
+        document.getElementById("parlayBoostOddsPanel").hidden = !isOdds;
+        if (isParlayGroup) renderParlayGroupTable();
+        if (isWhitelist) renderParlayWhitelistTable();
+        if (isOdds) renderParlayBoostOddsTable();
+      }
+      function openSportManagement(tab) {
+        sportManagementTab = tab;
+        document.getElementById("listView").hidden = true;
+        document.getElementById("sportManagementView").hidden = false;
+        renderSportManagement();
+      }
+      function reorderParlayGroups(sourceId, targetId, insertAfter) {
+        const ordered = sortedParlayGroups();
+        const sourceIndex = ordered.findIndex((group) => group.id === sourceId);
+        const targetIndex = ordered.findIndex((group) => group.id === targetId);
+        if (sourceIndex < 0 || targetIndex < 0 || sourceId === targetId) return;
+        const [source] = ordered.splice(sourceIndex, 1);
+        ordered.splice(targetIndex + (insertAfter ? 1 : 0), 0, source);
+        ordered.forEach((group, index) => { group.sort = index + 1; });
+        parlayGroups = ordered;
+        saveParlayGroups();
+        renderParlayGroupTable();
+        renderList();
+      }
+      function updateParlayGroupName(group, nextName) {
+        const name = nextName.trim();
+        if (!name) {
+          notify("Parlay group name is required.");
+          return false;
+        }
+        const existed = findParlayGroupByName(name);
+        if (existed && existed.id !== group.id) {
+          notify("Parlay group name already exists.");
+          return false;
+        }
+        group.name = name;
+        saveParlayGroups();
+        renderParlayGroupTable();
+        renderList();
+        return true;
+      }
       adminMenu.addEventListener("click", (event) => {
         const rootItem = event.target.closest(".admin-menu-item");
         const subItem = event.target.closest(".admin-sub");
@@ -1364,7 +1891,12 @@
           subItem.nextElementSibling?.classList.toggle("open");
           return;
         }
-        setActiveAdminMenu(subItem.dataset.title);
+        const title = subItem.dataset.title;
+        setActiveAdminMenu(title);
+        if (title === "Sport HomePage") openSportHomepage();
+        if (title === "Parlay group") openSportManagement("parlay-group");
+        if (title === "Parlay Boost WhiteList") openSportManagement("whitelist");
+        if (title === "Parlay Boost Odds") openSportManagement("odds");
         document.getElementById("adminSidebar").classList.remove("mobile-open");
         document.getElementById("adminOverlay").classList.remove("show");
       });
@@ -1438,7 +1970,6 @@
       let draggedModule = null;
       let draggedRow = null;
       let draggedItemId = null;
-      let draggedGroup = null;
       let candidatePath = [];
       let candidateSelection = [];
       let candidateMode = "legacy";
@@ -1517,34 +2048,75 @@
         renderLegacy();
       }
       function currentCandidateLevels() {
-        return candidateMode === "boost" ? boostCandidateLevels : ["parlay", "sgp"].includes(candidateMode) ? parlayCandidateLevels : ["super-market", "super-add"].includes(candidateMode) ? superCandidateLevels : candidateLevels[legacyCategory];
+        return candidateMode === "boost" ? boostCandidateLevels : ["parlay", "sgp", "whitelist"].includes(candidateMode) ? parlayCandidateLevels : ["super-market", "super-add"].includes(candidateMode) ? superCandidateLevels : candidateLevels[legacyCategory];
       }
       function currentCandidatePool() {
         if (candidateMode === "boost") return boostCandidatePool.filter((row) => activeType === "all" || row.type === activeType);
-        if (candidateMode === "parlay") return prematchPool.filter((row) => new Date(row.kickoff).getTime() > Date.now());
+        if (candidateMode === "parlay") {
+          const whitelistIds = new Set(parlayWhitelistItems.map((row) => row.id));
+          return prematchPool.filter((row) => whitelistIds.has(row.id) && new Date(row.kickoff).getTime() > Date.now());
+        }
         if (candidateMode === "sgp") return prematchPool.filter((row) => new Date(row.kickoff).getTime() > Date.now());
+        if (candidateMode === "whitelist") return prematchPool.filter((row) => new Date(row.kickoff).getTime() > Date.now());
         if (["super-market", "super-add"].includes(candidateMode)) return prematchPool.filter((row) => new Date(row.kickoff).getTime() > Date.now());
         return candidatePool.filter((row) => row.category === legacyCategory);
       }
       function renderCandidate() {
         const isBoost = candidateMode === "boost";
-        const isParlay = ["parlay", "sgp"].includes(candidateMode);
+        const isParlay = ["parlay", "sgp", "whitelist"].includes(candidateMode);
         const isSuper = ["super-market", "super-add"].includes(candidateMode);
+        const isWhitelist = candidateMode === "whitelist";
+        const selectAllButton = document.getElementById("candidateSelectAll");
         const levels = currentCandidateLevels();
         const level = levels[candidatePath.length];
-        const matching = currentCandidatePool().filter((row) => candidatePath.every((value, i) => row[levels[i]] === value));
+        const outcomeFilter = document.getElementById("candidateOutcomeFilter");
+        outcomeFilter.hidden = !isWhitelist;
+        if (isWhitelist) {
+          const outcomePool = prematchPool.filter((row) => new Date(row.kickoff).getTime() > Date.now());
+          const outcomes = [...new Set(outcomePool.map((row) => row.outcome))].sort((a, b) => a.localeCompare(b));
+          outcomeFilter.innerHTML = `<option value="all">Outcome: All</option>${outcomes.map((outcome) => `<option value="${esc(outcome)}">Outcome: ${esc(outcome)}</option>`).join("")}`;
+          const outcomeExists = whitelistOutcomeFilter === "all" || outcomes.includes(whitelistOutcomeFilter);
+          if (!outcomeExists) whitelistOutcomeFilter = "all";
+          outcomeFilter.value = whitelistOutcomeFilter;
+        } else {
+          whitelistOutcomeFilter = "all";
+          outcomeFilter.value = "all";
+        }
+        const pool = currentCandidatePool().filter((row) => !isWhitelist || whitelistOutcomeFilter === "all" || row.outcome === whitelistOutcomeFilter);
+        const matching = pool.filter((row) => candidatePath.every((value, i) => row[levels[i]] === value));
         const query = document.getElementById("candidateSearch").value.trim().toLowerCase();
         const label = (value) => level === "type" ? typeNames[value] : value;
         const values = [...new Set(matching.map((row) => row[level]))].filter((value) => label(value).toLowerCase().includes(query));
+        const isFinalLevel = candidatePath.length === levels.length - 1;
+        if (isWhitelist) {
+          const canBulkAdd = candidatePath.length >= 4;
+          selectAllButton.hidden = !canBulkAdd;
+          if (candidatePath.length === 4) {
+            selectAllButton.textContent = `Add Entire League: ${candidatePath[3]}`;
+          } else if (candidatePath.length === 5) {
+            selectAllButton.textContent = `Add Entire Event: ${candidatePath[4]}`;
+          } else if (candidatePath.length === 6) {
+            selectAllButton.textContent = `Add Entire Market: ${candidatePath[5]}`;
+          } else {
+            selectAllButton.textContent = "Add Current Filter Results";
+          }
+          selectAllButton.disabled = !canBulkAdd;
+        } else {
+          selectAllButton.hidden = true;
+          selectAllButton.disabled = true;
+        }
         document.getElementById("candidateSearch").placeholder = "Search events, markets or selections";
         document.getElementById("candidateOptions").innerHTML = `<h4>${esc(candidateLabels[level])} <span class="legacy-updated">${values.length}</span></h4>` + (values.length ? values.map((value) => {
             const row = matching.find((item) => item[level] === value);
-            const finalLevel = candidatePath.length === levels.length - 1;
+            const finalLevel = isFinalLevel;
             const added = finalLevel && !isParlay && !isSuper && (isBoost ? items : legacyDraft.lists[legacyCategory]).some((item) => item.id === row.id);
             const selected = finalLevel && candidateSelection.some((item) => item.id === row.id);
             const detail = isBoost && finalLevel ? `<span class="event-meta">${esc(row.legs.map((leg) => `${leg.selection} · ${leg.market}`).join(" / "))} · ${esc(row.boost)}% boost · ${esc(formatDate(row.start))} to ${esc(formatDate(row.end))}</span>`
               : isParlay && finalLevel ? `<span class="event-meta">${esc(row.event)} · ${esc(row.oldOdds)} · ${esc(formatDate(row.kickoff))}</span>`
               : isSuper && finalLevel ? `<span class="event-meta">${esc(row.event)} · ${esc(formatDate(row.kickoff))}</span>` : "";
+            if (isWhitelist && level === "league") {
+              return `<div class="candidate-choice-split"><button type="button" class="candidate-choice" data-candidate-value="${esc(value)}">${esc(label(value))} ›</button><button type="button" class="button" data-add-whitelist-league="${esc(value)}">Add League</button></div>`;
+            }
             return `<button type="button" class="candidate-choice ${selected ? "selected" : ""}" data-candidate-value="${esc(value)}" ${added ? "disabled" : ""}>${esc(label(value))} ${added ? " · Already added" : selected ? " ✓" : finalLevel ? " +" : " ›"}${detail}</button>`;
         }).join("") : '<p class="empty-row">No available data</p>');
         document.getElementById("candidateLevel").textContent = `L${candidatePath.length} ${candidateLabels[level]}`;
@@ -1772,8 +2344,13 @@
           : editingParlayType === "sgp" ? "Create SGP Boost" : activeType === "parlay" ? "Create Parlay Boost" : "Create Parlay Recommendation";
         document.getElementById("parlayGroupField").hidden = editingParlayType === "sgp";
         const groupSelect = document.getElementById("parlayGroup");
-        const groups = [...new Set(["UEFA Champions League", "Premier League", "Liga MX", ...items.filter((entry) => entry.type === "parlay").map((entry) => entry.groupTitle).filter(Boolean)])];
-        groupSelect.innerHTML = '<option value="">Select a group</option>' + groups.map((group) => `<option value="${esc(group)}">${esc(group)}</option>`).join("");
+        const groups = sortedParlayGroups();
+        const fallbackGroup = item?.groupTitle && !findParlayGroupByName(item.groupTitle)
+          ? `<option value="${esc(item.groupTitle)}">${esc(item.groupTitle)} (Archived)</option>`
+          : "";
+        groupSelect.innerHTML = '<option value="">Select a group</option>'
+          + groups.map((group) => `<option value="${esc(group.name)}">${esc(group.name)}${group.enabled ? "" : " (Off)"}</option>`).join("")
+          + fallbackGroup;
         groupSelect.value = editingParlayType === "sgp" ? "" : item?.groupTitle || "";
         document.getElementById("parlayName").value = item?.cardTitle || "";
         document.getElementById("parlaySubtitle").value = item?.subtitle || "";
@@ -1811,6 +2388,7 @@
         const eventCount = new Set(parlayLegs.map((leg) => leg.eventId)).size;
         if (!placements.length) errors.push("Select at least one placement.");
         if (editingParlayType === "sgp" ? !name : !group || !name) errors.push(editingParlayType === "sgp" ? "Enter a recommendation title." : "Enter a group and recommendation title.");
+        if (editingParlayType !== "sgp" && group && !findParlayGroupByName(group)) errors.push("Select a group from Parlay group management.");
         if (editingParlayType === "sgp" && (parlayLegs.length < 2 || eventCount !== 1)) errors.push("Select at least two outcomes from the same event for an SGP.");
         if (editingParlayType === "sgp" && parlayLegs.some((leg) => {
           const value = sgpLegPrice(leg);
@@ -1896,6 +2474,99 @@
       });
       document.getElementById("existingSubmodules").addEventListener("change", (event) => {
         if (event.target.dataset.enableSubmodule) legacyDraft.enabled[event.target.dataset.enableSubmodule] = event.target.checked;
+      });
+      document.getElementById("searchParlayGroups").addEventListener("click", renderParlayGroupTable);
+      document.getElementById("resetParlayGroups").addEventListener("click", () => {
+        document.getElementById("parlayGroupNameFilter").value = "";
+        document.getElementById("parlayGroupStatusFilter").value = "all";
+        renderParlayGroupTable();
+      });
+      document.getElementById("addParlayGroup").addEventListener("click", () => {
+        const input = prompt("Parlay group name");
+        if (input === null) return;
+        const name = input.trim();
+        if (!name) {
+          notify("Parlay group name is required.");
+          return;
+        }
+        if (findParlayGroupByName(name)) {
+          notify("Parlay group name already exists.");
+          return;
+        }
+        parlayGroups.push({ id: nextParlayGroupId(), name, enabled: true, sort: parlayGroups.length + 1 });
+        parlayGroups = normalizeParlayGroups(parlayGroups);
+        saveParlayGroups();
+        renderParlayGroupTable();
+        renderList();
+      });
+      document.getElementById("parlayGroupBody").addEventListener("click", (event) => {
+        const editButton = event.target.closest("[data-edit-parlay-group]");
+        if (editButton) {
+          const group = parlayGroups.find((entry) => entry.id === editButton.dataset.editParlayGroup);
+          if (!group) return;
+          const nextName = prompt("Edit Parlay group name", group.name);
+          if (nextName === null) return;
+          updateParlayGroupName(group, nextName);
+          return;
+        }
+        const deleteButton = event.target.closest("[data-delete-parlay-group]");
+        if (!deleteButton) return;
+        const group = parlayGroups.find((entry) => entry.id === deleteButton.dataset.deleteParlayGroup);
+        if (!group) return;
+        const inUse = items.some((item) => item.type === "parlay" && (item.groupTitle || "") === group.name);
+        if (inUse) {
+          notify("This Parlay group is currently used by existing recommendations and cannot be deleted.");
+          return;
+        }
+        if (!confirm(`Delete Parlay group "${group.name}"?`)) return;
+        parlayGroups = parlayGroups.filter((entry) => entry.id !== group.id);
+        parlayGroups = normalizeParlayGroups(parlayGroups);
+        saveParlayGroups();
+        renderParlayGroupTable();
+        renderList();
+      });
+      document.getElementById("parlayGroupBody").addEventListener("change", (event) => {
+        const toggle = event.target.closest("[data-parlay-group-status]");
+        if (!toggle) return;
+        const group = parlayGroups.find((entry) => entry.id === toggle.dataset.parlayGroupStatus);
+        if (!group) return;
+        group.enabled = toggle.checked;
+        saveParlayGroups();
+        renderParlayGroupTable();
+        renderList();
+      });
+      document.getElementById("parlayGroupBody").addEventListener("dragstart", (event) => {
+        const handle = event.target.closest("[data-parlay-group-drag]");
+        const row = handle?.closest("tr[data-parlay-group-id]");
+        if (!row) {
+          event.preventDefault();
+          return;
+        }
+        draggedParlayGroupId = row.dataset.parlayGroupId;
+        row.classList.add("dragging");
+        if (event.dataTransfer) {
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", draggedParlayGroupId);
+        }
+      });
+      document.getElementById("parlayGroupBody").addEventListener("dragover", (event) => {
+        const row = event.target.closest("tr[data-parlay-group-id]");
+        if (!draggedParlayGroupId || !row || row.dataset.parlayGroupId === draggedParlayGroupId) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      });
+      document.getElementById("parlayGroupBody").addEventListener("drop", (event) => {
+        const target = event.target.closest("tr[data-parlay-group-id]");
+        const sourceId = draggedParlayGroupId || event.dataTransfer?.getData("text/plain");
+        if (!sourceId || !target || target.dataset.parlayGroupId === sourceId) return;
+        event.preventDefault();
+        const insertAfter = event.clientY >= target.getBoundingClientRect().top + target.getBoundingClientRect().height / 2;
+        draggedParlayGroupId = null;
+        reorderParlayGroups(sourceId, target.dataset.parlayGroupId, insertAfter);
+      });
+      document.getElementById("parlayGroupBody").addEventListener("dragend", () => {
+        document.getElementById("parlayGroupBody").querySelector(".dragging")?.classList.remove("dragging");
+        draggedParlayGroupId = null;
       });
       document.getElementById("existingSubmodules").addEventListener("dragstart", (event) => {
         draggedModule = event.target.closest("[data-submodule]")?.dataset.submodule || null;
@@ -1986,6 +2657,25 @@
         renderCandidate();
       });
       document.getElementById("candidateOptions").addEventListener("click", (event) => {
+        const addLeagueButton = event.target.closest("[data-add-whitelist-league]");
+        if (addLeagueButton && candidateMode === "whitelist") {
+          const leagueValue = addLeagueButton.dataset.addWhitelistLeague;
+          if (!leagueValue) return;
+          const levels = currentCandidateLevels();
+          const pool = currentCandidatePool().filter((row) => whitelistOutcomeFilter === "all" || row.outcome === whitelistOutcomeFilter);
+          const rows = pool.filter((row) => candidatePath.every((value, i) => row[levels[i]] === value) && row.league === leagueValue);
+          if (!rows.length) {
+            notify("No selectable rows in this league.");
+            return;
+          }
+          const selectedMap = new Map(candidateSelection.map((row) => [row.id, row]));
+          rows.forEach((row) => selectedMap.set(row.id, row));
+          const addedCount = selectedMap.size - candidateSelection.length;
+          candidateSelection = [...selectedMap.values()];
+          renderCandidate();
+          notify(addedCount > 0 ? `${addedCount} selections added from ${leagueValue}.` : "This league is already fully selected.");
+          return;
+        }
         const button = event.target.closest("[data-candidate-value]");
         if (!button) return;
         const levels = currentCandidateLevels();
@@ -2036,6 +2726,12 @@
         renderCandidate();
       });
       document.getElementById("candidateSearch").addEventListener("input", renderCandidate);
+      document.getElementById("candidateOutcomeFilter").addEventListener("change", (event) => {
+        whitelistOutcomeFilter = event.target.value;
+        candidatePath = [];
+        document.getElementById("candidateSearch").value = "";
+        renderCandidate();
+      });
       document.getElementById("candidateConfirm").addEventListener("click", () => {
         if (candidateMode === "super-add") {
           saveSuper();
@@ -2052,6 +2748,18 @@
           parlayLegs = [...candidateSelection];
           closeCandidate();
           renderParlayEditor();
+          return;
+        }
+        if (candidateMode === "whitelist") {
+          const current = new Map(parlayWhitelistItems.map((row) => [row.id, row]));
+          candidateSelection.forEach((row) => {
+            current.set(row.id, { id: row.id, league: row.league, outcome: row.outcome, kickoff: row.kickoff });
+          });
+          parlayWhitelistItems = normalizeParlayWhitelist([...current.values()]);
+          saveParlayWhitelist();
+          closeCandidate();
+          renderParlayWhitelistTable();
+          notify("Prematch selections saved to WhiteList.");
           return;
         }
         if (candidateMode === "boost") {
@@ -2073,6 +2781,119 @@
       });
       document.getElementById("candidateClose").addEventListener("click", closeCandidate);
       document.getElementById("candidateCancel").addEventListener("click", closeCandidate);
+      document.getElementById("candidateSelectAll").addEventListener("click", () => {
+        if (candidateMode !== "whitelist") return;
+        const levels = currentCandidateLevels();
+        if (candidatePath.length < 4) {
+          notify("Please drill down to League level first.");
+          return;
+        }
+        const pool = currentCandidatePool().filter((row) => whitelistOutcomeFilter === "all" || row.outcome === whitelistOutcomeFilter);
+        const rows = pool.filter((row) => candidatePath.every((value, i) => row[levels[i]] === value));
+        if (!rows.length) {
+          notify("No selectable rows under current scope.");
+          return;
+        }
+        const selectedMap = new Map(candidateSelection.map((row) => [row.id, row]));
+        rows.forEach((row) => selectedMap.set(row.id, row));
+        const addedCount = selectedMap.size - candidateSelection.length;
+        candidateSelection = [...selectedMap.values()];
+        renderCandidate();
+        notify(addedCount > 0 ? `${addedCount} selections added.` : "All current filter results are already selected.");
+      });
+      document.getElementById("addParlayWhitelist").addEventListener("click", () => {
+        candidateMode = "whitelist";
+        whitelistOutcomeFilter = "all";
+        candidatePath = [];
+        candidateSelection = [...parlayWhitelistItems]
+          .map((row) => prematchPool.find((candidate) => candidate.id === row.id))
+          .filter(Boolean);
+        document.getElementById("candidateTitle").textContent = "Prematch Selections";
+        document.getElementById("candidateSearch").placeholder = "Search events, markets or selections";
+        document.getElementById("candidateSearch").value = "";
+        document.getElementById("candidateConfirm").textContent = "Confirm Selections";
+        document.getElementById("candidateModal").classList.add("open");
+        renderCandidate();
+      });
+      document.getElementById("exportParlayWhitelist").addEventListener("click", exportParlayWhitelist);
+      document.getElementById("importParlayWhitelist").addEventListener("click", () => {
+        document.getElementById("importParlayWhitelistFile").click();
+      });
+      document.getElementById("importParlayWhitelistFile").addEventListener("change", async (event) => {
+        const input = event.target;
+        const file = input.files && input.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const payload = JSON.parse(text);
+          const incoming = normalizeParlayWhitelist(parseParlayWhitelistImportPayload(payload));
+          if (!incoming.length) {
+            notify("No valid WhiteList rows found in import file.");
+            return;
+          }
+          const merged = new Map(parlayWhitelistItems.map((row) => [row.id, row]));
+          incoming.forEach((row) => merged.set(row.id, row));
+          const added = merged.size - parlayWhitelistItems.length;
+          parlayWhitelistItems = normalizeParlayWhitelist([...merged.values()]);
+          saveParlayWhitelist();
+          renderParlayWhitelistTable();
+          notify(`Imported ${incoming.length} rows, added ${added} new.`);
+        } catch (error) {
+          console.error("Failed to import Parlay Boost WhiteList.", error);
+          notify("Import failed. Please upload a valid JSON file.");
+        } finally {
+          input.value = "";
+        }
+      });
+      document.getElementById("addParlayBoostOdds").addEventListener("click", () => {
+        const parlayCount = prompt("串关数", "");
+        if (parlayCount === null) return;
+        const countValue = parlayCount.trim();
+        if (!countValue) {
+          notify("串关数不能为空。");
+          return;
+        }
+        if (parlayBoostOddsRules.some((row) => row.parlayCount === countValue)) {
+          notify("该串关数规则已存在。");
+          return;
+        }
+        const boostPercentInput = prompt("加赔百分比", "");
+        if (boostPercentInput === null) return;
+        const boostPercentValue = boostPercentInput.trim();
+        if (!boostPercentValue) {
+          notify("加赔百分比不能为空。");
+          return;
+        }
+        const maxWinAmount = prompt("最大中奖金额", "");
+        if (maxWinAmount === null) return;
+        const maxWinAmountValue = maxWinAmount.trim();
+        if (!maxWinAmountValue) {
+          notify("最大中奖金额不能为空。");
+          return;
+        }
+        const normalizedPercent = /%$/.test(boostPercentValue) ? boostPercentValue : `${boostPercentValue}%`;
+        parlayBoostOddsRules.push({
+          id: `odds-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          parlayCount: countValue,
+          boostPercent: normalizedPercent,
+          maxWinAmount: maxWinAmountValue,
+        });
+        saveParlayBoostOddsRules();
+        renderParlayBoostOddsTable();
+        notify("Parlay Boost Odds rule added.");
+      });
+      document.getElementById("parlayBoostOddsBody").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-delete-boost-odds]");
+        if (!button) return;
+        const id = button.dataset.deleteBoostOdds;
+        const row = parlayBoostOddsRules.find((entry) => entry.id === id);
+        if (!row) return;
+        if (!confirm(`Delete rule ${row.parlayCount}?`)) return;
+        parlayBoostOddsRules = parlayBoostOddsRules.filter((entry) => entry.id !== id);
+        saveParlayBoostOddsRules();
+        renderParlayBoostOddsTable();
+        notify("Parlay Boost Odds rule deleted.");
+      });
       document.getElementById("tableBody").addEventListener("click", handleTableClick);
       document.getElementById("tableBody").addEventListener("change", (event) => {
         const toggle = event.target.closest("[data-status-toggle]");
@@ -2117,45 +2938,56 @@
         document.getElementById("tableBody").querySelector(".dragging")?.classList.remove("dragging");
         draggedItemId = null;
       });
-      document.getElementById("groupOrder").addEventListener("dragstart", (event) => {
-        const group = event.target.closest("[data-group-drag]");
-        if (!group) {
-          event.preventDefault();
-          return;
-        }
-        draggedGroup = group.dataset.groupDrag;
-        if (event.dataTransfer) {
-          event.dataTransfer.effectAllowed = "move";
-          event.dataTransfer.setData("text/plain", draggedGroup);
-        }
-      });
-      document.getElementById("groupOrder").addEventListener("dragover", (event) => {
-        const target = event.target.closest("[data-group-drag]");
-        if (!draggedGroup || !target || target.dataset.groupDrag === draggedGroup) return;
-        event.preventDefault();
-        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
-      });
-      document.getElementById("groupOrder").addEventListener("drop", (event) => {
-        const target = event.target.closest("[data-group-drag]");
-        const sourceGroup = draggedGroup || event.dataTransfer?.getData("text/plain");
-        if (!sourceGroup || !target || target.dataset.groupDrag === sourceGroup) return;
-        event.preventDefault();
-        const bounds = target.getBoundingClientRect();
-        const insertAfter = event.clientX >= bounds.left + bounds.width / 2;
-        draggedGroup = null;
-        reorderGroups(sourceGroup, target.dataset.groupDrag, insertAfter);
-      });
-      document.getElementById("groupOrder").addEventListener("dragend", () => {
-        draggedGroup = null;
-      });
-      ["searchInput", "statusFilter", "placementFilter"].forEach((id) => {
+      ["searchInput", "statusFilter", "placementFilter", "parlayGroupFilter"].forEach((id) => {
         document.getElementById(id).addEventListener("input", renderList);
         document.getElementById(id).addEventListener("change", renderList);
+      });
+      document.getElementById("parlayGroupTrigger").addEventListener("click", () => {
+        const open = !document.getElementById("parlayGroupMulti").classList.contains("open");
+        setParlayGroupDropdownOpen(open);
+      });
+      document.getElementById("parlayGroupTrigger").addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        const open = !document.getElementById("parlayGroupMulti").classList.contains("open");
+        setParlayGroupDropdownOpen(open);
+      });
+      document.getElementById("parlayGroupTags").addEventListener("click", (event) => {
+        const remove = event.target.closest("[data-remove-parlay-group]");
+        if (!remove) return;
+        event.stopPropagation();
+        const target = remove.dataset.removeParlayGroup;
+        [...document.getElementById("parlayGroupFilter").options].forEach((option) => {
+          if (option.value === target) option.selected = false;
+        });
+        renderList();
+      });
+      document.getElementById("parlayGroupSearch").addEventListener("input", (event) => {
+        parlayGroupSearchQuery = event.target.value.trim().toLowerCase();
+        const groups = [...document.getElementById("parlayGroupFilter").options].map((option) => option.value);
+        renderParlayGroupFilterDropdown(groups);
+      });
+      document.getElementById("parlayGroupOptions").addEventListener("click", (event) => {
+        const optionButton = event.target.closest("[data-parlay-group-option]");
+        if (!optionButton) return;
+        const value = optionButton.dataset.parlayGroupOption;
+        [...document.getElementById("parlayGroupFilter").options].forEach((option) => {
+          if (option.value === value) option.selected = !option.selected;
+        });
+        renderList();
+      });
+      document.addEventListener("click", (event) => {
+        const wrapper = document.getElementById("parlayGroupMulti");
+        if (!wrapper.contains(event.target)) setParlayGroupDropdownOpen(false);
       });
       document.getElementById("resetFilters").addEventListener("click", () => {
         document.getElementById("searchInput").value = "";
         document.getElementById("statusFilter").value = "all";
         document.getElementById("placementFilter").value = "all";
+        [...document.getElementById("parlayGroupFilter").options].forEach((option) => { option.selected = false; });
+        parlayGroupSearchQuery = "";
+        document.getElementById("parlayGroupSearch").value = "";
+        setParlayGroupDropdownOpen(false);
         renderList();
       });
       document.getElementById("modalPreviewSwitcher").addEventListener("click", (event) => {
