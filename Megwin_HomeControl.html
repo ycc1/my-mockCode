@@ -1982,7 +1982,14 @@
       };
 
       const TAGS_STORE = "megwin_admin_tags_v1";
-      const tagLayouts = ["Top 10 Row", "Top 10 Full", "1 Big + 4 Small", "4 Small 2 Rows", "4 Small 1 Row", "Rank Game", "Hot / Cold Rank", "Jackpot", "User Leaderboard", "Casino Activity", "Featured Games"];
+      const tagFavoritesMostPlayedLayout = "Favorites / Most Played";
+      const normalizeTagLayout = (layout) => {
+        const value = String(layout || "").trim();
+        return ["My Favorites", "Most Played", "收藏最爱", "常玩游戏", "收藏游戏", "收藏/常玩游戏"].includes(value)
+          ? tagFavoritesMostPlayedLayout
+          : value;
+      };
+      const tagLayouts = ["Top 10 Row", "Top 10 Full", "1 Big + 4 Small", "4 Small 2 Rows", "4 Small 1 Row", "Rank Game", "Hot / Cold Rank", "Jackpot", "User Leaderboard", "Casino Activity", "Featured Games", tagFavoritesMostPlayedLayout];
       const tagLogoSizes = ["NA", "390x480", "450×345", "640x360", "650x260", "237x150", "424x240"];
       const tagGameImageExtensions = ["jpg", "gif"];
       const tagStatisticsLayouts = new Set(["Top 10 Row", "Top 10 Full", "Hot / Cold Rank"]);
@@ -2001,6 +2008,13 @@
         { id: 2002, name: "Hot Slots", lobbyId: 1002, lobbyName: "Brazil Casino", country: "Global2", currency: "USD", layout: "1 Big + 4 Small", status: "Active", sort: 2, games: gameListRows.slice(3, 6).map((game, index) => tagGameSnapshot(game, 3 - index)) },
         { id: 2003, name: "Jackpot Zone", lobbyId: 1002, lobbyName: "Brazil Casino", country: "Global2", currency: "USD", layout: "Jackpot", status: "Disabled", sort: 3, games: [] },
       ]);
+      tagRows = tagRows.map((row) => ({
+        ...row,
+        layout: normalizeTagLayout(row.layout),
+        pendingChanges: row.pendingChanges
+          ? { ...row.pendingChanges, layout: normalizeTagLayout(row.pendingChanges.layout) }
+          : row.pendingChanges,
+      }));
       let savedTags = JSON.stringify(tagRows);
       const tagsState = { page: 1, pageSize: 10, filters: { lobby: "", name: "", layout: "", status: "" } };
       const tagGamesState = { page: 1, pageSize: 10, tagId: null, filters: { name: "", type: "", vendor: "" }, selected: new Set() };
