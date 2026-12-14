@@ -689,6 +689,10 @@
       .management-form-modal .modal-actions { padding: 10px 18px; margin: 0; border-top: 1px solid var(--line); }
       .whitelist-options { display: grid; gap: 8px; max-height: 45vh; overflow-y: auto; margin: 12px 0; }
       .whitelist-options .check-option { justify-content: flex-start; font-size: 13px; }
+      .whitelist-event-summary { padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; }
+      .whitelist-event-summary small { display: block; margin-top: 4px; color: #98a2b3; }
+      .whitelist-event-summary ul { margin: 8px 0 0; padding-left: 18px; color: #475467; }
+      .whitelist-event-summary p { margin: 8px 0 0; color: #98a2b3; }
       .modal-preview { min-height: 380px; }
       .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 13px; }
       @media (max-width: 1050px) {
@@ -1017,6 +1021,15 @@
           <div class="whitelist-options" id="whitelistEventsOptions"></div>
           <div class="modal-actions"><button class="button" id="whitelistEventsCancel" type="button">Cancel</button><button class="button primary" type="submit">Add</button></div>
         </form>
+      </div>
+    </div>
+    <div class="modal-backdrop" id="whitelistViewEventsModal">
+      <div class="modal management-form-modal" role="dialog" aria-modal="true" aria-labelledby="whitelistViewEventsTitle">
+        <div class="modal-head"><h3 id="whitelistViewEventsTitle">View Events</h3><button class="modal-close" id="whitelistViewEventsClose" type="button" aria-label="Close">×</button></div>
+        <div class="management-modal-form">
+          <div class="whitelist-options" id="whitelistViewEventsList"></div>
+          <div class="modal-actions"><button class="button" id="whitelistViewEventsDone" type="button">Close</button></div>
+        </div>
       </div>
     </div>
     <div class="modal-backdrop" id="whitelistOutcomeModal">
@@ -1444,7 +1457,6 @@
       let parlayGroups;
       let parlayWhitelistItems = [];
       let whitelistDefaultOutcomes = whitelistOutcomeTypes.map((outcome) => outcome.key);
-      let editingWhitelistLeagueId = null;
       let editingWhitelistEventsId = null;
       let whitelistOutcomeMode = null;
       let whitelistOutcomeEventId = null;
@@ -1565,6 +1577,9 @@
       }
       function whitelistEventOutcomes(row, eventId) {
         return Object.hasOwn(row.outcomeOverrides, eventId) ? row.outcomeOverrides[eventId] : whitelistDefaultOutcomes;
+      }
+      function whitelistEventCandidates(row, eventId) {
+        return prematchPool.filter((entry) => entry.eventId === eventId && entry.league === row.league);
       }
       function normalizeParlayBoostOddsRules(list) {
         if (!Array.isArray(list)) return [];
@@ -2001,7 +2016,7 @@
           <td>${esc(row.league)}</td>
           <td><span class="parlay-group-status"><label class="toggle"><input type="checkbox" role="switch" data-whitelist-status="${esc(row.id)}" aria-label="${esc(row.league)} status" ${row.enabled ? "checked" : ""}><span></span></label></span></td>
           <td><div class="row-actions">
-            <button class="icon-button" type="button" data-edit-whitelist="${esc(row.id)}">Edit</button>
+            <button class="icon-button" type="button" data-view-whitelist-events="${esc(row.id)}">View Event</button>
             <button class="icon-button" type="button" data-whitelist-events="${esc(row.id)}">Edit Events (${whitelistLeagueEvents(row).length})</button>
             <button class="icon-button delete" type="button" data-delete-whitelist="${esc(row.id)}">Delete</button>
           </div></td>
@@ -2986,14 +3001,13 @@
         const query = document.getElementById("whitelistLeagueSearch").value.trim().toLowerCase();
         const options = whitelistLeagueOptions().filter((row) => `${row.id} ${row.league}`.toLowerCase().includes(query));
         document.getElementById("whitelistLeagueOptions").innerHTML = options.length ? options.map((row) => {
-          const exists = parlayWhitelistItems.some((entry) => entry.id === row.id && entry.id !== editingWhitelistLeagueId);
+          const exists = parlayWhitelistItems.some((entry) => entry.id === row.id);
           return `<label class="check-option"><input type="checkbox" data-whitelist-league="${esc(row.id)}" ${selectedWhitelistLeagueIds.has(row.id) ? "checked" : ""} ${exists ? "disabled" : ""}> ${esc(row.league)} (${esc(row.id)})${exists ? " · Already added" : ""}</label>`;
         }).join("") : '<p class="empty-row">No leagues found.</p>';
       }
-      function openWhitelistLeagueModal(row = null) {
-        editingWhitelistLeagueId = row ? row.id : null;
-        selectedWhitelistLeagueIds = new Set(row ? [row.id] : []);
-        document.getElementById("whitelistLeagueTitle").textContent = row ? "Edit Leagues" : "Add Leagues";
+      function openWhitelistLeagueModal() {
+        selectedWhitelistLeagueIds = new Set();
+        document.getElementById("whitelistLeagueTitle").textContent = "Add Leagues";
         document.getElementById("whitelistLeagueError").classList.remove("show");
         document.getElementById("whitelistLeagueSearch").value = "";
         renderWhitelistLeagueOptions();
@@ -3002,7 +3016,6 @@
       }
       function closeWhitelistLeagueModal() {
         document.getElementById("whitelistLeagueModal").classList.remove("open");
-        editingWhitelistLeagueId = null;
       }
       document.getElementById("addParlayWhitelist").addEventListener("click", () => openWhitelistLeagueModal());
       document.getElementById("whitelistLeagueSearch").addEventListener("input", renderWhitelistLeagueOptions);
@@ -3021,17 +3034,7 @@
           error.classList.add("show");
           return;
         }
-        const editing = parlayWhitelistItems.find((row) => row.id === editingWhitelistLeagueId);
-        if (editingWhitelistLeagueId && !editing) {
-          error.textContent = "This league no longer exists. Close and reopen the form.";
-          error.classList.add("show");
-          return;
-        }
-        if (editing && !selectedWhitelistLeagueIds.has(editing.id) && !confirm(`Replace ${editing.league}? Its managed events and previous selections will be removed.`)) return;
         const options = whitelistLeagueOptions();
-        if (editing && !selectedWhitelistLeagueIds.has(editing.id)) {
-          parlayWhitelistItems = parlayWhitelistItems.filter((row) => row.id !== editing.id);
-        }
         selectedWhitelistLeagueIds.forEach((id) => {
           if (parlayWhitelistItems.some((row) => row.id === id)) return;
           const league = options.find((row) => row.id === id);
@@ -3040,12 +3043,36 @@
         saveParlayWhitelist();
         closeWhitelistLeagueModal();
         renderParlayWhitelistTable();
-        notify(editing ? "WhiteList leagues updated." : "WhiteList leagues added.");
+        notify("WhiteList leagues added.");
       });
       document.getElementById("whitelistLeagueClose").addEventListener("click", closeWhitelistLeagueModal);
       document.getElementById("whitelistLeagueCancel").addEventListener("click", closeWhitelistLeagueModal);
       document.getElementById("whitelistLeagueModal").addEventListener("click", (event) => {
         if (event.target.id === "whitelistLeagueModal") closeWhitelistLeagueModal();
+      });
+      function openWhitelistViewEventsModal(row) {
+        const events = whitelistLeagueEvents(row);
+        document.getElementById("whitelistViewEventsTitle").textContent = `View Events · ${row.league}`;
+        document.getElementById("whitelistViewEventsList").innerHTML = events.length ? events.map((event) => {
+          const candidates = whitelistEventCandidates(row, event.id);
+          const selected = whitelistEventOutcomes(row, event.id);
+          const outcomes = candidates.filter((candidate) => selected.includes(candidate.id.slice(candidate.eventId.length + 1)));
+          const content = !candidates.length
+            ? "<p>Outcome data unavailable.</p>"
+            : outcomes.length
+              ? `<ul>${outcomes.map((outcome) => `<li>${esc(outcome.market)} · ${esc(outcome.outcome)}</li>`).join("")}</ul>`
+              : "<p>No outcomes selected.</p>";
+          return `<section class="whitelist-event-summary"><strong>${esc(event.event)}</strong><small>${esc(event.id)} · ${esc(formatDate(event.kickoff))}</small>${content}</section>`;
+        }).join("") : '<p class="empty-row">No events in this league.</p>';
+        document.getElementById("whitelistViewEventsModal").classList.add("open");
+      }
+      function closeWhitelistViewEventsModal() {
+        document.getElementById("whitelistViewEventsModal").classList.remove("open");
+      }
+      document.getElementById("whitelistViewEventsClose").addEventListener("click", closeWhitelistViewEventsModal);
+      document.getElementById("whitelistViewEventsDone").addEventListener("click", closeWhitelistViewEventsModal);
+      document.getElementById("whitelistViewEventsModal").addEventListener("click", (event) => {
+        if (event.target.id === "whitelistViewEventsModal") closeWhitelistViewEventsModal();
       });
       function renderWhitelistEventsTable(row) {
         const events = whitelistLeagueEvents(row);
@@ -3112,7 +3139,7 @@
         whitelistOutcomeMode = mode;
         whitelistOutcomeEventId = eventId;
         const selected = mode === "default" ? whitelistDefaultOutcomes : whitelistEventOutcomes(row, eventId);
-        const candidates = mode === "default" ? [] : prematchPool.filter((entry) => entry.eventId === eventId && entry.league === row.league);
+        const candidates = mode === "default" ? [] : whitelistEventCandidates(row, eventId);
         document.getElementById("whitelistOutcomeTitle").textContent = mode === "default" ? "Set Outcome Default" : mode === "view" ? "View Outcome" : "Edit Outcome";
         document.getElementById("whitelistOutcomeHelp").textContent = mode === "default"
           ? "Saving applies these outcomes to all existing events and future events, replacing event-specific settings."
@@ -3177,14 +3204,14 @@
         }
       });
       document.getElementById("parlayWhitelistBody").addEventListener("click", (event) => {
-        const edit = event.target.closest("[data-edit-whitelist]");
+        const view = event.target.closest("[data-view-whitelist-events]");
         const events = event.target.closest("[data-whitelist-events]");
         const remove = event.target.closest("[data-delete-whitelist]");
-        const id = edit?.dataset.editWhitelist || events?.dataset.whitelistEvents || remove?.dataset.deleteWhitelist;
+        const id = view?.dataset.viewWhitelistEvents || events?.dataset.whitelistEvents || remove?.dataset.deleteWhitelist;
         if (!id) return;
         const row = parlayWhitelistItems.find((entry) => entry.id === id);
         if (!row) return;
-        if (edit) openWhitelistLeagueModal(row);
+        if (view) openWhitelistViewEventsModal(row);
         else if (events) openWhitelistEventsPage(row);
         else if (confirm(`Delete ${row.league} from the WhiteList? Its managed events and previous selections will also be removed.`)) {
           parlayWhitelistItems = parlayWhitelistItems.filter((entry) => entry.id !== id);
