@@ -938,7 +938,7 @@
             </div>
             <div class="field">
               <label class="required" for="popupSettingLevel">Level</label>
-              <input class="input" id="popupSettingLevel" placeholder="Enter level" required>
+              <input class="input" id="popupSettingLevel" type="number" step="1" value="0" required>
             </div>
             <div class="field">
               <label for="popupSettingFrequency">Frequency(Days)</label>
@@ -999,7 +999,7 @@
           id: `popup-default-${String(index + 1).padStart(2, "0")}`,
           name: popupLayout,
           popupLayout,
-          level: "All",
+          level: defaultPopupLayouts.length - index,
           isCarousel: false,
           frequencyDays: 0,
           status: true,
@@ -1013,6 +1013,12 @@
       let editingPopupSettingId = null;
       let configuredPopupSettingId = null;
       let draggedPopupSettingId = null;
+      function sortPopupSettings(settings) {
+        return settings
+          .map((row, index) => ({ row, index }))
+          .sort((a, b) => Number(b.row.level) - Number(a.row.level) || a.index - b.index)
+          .map(({ row }) => row);
+      }
       try {
         const storedPopupSettings = localStorage.getItem(POPUP_SETTINGS_STORAGE_KEY);
         const savedPopupSettings = storedPopupSettings === null ? null : JSON.parse(storedPopupSettings);
@@ -1024,7 +1030,20 @@
           popupSettings = defaultPopupSettings;
           localStorage.setItem(POPUP_SETTINGS_STORAGE_KEY, JSON.stringify(popupSettings));
         } else {
-          popupSettings = savedPopupSettings;
+          popupSettings = savedPopupSettings.map((row) => {
+            const defaultLevel = defaultPopupSettings.find((defaultRow) => defaultRow.id === row.id)?.level ?? 0;
+            const parsedLevel = Number(row.level);
+            return {
+              ...row,
+              level: row.level !== "" && row.level !== null && Number.isFinite(parsedLevel)
+                ? parsedLevel
+                : defaultLevel,
+            };
+          });
+          popupSettings = sortPopupSettings(popupSettings);
+          if (JSON.stringify(popupSettings) !== JSON.stringify(savedPopupSettings)) {
+            localStorage.setItem(POPUP_SETTINGS_STORAGE_KEY, JSON.stringify(popupSettings));
+          }
         }
         if (!defaultsSeeded) localStorage.setItem(POPUP_SETTINGS_DEFAULTS_SEEDED_KEY, "true");
       } catch (error) {
@@ -1505,6 +1524,7 @@
       }
       function renderPopupSettings() {
         const body = document.getElementById("popupSettingBody");
+        popupSettings = sortPopupSettings(popupSettings);
         document.getElementById("popupSettingResult").textContent = `Showing ${popupSettings.length} records`;
         if (!popupSettings.length) {
           body.innerHTML = '<tr><td class="empty-row" colspan="12">No Popup Setting records yet. Add one to start.</td></tr>';
@@ -1518,7 +1538,7 @@
           <td>${esc(row.name)}</td>
           <td>${esc(row.popupLayout)}</td>
           <td>${esc(row.level)}</td>
-          <td>${row.isCarousel ? "Yes" : "No"}</td>
+          <td><label class="toggle"><input type="checkbox" role="switch" data-popup-carousel="${esc(row.id)}" aria-label="${esc(row.name)} IsCarousel" ${row.isCarousel ? "checked" : ""}><span></span></label></td>
           <td>${esc(row.frequencyDays)}</td>
           <td><label class="toggle"><input type="checkbox" role="switch" data-popup-status="${esc(row.id)}" aria-label="${esc(row.name)} status" ${row.status ? "checked" : ""}><span></span></label></td>
           <td>${esc(row.createdAt || "—")}</td>
@@ -1542,8 +1562,8 @@
         form.reset();
         document.getElementById("popupSettingModalTitle").textContent = row ? "Edit Popup Setting" : "Add Popup Setting";
         document.getElementById("popupSettingName").value = row?.name || "";
-        document.getElementById("popupSettingLayout").value = row?.popupLayout || "";
-        document.getElementById("popupSettingLevel").value = row?.level || "";
+        document.getElementById("popupSettingLayout").value = row?.popupLayout || defaultPopupLayouts[0];
+        document.getElementById("popupSettingLevel").value = row?.level ?? "0";
         document.getElementById("popupSettingFrequency").value = row?.frequencyDays ?? "0";
         document.getElementById("popupSettingCarousel").checked = row?.isCarousel === true;
         document.getElementById("popupSettingStatus").checked = row ? row.status !== false : true;
@@ -1561,13 +1581,20 @@
         event.preventDefault();
         const name = document.getElementById("popupSettingName").value.trim();
         const popupLayout = document.getElementById("popupSettingLayout").value.trim();
-        const level = document.getElementById("popupSettingLevel").value.trim();
+        const levelValue = document.getElementById("popupSettingLevel").value.trim();
+        const level = Number(levelValue);
         const frequencyDays = Number(document.getElementById("popupSettingFrequency").value);
         const error = document.getElementById("popupSettingFormError");
         error.classList.remove("show");
-        if (!name || !popupLayout || !level) {
+        if (!name || !popupLayout || levelValue === "") {
           error.textContent = "Name, Popup Layout and Level are required.";
           error.classList.add("show");
+          return;
+        }
+        if (!Number.isInteger(level)) {
+          error.textContent = "Level must be a whole number.";
+          error.classList.add("show");
+          document.getElementById("popupSettingLevel").focus();
           return;
         }
         if (!Number.isInteger(frequencyDays) || frequencyDays < 0) {
@@ -1670,27 +1697,39 @@
         const next = popupSettings.slice();
         const [moved] = next.splice(from, 1);
         next.splice(destination, 0, moved);
-        if (!persistPopupSettings(next)) return;
+        const now = new Date().toLocaleString();
+        const ranked = next.map((row, index) => ({
+          ...row,
+          level: next.length - index,
+          updatedAt: now,
+          updatedBy: "Admin",
+        }));
+        if (!persistPopupSettings(ranked)) return;
         renderPopupSettings();
-        notify("Popup Setting order updated.");
+        notify("Popup Setting order and levels updated.");
       });
       document.getElementById("popupSettingBody").addEventListener("dragend", () => {
         document.querySelectorAll(".popup-setting-row.dragging").forEach((row) => row.classList.remove("dragging"));
         draggedPopupSettingId = null;
       });
       document.getElementById("popupSettingBody").addEventListener("change", (event) => {
-        const toggle = event.target.closest("[data-popup-status]");
+        const statusToggle = event.target.closest("[data-popup-status]");
+        const carouselToggle = event.target.closest("[data-popup-carousel]");
+        const toggle = statusToggle || carouselToggle;
         if (!toggle) return;
-        const row = popupSettings.find((item) => item.id === toggle.dataset.popupStatus);
+        const property = statusToggle ? "status" : "isCarousel";
+        const id = statusToggle ? statusToggle.dataset.popupStatus : carouselToggle.dataset.popupCarousel;
+        const row = popupSettings.find((item) => item.id === id);
         if (!row) return;
         const now = new Date().toLocaleString();
         const next = popupSettings.map((item) => item.id === row.id
-          ? { ...item, status: toggle.checked, updatedAt: now, updatedBy: "Admin" }
+          ? { ...item, [property]: toggle.checked, updatedAt: now, updatedBy: "Admin" }
           : item
         );
         if (persistPopupSettings(next)) {
           renderPopupSettings();
-          notify(toggle.checked ? "Popup Setting enabled." : "Popup Setting disabled.");
+          const label = property === "status" ? "Popup Setting" : "IsCarousel";
+          notify(`${label} ${toggle.checked ? "enabled" : "disabled"}.`);
         } else {
           renderPopupSettings();
         }
