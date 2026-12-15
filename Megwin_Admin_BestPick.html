@@ -893,7 +893,7 @@
       <div id="sportManagementView" hidden>
         <div class="page-heading">
           <div>
-            <p class="crumb" id="sportManagementCrumb">Content　/　Sport Management　/　Parlay group</p>
+            <p class="crumb" id="sportManagementCrumb">Content　/　Sport Config　/　Parlay group</p>
             <h1 id="sportManagementTitle">Parlay group</h1>
             <p class="page-subtitle" id="sportManagementSubtitle">Maintain parlay groups used by Best Picks.</p>
           </div>
@@ -1906,7 +1906,7 @@
           children: [
             { title: "Sport HomePage" },
             {
-              title: "Sport Management",
+              title: "Sport Config",
               children: [
                 { title: "Parlay group" },
                 { title: "Parlay Boost WhiteList" },
@@ -2086,10 +2086,10 @@
         const pageTitle = isParlayGroup ? "Parlay group" : isWhitelist ? "Parlay Boost WhiteList" : isWhitelistEvents ? `Events · ${league ? league.league : "WhiteList"}` : "Parlay Boost Odds";
         document.getElementById("sportManagementTitle").textContent = pageTitle;
         document.getElementById("sportManagementCrumb").textContent = isParlayGroup
-          ? "Content　/　Sport Management　/　Parlay group"
+          ? "Content　/　Sport Config　/　Parlay group"
           : isWhitelist || isWhitelistEvents
-            ? "Content　/　Sport Management　/　Parlay Boost WhiteList"
-            : "Content　/　Sport Management　/　Parlay Boost Odds";
+            ? "Content　/　Sport Config　/　Parlay Boost WhiteList"
+            : "Content　/　Sport Config　/　Parlay Boost Odds";
         document.getElementById("sportManagementSubtitle").textContent = isParlayGroup
           ? "Maintain parlay groups used by Best Picks."
           : isWhitelist
