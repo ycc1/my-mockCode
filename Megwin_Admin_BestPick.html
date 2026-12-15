@@ -976,8 +976,11 @@
         </section>
         <section class="card sport-mgmt-panel" id="parlayBoostOddsPanel" hidden>
           <div class="table-tools">
-            <span class="result-label" id="parlayBoostOddsResult">Showing 0 records</span>
-            <button class="button primary" id="addParlayBoostOdds" type="button">＋ Add</button>
+            <div><span class="result-label" id="parlayBoostOddsResult">Showing 0 records</span> <span class="result-label" id="parlayBoostMinimumOddsDisplay"></span></div>
+            <div class="sport-mgmt-toolbar-actions">
+              <button class="button primary" id="addParlayBoostOdds" type="button">＋ Add</button>
+              <button class="button" id="setParlayBoostMinimumOdds" type="button">Set Minimum Odds</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table style="min-width: 900px;">
@@ -986,7 +989,6 @@
                   <th style="width:70px">Sort</th>
                   <th style="width:140px">Parlay Count</th>
                   <th style="width:180px">Boost Percentage</th>
-                  <th style="width:140px">Minimum Odds</th>
                   <th>Maximum Win Amount</th>
                   <th style="width:110px">Status</th>
                   <th style="width:120px">Action</th>
@@ -1088,14 +1090,6 @@
               <input class="input" id="parlayBoostOddsModalCount" type="text" placeholder="Please enter" required>
             </div>
             <div class="field">
-              <label class="required" for="parlayBoostOddsModalMinimum">Minimum Odds</label>
-              <input class="input" id="parlayBoostOddsModalMinimum" type="text" inputmode="decimal" placeholder="Please enter" required>
-            </div>
-            <div class="field">
-              <label class="required" for="parlayBoostOddsModalPercent">Boost Percentage</label>
-              <input class="input" id="parlayBoostOddsModalPercent" type="text" inputmode="decimal" placeholder="Please enter" required>
-            </div>
-            <div class="field">
               <label class="required" for="parlayBoostOddsModalMaxWin">Maximum Win Amount</label>
               <input class="input" id="parlayBoostOddsModalMaxWin" type="text" placeholder="Please enter" required>
             </div>
@@ -1118,6 +1112,23 @@
             <button class="button" id="parlayBoostOddsModalCancel" type="button">Cancel</button>
             <button class="button primary" type="submit">Save</button>
           </div>
+        </form>
+      </div>
+    </div>
+    <div class="modal-backdrop" id="parlayBoostMinimumOddsModal">
+      <div class="modal management-form-modal" role="dialog" aria-modal="true" aria-labelledby="parlayBoostMinimumOddsTitle">
+        <div class="modal-head">
+          <h3 id="parlayBoostMinimumOddsTitle">Set Minimum Odds</h3>
+          <button class="modal-close" id="parlayBoostMinimumOddsClose" type="button" aria-label="Close">×</button>
+        </div>
+        <form class="management-modal-form" id="parlayBoostMinimumOddsForm" novalidate>
+          <div class="form-error" id="parlayBoostMinimumOddsError" role="alert"></div>
+          <div class="field">
+            <label class="required" for="parlayBoostMinimumOddsInput">Minimum Odds</label>
+            <input class="input" id="parlayBoostMinimumOddsInput" type="text" inputmode="decimal" required>
+            <small>This value applies to all Parlay Boost Odds rules.</small>
+          </div>
+          <div class="modal-actions"><button class="button" id="parlayBoostMinimumOddsCancel" type="button">Cancel</button><button class="button primary" type="submit">Save</button></div>
         </form>
       </div>
     </div>
@@ -1204,6 +1215,7 @@
       const PARLAY_GROUP_STORAGE_KEY = "megwin_parlay_group_setting_v1";
       const PARLAY_WHITELIST_STORAGE_KEY = "megwin_parlay_boost_whitelist_v1";
       const PARLAY_BOOST_ODDS_STORAGE_KEY = "megwin_parlay_boost_odds_v1";
+      const PARLAY_BOOST_MINIMUM_ODDS_STORAGE_KEY = "megwin_parlay_boost_minimum_odds_v1";
       const SYNC_CHANNEL = "megwin-best-pick-sync-v1";
       let bestPickSync;
       try {
@@ -1462,6 +1474,7 @@
       let whitelistOutcomeEventId = null;
       let selectedWhitelistLeagueIds = new Set();
       let parlayBoostOddsRules = [];
+      let parlayBoostMinimumOdds = null;
       let sportManagementTab = "parlay-group";
       let draggedParlayGroupId = null;
       let draggedParlayBoostOddsId = null;
@@ -1598,7 +1611,13 @@
           .map((row, index) => ({ ...row, sort: index + 1 }));
       }
       function saveParlayBoostOddsRules() {
+        if (parlayBoostMinimumOdds !== null && localStorage.getItem(PARLAY_BOOST_MINIMUM_ODDS_STORAGE_KEY) === null) {
+          localStorage.setItem(PARLAY_BOOST_MINIMUM_ODDS_STORAGE_KEY, parlayBoostMinimumOdds);
+        }
         localStorage.setItem(PARLAY_BOOST_ODDS_STORAGE_KEY, JSON.stringify(parlayBoostOddsRules));
+      }
+      function isValidParlayBoostMinimumOdds(value) {
+        return /^\d+(?:\.\d+)?$/.test(value) && Number.isFinite(Number(value)) && Number(value) > 1;
       }
       function normalizeParlayGroups(list) {
         const normalized = Array.isArray(list)
@@ -1649,6 +1668,17 @@
       }
       if (!parlayBoostOddsRules.length) {
         parlayBoostOddsRules = normalizeParlayBoostOddsRules(defaultParlayBoostOddsRules);
+      }
+      const savedMinimumOdds = localStorage.getItem(PARLAY_BOOST_MINIMUM_ODDS_STORAGE_KEY);
+      if (savedMinimumOdds !== null) {
+        if (isValidParlayBoostMinimumOdds(savedMinimumOdds)) parlayBoostMinimumOdds = savedMinimumOdds;
+        else console.error("Invalid global Parlay Boost Minimum Odds in local storage.");
+      } else {
+        const previousMinimumOdds = parlayBoostOddsRules.map((row) => row.minimumOdds);
+        const values = new Set(previousMinimumOdds.map(Number));
+        if (previousMinimumOdds.every(isValidParlayBoostMinimumOdds) && values.size === 1) {
+          parlayBoostMinimumOdds = previousMinimumOdds[0];
+        }
       }
       function sortedParlayGroups() {
         return [...parlayGroups].sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
@@ -2025,15 +2055,17 @@
       function renderParlayBoostOddsTable() {
         const body = document.getElementById("parlayBoostOddsBody");
         document.getElementById("parlayBoostOddsResult").textContent = `Showing ${parlayBoostOddsRules.length} records`;
+        document.getElementById("parlayBoostMinimumOddsDisplay").textContent = parlayBoostMinimumOdds === null
+          ? "· Minimum Odds: Not configured (previous values differ or are invalid)"
+          : `· Minimum Odds: ${parlayBoostMinimumOdds}`;
         if (!parlayBoostOddsRules.length) {
-          body.innerHTML = '<tr><td class="empty-row" colspan="7">No Parlay Boost Odds rules yet. Add one to start.</td></tr>';
+          body.innerHTML = '<tr><td class="empty-row" colspan="6">No Parlay Boost Odds rules yet. Add one to start.</td></tr>';
           return;
         }
         body.innerHTML = [...parlayBoostOddsRules].sort((a, b) => a.sort - b.sort).map((row) => `<tr data-odds-rule-id="${esc(row.id)}">
           <td class="order-cell"><span class="drag-cell odds-drag-handle" draggable="true" data-odds-rule-drag title="Drag to reorder" aria-label="Drag to reorder">⠿</span> ${row.sort}</td>
           <td>${esc(row.parlayCount)}</td>
-          <td>${esc(row.boostPercent)}</td>
-          <td>${esc(row.minimumOdds || "—")}</td>
+          <td>${esc(row.boostPercent || "—")}</td>
           <td>${esc(row.maxWinAmount)}</td>
           <td><span class="status-control">
             <label class="toggle">
@@ -3275,6 +3307,40 @@
         text.textContent = enabled ? "Enabled" : "Disabled";
         text.classList.toggle("enabled", enabled);
       }
+      function closeParlayBoostMinimumOddsModal() {
+        document.getElementById("parlayBoostMinimumOddsModal").classList.remove("open");
+      }
+      document.getElementById("setParlayBoostMinimumOdds").addEventListener("click", () => {
+        const input = document.getElementById("parlayBoostMinimumOddsInput");
+        const error = document.getElementById("parlayBoostMinimumOddsError");
+        input.value = parlayBoostMinimumOdds === null ? "" : parlayBoostMinimumOdds;
+        error.classList.toggle("show", parlayBoostMinimumOdds === null);
+        error.textContent = parlayBoostMinimumOdds === null ? "Previous Minimum Odds values differ or are invalid. Please set one global value." : "";
+        document.getElementById("parlayBoostMinimumOddsModal").classList.add("open");
+        input.focus();
+      });
+      document.getElementById("parlayBoostMinimumOddsForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const input = document.getElementById("parlayBoostMinimumOddsInput");
+        const value = input.value.trim();
+        const error = document.getElementById("parlayBoostMinimumOddsError");
+        if (!isValidParlayBoostMinimumOdds(value)) {
+          error.textContent = "Enter a valid decimal odds value greater than 1.";
+          error.classList.add("show");
+          input.focus();
+          return;
+        }
+        localStorage.setItem(PARLAY_BOOST_MINIMUM_ODDS_STORAGE_KEY, value);
+        parlayBoostMinimumOdds = value;
+        closeParlayBoostMinimumOddsModal();
+        renderParlayBoostOddsTable();
+        notify("Global Minimum Odds updated.");
+      });
+      document.getElementById("parlayBoostMinimumOddsClose").addEventListener("click", closeParlayBoostMinimumOddsModal);
+      document.getElementById("parlayBoostMinimumOddsCancel").addEventListener("click", closeParlayBoostMinimumOddsModal);
+      document.getElementById("parlayBoostMinimumOddsModal").addEventListener("click", (event) => {
+        if (event.target.id === "parlayBoostMinimumOddsModal") closeParlayBoostMinimumOddsModal();
+      });
       function openParlayBoostOddsModal(row = null) {
         editingParlayBoostOddsId = row ? row.id : null;
         const form = document.getElementById("parlayBoostOddsForm");
@@ -3282,8 +3348,6 @@
         document.getElementById("parlayBoostOddsFormError").classList.remove("show");
         document.getElementById("parlayBoostOddsModalTitle").textContent = row ? "Edit Parlay Boost Odds" : "Add Parlay Boost Odds";
         document.getElementById("parlayBoostOddsModalCount").value = row ? row.parlayCount : "";
-        document.getElementById("parlayBoostOddsModalMinimum").value = row ? row.minimumOdds : "1.2";
-        document.getElementById("parlayBoostOddsModalPercent").value = row ? row.boostPercent : "";
         document.getElementById("parlayBoostOddsModalMaxWin").value = row ? row.maxWinAmount : "";
         document.getElementById("parlayBoostOddsModalSort").value = row ? row.sort : parlayBoostOddsRules.length + 1;
         document.getElementById("parlayBoostOddsModalStatus").checked = row ? row.enabled : true;
@@ -3300,8 +3364,6 @@
       document.getElementById("parlayBoostOddsForm").addEventListener("submit", (event) => {
         event.preventDefault();
         const countValue = document.getElementById("parlayBoostOddsModalCount").value.trim();
-        const minimumOddsValue = document.getElementById("parlayBoostOddsModalMinimum").value.trim();
-        const boostPercentValue = document.getElementById("parlayBoostOddsModalPercent").value.trim();
         const maxWinAmountValue = document.getElementById("parlayBoostOddsModalMaxWin").value.trim();
         const sortValue = Number(document.getElementById("parlayBoostOddsModalSort").value);
         const editingRule = parlayBoostOddsRules.find((row) => row.id === editingParlayBoostOddsId);
@@ -3319,18 +3381,6 @@
           document.getElementById("parlayBoostOddsModalCount").focus();
           return;
         }
-        if (!minimumOddsValue && (!editingRule || editingRule.minimumOdds)) {
-          error.textContent = "Minimum Odds is required.";
-          error.classList.add("show");
-          document.getElementById("parlayBoostOddsModalMinimum").focus();
-          return;
-        }
-        if (!boostPercentValue) {
-          error.textContent = "Boost Percentage is required.";
-          error.classList.add("show");
-          document.getElementById("parlayBoostOddsModalPercent").focus();
-          return;
-        }
         if (!maxWinAmountValue) {
           error.textContent = "Maximum Win Amount is required.";
           error.classList.add("show");
@@ -3343,17 +3393,15 @@
           document.getElementById("parlayBoostOddsModalSort").focus();
           return;
         }
-        const normalizedPercent = /%$/.test(boostPercentValue) ? boostPercentValue : `${boostPercentValue}%`;
         if (editingParlayBoostOddsId && !editingRule) {
           error.textContent = "This Parlay Boost Odds rule no longer exists. Close and reopen the form.";
           error.classList.add("show");
           return;
         }
         const savedRule = {
+          ...editingRule,
           id: editingRule ? editingRule.id : `odds-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
           parlayCount: countValue,
-          boostPercent: normalizedPercent,
-          minimumOdds: minimumOddsValue,
           maxWinAmount: maxWinAmountValue,
           sort: sortValue,
           enabled: document.getElementById("parlayBoostOddsModalStatus").checked,
