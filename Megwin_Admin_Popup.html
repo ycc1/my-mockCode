@@ -282,6 +282,9 @@
       .popup-setting-row.dragging { opacity: .45; }
       .popup-reorder-cell { width: 34px; padding-right: 0; text-align: center; }
       .popup-drag-grip { display: inline-block; color: #98a2b3; cursor: grab; user-select: none; }
+      .popup-banner-cell { display: flex; align-items: center; gap: 7px; min-width: 150px; }
+      .popup-banner-cell img { width: 48px; height: 30px; flex: none; border: 1px solid var(--line); border-radius: 3px; background: #f8fafc; object-fit: contain; }
+      .popup-banner-cell span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .candidate-choice { display: block; width: 100%; margin: 6px 0; padding: 10px; border: 1px solid #e4e7ec; border-radius: 4px; background: #fff; color: #344054; text-align: left; }
       .candidate-choice:hover, .candidate-choice.selected { border-color: var(--blue-dark); color: var(--blue-dark); }
       .candidate-choice .event-meta { display: block; margin-top: 4px; color: #98a2b3; font-size: 11px; }
@@ -838,7 +841,7 @@
             </div>
             <div class="table-wrap">
               <table style="min-width: 1180px;">
-                <thead>
+                <thead id="popupSettingHead">
                   <tr>
                     <th aria-label="Reorder"></th>
                     <th>Id</th>
@@ -899,6 +902,33 @@
             </section>
           </form>
         </div>
+        <div id="popupBannerConfigPage" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="crumb" id="popupBannerConfigCrumb">System Management　/　Popup Setting　/　Edit Configuration</p>
+              <h1 id="popupBannerConfigHeading">Edit Configuration</h1>
+              <p class="page-subtitle">Manage banners shown in this popup.</p>
+            </div>
+            <button class="button" id="popupBannerConfigBack" type="button">← Back to Popup Setting</button>
+          </div>
+          <section class="card">
+            <div class="table-tools">
+              <span class="result-label" id="popupBannerConfigResult">Showing 0 records</span>
+              <button class="button primary" id="addPopupBanner" type="button">＋ Add Banner</button>
+            </div>
+            <div class="table-wrap">
+              <table style="min-width: 1180px;">
+                <thead>
+                  <tr>
+                    <th>Banner 暗色</th><th>Banner 亮色</th><th>排序</th><th>状态</th>
+                    <th>展示日期(起)</th><th>展示日期(讫)</th><th>Create at</th><th>Update at</th><th>Update</th><th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="popupBannerConfigBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
       </section>
     </main>
 
@@ -920,43 +950,69 @@
         <form class="management-modal-form" id="popupSettingForm" novalidate>
           <div class="form-error" id="popupSettingFormError" role="alert"></div>
           <div class="form-grid">
-            <div class="field full">
+            <div class="field full" id="popupSettingNameField">
               <label class="required" for="popupSettingName">Name</label>
               <input class="input" id="popupSettingName" required>
             </div>
-            <div class="field full">
+            <div class="field full" id="popupSettingLayoutField">
               <label class="required" for="popupSettingLayout">Popup Layout</label>
               <select class="select" id="popupSettingLayout" required>
                 <option value="注册及登入">注册及登入</option>
                 <option value="站内广告弹框">站内广告弹框</option>
                 <option value="中奖框">中奖框</option>
                 <option value="功能框(Deposit, Chat)">功能框(Deposit, Chat)</option>
-                <option value="信息框(错误信息、确认信息)">信息框(错误信息、确认信息)</option>
+                <option value="一般信息框(错误信息、确认信息)">一般信息框(错误信息、确认信息)</option>
                 <option value="站内信">站内信</option>
                 <option value="悬浮球">悬浮球</option>
               </select>
             </div>
-            <div class="field">
+            <div class="field" id="popupSettingLevelField">
               <label class="required" for="popupSettingLevel">Level</label>
               <input class="input" id="popupSettingLevel" type="number" step="1" value="0" required>
             </div>
-            <div class="field">
+            <div class="field" id="popupSettingFrequencyField">
               <label for="popupSettingFrequency">Frequency(Days)</label>
               <input class="input" id="popupSettingFrequency" type="number" min="0" step="1" value="0" required>
             </div>
-            <div class="field">
+            <div class="field" id="popupSettingCarouselField">
               <label for="popupSettingCarousel">IsCarousel</label>
               <label class="toggle">
                 <input id="popupSettingCarousel" type="checkbox" role="switch" aria-label="IsCarousel">
                 <span></span>
               </label>
             </div>
-            <div class="field">
+            <div class="field" id="popupSettingStatusField">
               <label for="popupSettingStatus">Status</label>
               <label class="toggle">
                 <input id="popupSettingStatus" type="checkbox" role="switch" aria-label="Status" checked>
                 <span></span>
               </label>
+            </div>
+            <div class="field full" id="popupSettingBannerFields" hidden>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="popupSettingBannerDark">Banner 暗色</label>
+                  <input class="input" id="popupSettingBannerDark" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif">
+                  <small id="popupSettingBannerDarkName">No file uploaded</small>
+                </div>
+                <div class="field">
+                  <label for="popupSettingBannerLight">Banner 亮色</label>
+                  <input class="input" id="popupSettingBannerLight" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif">
+                  <small id="popupSettingBannerLightName">No file uploaded</small>
+                </div>
+                <div class="field">
+                  <label class="required" for="popupSettingSortOrder">排序</label>
+                  <input class="input" id="popupSettingSortOrder" type="number" min="1" step="1" value="1" required>
+                </div>
+                <div class="field">
+                  <label for="popupSettingStartDate">展示日期(起)</label>
+                  <input class="input" id="popupSettingStartDate" type="date">
+                </div>
+                <div class="field">
+                  <label for="popupSettingEndDate">展示日期(讫)</label>
+                  <input class="input" id="popupSettingEndDate" type="date">
+                </div>
+              </div>
             </div>
           </div>
           <div class="modal-actions">
@@ -989,10 +1045,12 @@
         "站内广告弹框",
         "中奖框",
         "功能框(Deposit, Chat)",
-        "信息框(错误信息、确认信息)",
+        "一般信息框(错误信息、确认信息)",
         "站内信",
         "悬浮球",
       ];
+      const previousInfoPopupLayout = "信息框(错误信息、确认信息)";
+      const generalInfoPopupLayout = "一般信息框(错误信息、确认信息)";
       const defaultPopupSettings = defaultPopupLayouts.map((popupLayout, index) => {
         const timestamp = new Date().toLocaleString();
         return {
@@ -1007,10 +1065,13 @@
           updatedAt: timestamp,
           updatedBy: "System",
           config: { title: "", body: "", imageUrl: "", buttonText: "", buttonLink: "" },
+          ...(popupLayout === "站内广告弹框" || popupLayout === "注册及登入" ? { popupBanners: [] } : {}),
         };
       });
       let popupSettings = [];
       let editingPopupSettingId = null;
+      let editingPopupBannerId = null;
+      let popupSettingModalMode = "setting";
       let configuredPopupSettingId = null;
       let draggedPopupSettingId = null;
       function sortPopupSettings(settings) {
@@ -1033,11 +1094,36 @@
           popupSettings = savedPopupSettings.map((row) => {
             const defaultLevel = defaultPopupSettings.find((defaultRow) => defaultRow.id === row.id)?.level ?? 0;
             const parsedLevel = Number(row.level);
+            const popupLayout = row.popupLayout === previousInfoPopupLayout ? generalInfoPopupLayout : row.popupLayout;
+            const name = row.name === previousInfoPopupLayout ? generalInfoPopupLayout : row.name;
+            const legacyBannerItems = popupLayout === "站内广告弹框" && (row.bannerDark || row.bannerLight)
+              ? [{
+                  id: `${row.id}-banner`,
+                  bannerDark: row.bannerDark || null,
+                  bannerLight: row.bannerLight || null,
+                  sortOrder: Number.isInteger(Number(row.sortOrder)) && Number(row.sortOrder) > 0 ? Number(row.sortOrder) : 1,
+                  status: true,
+                  startDate: row.startDate || "",
+                  endDate: row.endDate || "",
+                  createdAt: row.createdAt || "",
+                  updatedAt: row.updatedAt || "",
+                  updatedBy: row.updatedBy || "System",
+                }]
+              : [];
             return {
               ...row,
+              name,
+              popupLayout,
               level: row.level !== "" && row.level !== null && Number.isFinite(parsedLevel)
                 ? parsedLevel
                 : defaultLevel,
+              ...(popupLayout === "站内广告弹框" || popupLayout === "注册及登入"
+                ? {
+                    popupBanners: Array.isArray(row.popupBanners)
+                      ? row.popupBanners
+                      : Array.isArray(row.registrationBanners) ? row.registrationBanners : legacyBannerItems,
+                  }
+                : {}),
             };
           });
           popupSettings = sortPopupSettings(popupSettings);
@@ -1519,8 +1605,16 @@
         document.title = "Megwin | Popup Setting";
         document.getElementById("popupSettingListPage").hidden = false;
         document.getElementById("popupSettingConfigPage").hidden = true;
+        document.getElementById("popupBannerConfigPage").hidden = true;
         document.querySelector("#adminTabs .admin-tab span").textContent = "Popup Setting";
         renderPopupSettings();
+      }
+      function renderPopupBannerCell(banner) {
+        if (!banner?.name) return "—";
+        const image = typeof banner.dataUrl === "string" && /^data:image\/(?:png|jpeg|gif|webp|avif);/i.test(banner.dataUrl)
+          ? `<img src="${esc(banner.dataUrl)}" alt="">`
+          : "";
+        return `<div class="popup-banner-cell">${image}<span title="${esc(banner.name)}">${esc(banner.name)}</span></div>`;
       }
       function renderPopupSettings() {
         const body = document.getElementById("popupSettingBody");
@@ -1530,8 +1624,13 @@
           body.innerHTML = '<tr><td class="empty-row" colspan="12">No Popup Setting records yet. Add one to start.</td></tr>';
           return;
         }
+        document.getElementById("popupSettingHead").innerHTML = `<tr>
+          <th aria-label="Reorder"></th><th>Id</th><th>Name</th><th>Popup Layout</th><th>Level</th>
+          <th>IsCarousel</th><th>Frequency(Days)</th><th>Status</th><th>Create at</th><th>Update at</th>
+          <th>Update</th><th>Action</th>
+        </tr>`;
         body.innerHTML = popupSettings.map((row) => {
-          const hasConfiguration = !["注册及登入", "站内信", "悬浮球"].includes(row.popupLayout);
+          const hasConfiguration = !["站内信", "悬浮球"].includes(row.popupLayout);
           return `<tr class="popup-setting-row" draggable="true" data-popup-setting-id="${esc(row.id)}">
           <td class="popup-reorder-cell"><span class="popup-drag-grip" title="Drag to reorder" aria-label="Drag to reorder">⠿</span></td>
           <td>${esc(row.id)}</td>
@@ -1552,11 +1651,62 @@
         </tr>`;
         }).join("");
       }
+      function renderPopupBannerConfig() {
+        const parent = popupSettings.find((row) => row.id === configuredPopupSettingId);
+        if (!parent) {
+          notify("This Popup Setting no longer exists.");
+          closePopupConfiguration();
+          return;
+        }
+        const banners = (parent.popupBanners || [])
+          .map((banner, index) => ({ banner, index }))
+          .sort((a, b) => a.banner.sortOrder - b.banner.sortOrder || a.index - b.index)
+          .map(({ banner }) => banner);
+        document.getElementById("popupBannerConfigResult").textContent = `Showing ${banners.length} records`;
+        document.getElementById("popupBannerConfigHeading").textContent = `Edit Configuration · ${parent.name}`;
+        document.getElementById("popupBannerConfigCrumb").textContent =
+          `System Management　/　Popup Setting　/　${parent.name}　/　Edit Configuration`;
+        document.getElementById("popupBannerConfigBody").innerHTML = banners.length
+          ? banners.map((banner) => `<tr data-popup-banner-id="${esc(banner.id)}">
+              <td>${renderPopupBannerCell(banner.bannerDark)}</td>
+              <td>${renderPopupBannerCell(banner.bannerLight)}</td>
+              <td>${esc(banner.sortOrder)}</td>
+              <td><label class="toggle"><input type="checkbox" role="switch" data-popup-banner-status="${esc(banner.id)}" aria-label="Banner ${esc(banner.sortOrder)} status" ${banner.status ? "checked" : ""}><span></span></label></td>
+              <td>${esc(banner.startDate || "—")}</td>
+              <td>${esc(banner.endDate || "—")}</td>
+              <td>${esc(banner.createdAt || "—")}</td>
+              <td>${esc(banner.updatedAt || "—")}</td>
+              <td>${esc(banner.updatedBy || "—")}</td>
+              <td><div class="row-actions">
+                <button class="icon-button" type="button" data-popup-banner-edit="${esc(banner.id)}">Edit</button>
+                <button class="icon-button delete" type="button" data-popup-banner-delete="${esc(banner.id)}">Del</button>
+              </div></td>
+            </tr>`).join("")
+          : '<tr><td class="empty-row" colspan="10">No banners yet. Add one to start.</td></tr>';
+      }
       function closePopupSettingModal() {
         document.getElementById("popupSettingModal").classList.remove("open");
         editingPopupSettingId = null;
+        editingPopupBannerId = null;
+        popupSettingModalMode = "setting";
+      }
+      function syncPopupSettingFormMode() {
+        const isPopupBanner = popupSettingModalMode === "popupBanner";
+        document.getElementById("popupSettingNameField").hidden = isPopupBanner;
+        document.getElementById("popupSettingName").required = !isPopupBanner;
+        document.getElementById("popupSettingLayoutField").hidden = isPopupBanner;
+        document.getElementById("popupSettingLayout").disabled = isPopupBanner;
+        document.getElementById("popupSettingLevelField").hidden = isPopupBanner;
+        document.getElementById("popupSettingLevel").required = !isPopupBanner;
+        document.getElementById("popupSettingFrequencyField").hidden = isPopupBanner;
+        document.getElementById("popupSettingFrequency").required = !isPopupBanner;
+        document.getElementById("popupSettingCarouselField").hidden = isPopupBanner;
+        document.getElementById("popupSettingBannerFields").hidden = !isPopupBanner;
+        document.getElementById("popupSettingSortOrder").required = isPopupBanner;
       }
       function openPopupSettingModal(row = null) {
+        popupSettingModalMode = "setting";
+        editingPopupBannerId = null;
         editingPopupSettingId = row ? row.id : null;
         const form = document.getElementById("popupSettingForm");
         form.reset();
@@ -1568,42 +1718,142 @@
         document.getElementById("popupSettingCarousel").checked = row?.isCarousel === true;
         document.getElementById("popupSettingStatus").checked = row ? row.status !== false : true;
         document.getElementById("popupSettingFormError").classList.remove("show");
+        syncPopupSettingFormMode();
         document.getElementById("popupSettingModal").classList.add("open");
         document.getElementById("popupSettingName").focus();
       }
+      function openPopupBannerModal(banner = null) {
+        const parent = popupSettings.find((row) => row.id === configuredPopupSettingId);
+        if (!parent) {
+          notify("This Popup Setting no longer exists.");
+          return;
+        }
+        popupSettingModalMode = "popupBanner";
+        editingPopupSettingId = null;
+        editingPopupBannerId = banner?.id || null;
+        const form = document.getElementById("popupSettingForm");
+        form.reset();
+        document.getElementById("popupSettingModalTitle").textContent = banner ? "Edit Banner" : "Add Banner";
+        document.getElementById("popupSettingLayout").value = parent.popupLayout;
+        document.getElementById("popupSettingLevel").value = "0";
+        document.getElementById("popupSettingFrequency").value = "0";
+        document.getElementById("popupSettingCarousel").checked = false;
+        document.getElementById("popupSettingStatus").checked = banner ? banner.status !== false : true;
+        document.getElementById("popupSettingSortOrder").value =
+          banner?.sortOrder ?? (parent.popupBanners || []).length + 1;
+        document.getElementById("popupSettingStartDate").value = banner?.startDate || "";
+        document.getElementById("popupSettingEndDate").value = banner?.endDate || "";
+        document.getElementById("popupSettingBannerDark").value = "";
+        document.getElementById("popupSettingBannerLight").value = "";
+        document.getElementById("popupSettingBannerDarkName").textContent = banner?.bannerDark?.name || "No file uploaded";
+        document.getElementById("popupSettingBannerLightName").textContent = banner?.bannerLight?.name || "No file uploaded";
+        document.getElementById("popupSettingFormError").classList.remove("show");
+        syncPopupSettingFormMode();
+        document.getElementById("popupSettingModal").classList.add("open");
+        document.getElementById("popupSettingSortOrder").focus();
+      }
+      document.getElementById("popupSettingLayout").addEventListener("change", syncPopupSettingFormMode);
+      function getPopupBannerBeingEdited() {
+        if (popupSettingModalMode === "popupBanner") {
+          const parent = popupSettings.find((row) => row.id === configuredPopupSettingId);
+          return parent?.popupBanners?.find((banner) => banner.id === editingPopupBannerId);
+        }
+        return popupSettings.find((row) => row.id === editingPopupSettingId);
+      }
+      document.getElementById("popupSettingBannerDark").addEventListener("change", (event) => {
+        const row = getPopupBannerBeingEdited();
+        document.getElementById("popupSettingBannerDarkName").textContent =
+          event.target.files[0]?.name || row?.bannerDark?.name || "No file uploaded";
+      });
+      document.getElementById("popupSettingBannerLight").addEventListener("change", (event) => {
+        const row = getPopupBannerBeingEdited();
+        document.getElementById("popupSettingBannerLightName").textContent =
+          event.target.files[0]?.name || row?.bannerLight?.name || "No file uploaded";
+      });
       document.getElementById("addPopupSetting").addEventListener("click", () => openPopupSettingModal());
+      document.getElementById("addPopupBanner").addEventListener("click", () => openPopupBannerModal());
+      document.getElementById("popupBannerConfigBack").addEventListener("click", closePopupConfiguration);
       document.getElementById("popupSettingModalClose").addEventListener("click", closePopupSettingModal);
       document.getElementById("popupSettingModalCancel").addEventListener("click", closePopupSettingModal);
       document.getElementById("popupSettingModal").addEventListener("click", (event) => {
         if (event.target.id === "popupSettingModal") closePopupSettingModal();
       });
-      document.getElementById("popupSettingForm").addEventListener("submit", (event) => {
+      function readPopupBannerFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.addEventListener("load", () => {
+            if (typeof reader.result !== "string" || !/^data:image\/(?:png|jpeg|gif|webp|avif);base64,/i.test(reader.result)) {
+              reject(new Error("The selected banner image could not be read."));
+              return;
+            }
+            resolve({ name: file.name, dataUrl: reader.result });
+          });
+          reader.addEventListener("error", () => reject(reader.error || new Error("The selected banner image could not be read.")));
+          reader.readAsDataURL(file);
+        });
+      }
+      document.getElementById("popupSettingForm").addEventListener("submit", async (event) => {
         event.preventDefault();
         const name = document.getElementById("popupSettingName").value.trim();
         const popupLayout = document.getElementById("popupSettingLayout").value.trim();
+        const isPopupBannerMode = popupSettingModalMode === "popupBanner";
+        const isBannerLayout = isPopupBannerMode;
         const levelValue = document.getElementById("popupSettingLevel").value.trim();
         const level = Number(levelValue);
         const frequencyDays = Number(document.getElementById("popupSettingFrequency").value);
+        const sortOrder = Number(document.getElementById("popupSettingSortOrder").value);
+        const startDate = document.getElementById("popupSettingStartDate").value;
+        const endDate = document.getElementById("popupSettingEndDate").value;
         const error = document.getElementById("popupSettingFormError");
         error.classList.remove("show");
-        if (!name || !popupLayout || levelValue === "") {
+        if (!popupLayout || (!isBannerLayout && (!name || levelValue === ""))) {
           error.textContent = "Name, Popup Layout and Level are required.";
           error.classList.add("show");
           return;
         }
-        if (!Number.isInteger(level)) {
+        if (isBannerLayout && (!Number.isInteger(sortOrder) || sortOrder < 1)) {
+          error.textContent = "排序 must be a whole number greater than or equal to 1.";
+          error.classList.add("show");
+          document.getElementById("popupSettingSortOrder").focus();
+          return;
+        }
+        if (!isBannerLayout && !Number.isInteger(level)) {
           error.textContent = "Level must be a whole number.";
           error.classList.add("show");
           document.getElementById("popupSettingLevel").focus();
           return;
         }
-        if (!Number.isInteger(frequencyDays) || frequencyDays < 0) {
+        if (!isBannerLayout && (!Number.isInteger(frequencyDays) || frequencyDays < 0)) {
           error.textContent = "Frequency(Days) must be a whole number greater than or equal to 0.";
           error.classList.add("show");
           document.getElementById("popupSettingFrequency").focus();
           return;
         }
-        const duplicate = popupSettings.some((row) =>
+        const bannerParent = isPopupBannerMode
+          ? popupSettings.find((row) => row.id === configuredPopupSettingId)
+          : null;
+        const existing = isPopupBannerMode
+          ? bannerParent?.popupBanners?.find((banner) => banner.id === editingPopupBannerId)
+          : popupSettings.find((row) => row.id === editingPopupSettingId);
+        if (isPopupBannerMode && (!bannerParent || (editingPopupBannerId && !existing))) {
+          notify("This banner no longer exists. Close and reopen the form.");
+          closePopupSettingModal();
+          renderPopupBannerConfig();
+          return;
+        }
+        if (!isPopupBannerMode && editingPopupSettingId && !existing) {
+          notify("This Popup Setting no longer exists. Close and reopen the form.");
+          closePopupSettingModal();
+          renderPopupSettings();
+          return;
+        }
+        if (isBannerLayout && startDate && endDate && startDate > endDate) {
+          error.textContent = "展示日期(起) must be on or before 展示日期(讫).";
+          error.classList.add("show");
+          document.getElementById("popupSettingEndDate").focus();
+          return;
+        }
+        const duplicate = !isBannerLayout && popupSettings.some((row) =>
           row.name.trim().toLowerCase() === name.toLowerCase() && row.id !== editingPopupSettingId
         );
         if (duplicate) {
@@ -1612,27 +1862,79 @@
           document.getElementById("popupSettingName").focus();
           return;
         }
-        const existing = popupSettings.find((row) => row.id === editingPopupSettingId);
-        if (editingPopupSettingId && !existing) {
-          notify("This Popup Setting no longer exists. Close and reopen the form.");
-          closePopupSettingModal();
-          renderPopupSettings();
+        const bannerDarkFile = document.getElementById("popupSettingBannerDark").files[0];
+        const bannerLightFile = document.getElementById("popupSettingBannerLight").files[0];
+        const invalidBannerFile = [bannerDarkFile, bannerLightFile].find((file) =>
+          file && !/^image\/(?:png|jpeg|gif|webp|avif)$/i.test(file.type)
+        );
+        if (invalidBannerFile) {
+          error.textContent = "Banner files must be PNG, JPEG, GIF, WebP or AVIF images.";
+          error.classList.add("show");
           return;
         }
+        let bannerDark = existing?.bannerDark || null;
+        let bannerLight = existing?.bannerLight || null;
+        if (isBannerLayout) {
+          try {
+            [bannerDark, bannerLight] = await Promise.all([
+              bannerDarkFile ? readPopupBannerFile(bannerDarkFile) : Promise.resolve(bannerDark),
+              bannerLightFile ? readPopupBannerFile(bannerLightFile) : Promise.resolve(bannerLight),
+            ]);
+          } catch (readError) {
+            console.error("Could not read the selected Popup Setting banner file.", readError);
+            error.textContent = "Could not read the selected banner file. Please choose it again.";
+            error.classList.add("show");
+            return;
+          }
+        }
         const now = new Date().toLocaleString();
+        if (isPopupBannerMode) {
+          const savedBanner = {
+            ...(existing || {}),
+            id: existing ? existing.id : `popup-banner-${Date.now()}`,
+            bannerDark,
+            bannerLight,
+            sortOrder,
+            status: document.getElementById("popupSettingStatus").checked,
+            startDate,
+            endDate,
+            createdAt: existing?.createdAt || now,
+            updatedAt: now,
+            updatedBy: "Admin",
+          };
+          const next = popupSettings.map((row) => {
+            if (row.id !== bannerParent.id) return row;
+            const banners = row.popupBanners || [];
+            return {
+              ...row,
+              popupBanners: existing
+                ? banners.map((banner) => banner.id === existing.id ? savedBanner : banner)
+                : [...banners, savedBanner],
+              updatedAt: now,
+              updatedBy: "Admin",
+            };
+          });
+          if (!persistPopupSettings(next)) return;
+          closePopupSettingModal();
+          renderPopupBannerConfig();
+          notify(existing ? "Banner updated." : "Banner added.");
+          return;
+        }
+        const bannerCount = popupSettings.filter((row) => row.popupLayout === "站内广告弹框").length;
         const saved = {
           ...(existing || {}),
           id: existing ? existing.id : `popup-${Date.now()}`,
-          name,
+          name: isBannerLayout ? existing?.name || `Banner ${bannerCount + 1}` : name,
           popupLayout,
-          level,
-          isCarousel: document.getElementById("popupSettingCarousel").checked,
-          frequencyDays,
+          level: isBannerLayout ? existing?.level ?? 0 : level,
+          isCarousel: isBannerLayout ? existing?.isCarousel === true : document.getElementById("popupSettingCarousel").checked,
+          frequencyDays: isBannerLayout ? existing?.frequencyDays ?? 0 : frequencyDays,
           status: document.getElementById("popupSettingStatus").checked,
           createdAt: existing?.createdAt || now,
           updatedAt: now,
           updatedBy: "Admin",
           config: existing?.config || { title: "", body: "", imageUrl: "", buttonText: "", buttonLink: "" },
+          ...(isBannerLayout ? { bannerDark, bannerLight, sortOrder, startDate, endDate } : {}),
         };
         const next = existing
           ? popupSettings.map((row) => row.id === existing.id ? saved : row)
@@ -1655,6 +1957,13 @@
         }
         if (config) {
           configuredPopupSettingId = row.id;
+          if (["注册及登入", "站内广告弹框"].includes(row.popupLayout)) {
+            document.getElementById("popupSettingListPage").hidden = true;
+            document.getElementById("popupSettingConfigPage").hidden = true;
+            document.getElementById("popupBannerConfigPage").hidden = false;
+            renderPopupBannerConfig();
+            return;
+          }
           const value = row.config || {};
           document.getElementById("popupConfigHeading").textContent = `Edit Configuration · ${row.name}`;
           document.getElementById("popupConfigTitle").value = value.title || "";
@@ -1671,6 +1980,33 @@
           renderPopupSettings();
           notify("Popup Setting deleted.");
         }
+      });
+      document.getElementById("popupBannerConfigBody").addEventListener("click", (event) => {
+        const edit = event.target.closest("[data-popup-banner-edit]");
+        const remove = event.target.closest("[data-popup-banner-delete]");
+        const bannerId = edit?.dataset.popupBannerEdit || remove?.dataset.popupBannerDelete;
+        if (!bannerId) return;
+        const parent = popupSettings.find((row) => row.id === configuredPopupSettingId);
+        const banner = parent?.popupBanners?.find((item) => item.id === bannerId);
+        if (!parent || !banner) return;
+        if (edit) {
+          openPopupBannerModal(banner);
+          return;
+        }
+        if (!confirm(`Delete Banner with sort order ${banner.sortOrder}?`)) return;
+        const now = new Date().toLocaleString();
+        const next = popupSettings.map((row) => row.id === parent.id
+          ? {
+              ...row,
+              popupBanners: row.popupBanners.filter((item) => item.id !== banner.id),
+              updatedAt: now,
+              updatedBy: "Admin",
+            }
+          : row
+        );
+        if (!persistPopupSettings(next)) return;
+        renderPopupBannerConfig();
+        notify("Banner deleted.");
       });
       document.getElementById("popupSettingBody").addEventListener("dragstart", (event) => {
         const row = event.target.closest(".popup-setting-row");
@@ -1734,9 +2070,36 @@
           renderPopupSettings();
         }
       });
+      document.getElementById("popupBannerConfigBody").addEventListener("change", (event) => {
+        const toggle = event.target.closest("[data-popup-banner-status]");
+        if (!toggle) return;
+        const parent = popupSettings.find((row) => row.id === configuredPopupSettingId);
+        const banner = parent?.popupBanners?.find((item) => item.id === toggle.dataset.popupBannerStatus);
+        if (!parent || !banner) return;
+        const now = new Date().toLocaleString();
+        const next = popupSettings.map((row) => row.id === parent.id
+          ? {
+              ...row,
+              popupBanners: row.popupBanners.map((item) => item.id === banner.id
+                ? { ...item, status: toggle.checked, updatedAt: now, updatedBy: "Admin" }
+                : item
+              ),
+              updatedAt: now,
+              updatedBy: "Admin",
+            }
+          : row
+        );
+        if (persistPopupSettings(next)) {
+          renderPopupBannerConfig();
+          notify(toggle.checked ? "Banner enabled." : "Banner disabled.");
+        } else {
+          renderPopupBannerConfig();
+        }
+      });
       function closePopupConfiguration() {
         configuredPopupSettingId = null;
         document.getElementById("popupSettingConfigPage").hidden = true;
+        document.getElementById("popupBannerConfigPage").hidden = true;
         document.getElementById("popupSettingListPage").hidden = false;
       }
       document.getElementById("popupConfigBack").addEventListener("click", closePopupConfiguration);
