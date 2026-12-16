@@ -964,6 +964,7 @@
                 <option value="一般信息框(错误信息、确认信息)">一般信息框(错误信息、确认信息)</option>
                 <option value="站内信">站内信</option>
                 <option value="悬浮球">悬浮球</option>
+                <option value="18 禁弹框">18 禁弹框</option>
               </select>
             </div>
             <div class="field" id="popupSettingLevelField">
@@ -1040,6 +1041,7 @@
       const formatDate = (value) => value ? value.replace("T", " ") : "Not set";
       const POPUP_SETTINGS_STORAGE_KEY = "megwin_popup_setting_v1";
       const POPUP_SETTINGS_DEFAULTS_SEEDED_KEY = "megwin_popup_setting_defaults_seeded_v1";
+      const AGE_RESTRICTED_POPUP_SEEDED_KEY = "megwin_popup_setting_18_plus_seeded_v1";
       const defaultPopupLayouts = [
         "注册及登入",
         "站内广告弹框",
@@ -1048,6 +1050,7 @@
         "一般信息框(错误信息、确认信息)",
         "站内信",
         "悬浮球",
+        "18 禁弹框",
       ];
       const previousInfoPopupLayout = "信息框(错误信息、确认信息)";
       const generalInfoPopupLayout = "一般信息框(错误信息、确认信息)";
@@ -1127,9 +1130,26 @@
             };
           });
           popupSettings = sortPopupSettings(popupSettings);
-          if (JSON.stringify(popupSettings) !== JSON.stringify(savedPopupSettings)) {
-            localStorage.setItem(POPUP_SETTINGS_STORAGE_KEY, JSON.stringify(popupSettings));
+        }
+        if (localStorage.getItem(AGE_RESTRICTED_POPUP_SEEDED_KEY) !== "true") {
+          const ageRestrictedSetting = defaultPopupSettings.find((row) => row.popupLayout === "18 禁弹框");
+          if (!popupSettings.some((row) => row.popupLayout === ageRestrictedSetting.popupLayout)) {
+            const lowestLevel = popupSettings.length
+              ? Math.min(...popupSettings.map((row) => Number.isFinite(Number(row.level)) ? Number(row.level) : 0))
+              : ageRestrictedSetting.level;
+            const timestamp = new Date().toLocaleString();
+            popupSettings.push({
+              ...ageRestrictedSetting,
+              level: lowestLevel - 1,
+              createdAt: timestamp,
+              updatedAt: timestamp,
+            });
           }
+          popupSettings = sortPopupSettings(popupSettings);
+          localStorage.setItem(POPUP_SETTINGS_STORAGE_KEY, JSON.stringify(popupSettings));
+          localStorage.setItem(AGE_RESTRICTED_POPUP_SEEDED_KEY, "true");
+        } else if (JSON.stringify(popupSettings) !== JSON.stringify(savedPopupSettings)) {
+          localStorage.setItem(POPUP_SETTINGS_STORAGE_KEY, JSON.stringify(popupSettings));
         }
         if (!defaultsSeeded) localStorage.setItem(POPUP_SETTINGS_DEFAULTS_SEEDED_KEY, "true");
       } catch (error) {
