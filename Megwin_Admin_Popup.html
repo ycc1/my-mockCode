@@ -544,6 +544,24 @@
       .editor-heading p { margin: 5px 0 0; color: #8995a2; font-size: 11px; }
       .editor-grid { display: grid; grid-template-columns: minmax(470px, 1.12fr) minmax(340px, .88fr); gap: 15px; align-items: start; }
       .editor-main, .preview-card { padding: 17px; }
+      .popup-ad-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: stretch; }
+      .popup-ad-left { display: grid; gap: 12px; min-width: 0; }
+      .popup-ad-main { padding: 14px; }
+      .popup-ad-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; }
+      .popup-ad-span-2 { grid-column: span 2; }
+      .popup-ad-span-4 { grid-column: 1 / -1; }
+      .popup-ad-inline { display: flex; align-items: center; gap: 7px; min-width: 0; }
+      .popup-ad-inline .input, .popup-ad-inline .select { min-width: 0; }
+      .popup-ad-range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 7px; }
+      .popup-ad-checks, .popup-ad-radio-group { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 14px; min-height: 34px; }
+      .popup-ad-checks label, .popup-ad-radio-group label { display: inline-flex; align-items: center; gap: 5px; color: #475467; font-size: 11px; }
+      .popup-ad-checks input, .popup-ad-radio-group input { accent-color: var(--blue); }
+      .popup-ad-display-settings { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 16px; }
+      .popup-ad-editor-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 11px 0; }
+      .modal.popup-ad-config-modal { display: flex; flex-direction: column; width: min(1440px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; }
+      .popup-ad-config-modal .modal-head { flex: 0 0 auto; padding: 15px 18px 12px; margin: 0; border-bottom: 1px solid var(--line); }
+      .popup-ad-config-modal form { display: flex; min-height: 0; flex: 1; }
+      .popup-ad-config-scroll { min-height: 0; flex: 1; overflow-x: hidden; overflow-y: auto; padding: 15px; }
       .panel-title { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px; padding-left: 8px; border-left: 3px solid var(--blue-dark); color: #1d2939; font-size: 16px; font-weight: 500; }
       .panel-title .hint { color: #96a1ae; font-size: 10px; font-weight: 400; }
       .form-section { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid #edf0f4; }
@@ -706,6 +724,7 @@
       @media (max-width: 1050px) {
         .editor-grid { grid-template-columns: minmax(0, 1fr); }
         .preview-card { max-width: 100%; }
+        .popup-ad-layout { grid-template-columns: minmax(0, 1fr); }
       }
       body.admin-collapsed .admin-brand,
       body.admin-collapsed .admin-sidebar { width: 56px; flex-basis: 56px; }
@@ -920,11 +939,40 @@
               <table style="min-width: 1180px;">
                 <thead>
                   <tr>
-                    <th>Banner 暗色</th><th>Banner 亮色</th><th>排序</th><th>状态</th>
+                    <th>Id</th><th>Banner 暗色</th><th>Banner 亮色</th><th>排序</th><th>状态</th>
                     <th>展示日期(起)</th><th>展示日期(讫)</th><th>Create at</th><th>Update at</th><th>Update</th><th>Action</th>
                   </tr>
                 </thead>
                 <tbody id="popupBannerConfigBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <div id="popupAdConfigPage" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="crumb" id="popupAdConfigCrumb">System Management　/　Popup Setting　/　站内广告弹框　/　Edit Configuration</p>
+              <h1 id="popupAdConfigHeading">站内广告弹框 Banner配置</h1>
+            </div>
+            <button class="button" id="popupAdConfigBack" type="button">← Back to Popup Setting</button>
+          </div>
+          <section class="card">
+            <div class="table-tools">
+              <span class="result-label" id="popupAdConfigResult">Showing 0 records</span>
+              <button class="button primary" id="addPopupAdConfig" type="button">＋ Add</button>
+            </div>
+            <div class="table-wrap">
+              <table style="min-width: 2600px;">
+                <thead>
+                  <tr>
+                    <th>Id</th><th>Banner Name</th><th>Status</th><th>Sort</th><th>Title</th><th>Subtitle</th>
+                    <th>Valid Period</th><th>Target Users</th>
+                    <th>Display Page</th><th>Link Type</th><th>Link / Route</th><th>Device</th><th>Frequency (Days)</th><th>Close Today</th>
+                    <th>Auto Hide After All Activities End</th><th>Display Style</th><th>Auto Play</th>
+                    <th>Interval (s)</th><th>Show Dots</th><th>Show Arrows</th><th>Create at</th><th>Update at</th><th>Update</th><th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="popupAdConfigBody"></tbody>
               </table>
             </div>
           </section>
@@ -991,6 +1039,16 @@
             </div>
             <div class="field full" id="popupSettingBannerFields" hidden>
               <div class="form-grid">
+                <div class="field" id="popupSettingBannerPageTypeField" hidden>
+                  <label class="required" for="popupSettingBannerPageType">Page Type</label>
+                  <select class="select" id="popupSettingBannerPageType">
+                    <option value="">Select Page Type</option>
+                    <option value="Sport">Sport</option>
+                    <option value="Live">Live</option>
+                    <option value="Casion">Casion</option>
+                    <option value="Live Casino">Live Casino</option>
+                  </select>
+                </div>
                 <div class="field">
                   <label for="popupSettingBannerDark">Banner 暗色</label>
                   <input class="input" id="popupSettingBannerDark" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif">
@@ -1019,6 +1077,129 @@
           <div class="modal-actions">
             <button class="button" id="popupSettingModalCancel" type="button">Cancel</button>
             <button class="button primary" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="modal-backdrop" id="popupAdConfigModal">
+      <div class="modal popup-ad-config-modal" role="dialog" aria-modal="true" aria-labelledby="popupAdConfigModalTitle">
+        <div class="modal-head">
+          <h3 id="popupAdConfigModalTitle">Add Banner Configuration</h3>
+          <button class="modal-close" id="popupAdConfigModalClose" type="button" aria-label="Close">×</button>
+        </div>
+        <form id="popupAdConfigForm">
+          <div class="popup-ad-config-scroll">
+            <div class="form-error" id="popupAdConfigError" role="alert"></div>
+            <div class="popup-ad-layout">
+              <div class="popup-ad-left">
+                <section class="card popup-ad-main">
+                  <div class="popup-ad-fields">
+                    <div class="field popup-ad-span-2">
+                      <label class="required" for="popupAdName">Banner Name</label>
+                      <input class="input" id="popupAdName" required>
+                    </div>
+                    <div class="field">
+                      <label for="popupAdStatus">Status</label>
+                      <div class="popup-ad-inline">
+                        <label class="toggle"><input id="popupAdStatus" type="checkbox" role="switch" checked><span></span></label>
+                        <span id="popupAdStatusText">Enabled</span>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label class="required" for="popupAdLevel">Sort</label>
+                      <input class="input" id="popupAdLevel" type="number" step="1" min="0" required>
+                    </div>
+                    <div class="field popup-ad-span-2">
+                      <label class="required" for="popupAdTitle">Title</label>
+                      <input class="input" id="popupAdTitle" required>
+                    </div>
+                    <div class="field popup-ad-span-2">
+                      <label for="popupAdSubtitle">Subtitle</label>
+                      <input class="input" id="popupAdSubtitle">
+                    </div>
+                    <div class="field popup-ad-span-4">
+                      <label>Valid Period</label>
+                      <div class="popup-ad-range">
+                        <input class="input" id="popupAdValidFrom" type="datetime-local" aria-label="Valid period start">
+                        <span>—</span>
+                        <input class="input" id="popupAdValidTo" type="datetime-local" aria-label="Valid period end">
+                      </div>
+                    </div>
+                    <div class="field popup-ad-span-2">
+                      <label for="popupAdTargetUsers">Target Users</label>
+                      <select class="select" id="popupAdTargetUsers">
+                        <option>All Users</option><option>New Users</option><option>Existing Users</option>
+                      </select>
+                    </div>
+                    <div class="field popup-ad-span-2">
+                      <label for="popupAdDisplayPage">Display Page</label>
+                      <select class="select" id="popupAdDisplayPage">
+                        <option>Home (All)</option><option>Home</option><option>Sport</option><option>Live Casino</option>
+                      </select>
+                    </div>
+                    <div class="field popup-ad-span-2">
+                      <label class="required" for="popupAdLinkType">Link Type</label>
+                      <select class="select" id="popupAdLinkType" required>
+                        <option>Internal Route</option>
+                        <option>External URL</option>
+                        <option>Game Tag</option>
+                        <option>Popup</option>
+                        <option>Lobby</option>
+                      </select>
+                    </div>
+                    <div class="field popup-ad-span-2" id="popupAdLinkSelectField">
+                      <label class="required" for="popupAdLinkSelect">Link / Route</label>
+                      <select class="select" id="popupAdLinkSelect" required></select>
+                    </div>
+                    <div class="field popup-ad-span-2" id="popupAdExternalField" hidden>
+                      <label class="required" for="popupAdExternalUrl">Link / Route</label>
+                      <input class="input" id="popupAdExternalUrl" type="url" placeholder="https://" required>
+                    </div>
+                    <div class="field popup-ad-span-2">
+                      <label>Device</label>
+                      <div class="popup-ad-checks">
+                        <label><input id="popupAdDevicePC" type="checkbox" checked> PC</label>
+                        <label><input id="popupAdDeviceH5" type="checkbox" checked> H5</label>
+                        <label><input id="popupAdDeviceAPP" type="checkbox" checked> APP</label>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label class="required" for="popupAdFrequency">Frequency (Days)</label>
+                      <input class="input" id="popupAdFrequency" type="number" min="0" step="1" required>
+                    </div>
+                    <div class="field">
+                      <label>Additional Rules</label>
+                      <div class="popup-ad-checks">
+                        <label><input id="popupAdCloseToday" type="checkbox"> Close Today</label>
+                      </div>
+                    </div>
+                    <div class="field popup-ad-span-2">
+                      <label>&nbsp;</label>
+                      <div class="popup-ad-checks">
+                        <label><input id="popupAdAutoHide" type="checkbox"> Auto Hide After All Activities End</label>
+                      </div>
+                    </div>
+                    <div class="field popup-ad-span-4">
+                      <label>Display Style</label>
+                      <div class="popup-ad-display-settings">
+                        <div class="popup-ad-radio-group">
+                          <label><input type="radio" name="popupAdDisplayStyle" value="carousel" checked> Carousel (Swipe)</label>
+                          <label><input type="radio" name="popupAdDisplayStyle" value="list"> List (Vertical)</label>
+                        </div>
+                        <label class="popup-ad-inline"><input id="popupAdAutoPlay" type="checkbox" checked> Auto Play</label>
+                        <label class="popup-ad-inline">Interval (s) <input class="input" id="popupAdInterval" type="number" min="1" step="1" value="5" style="width: 62px;"></label>
+                        <label class="popup-ad-inline"><input id="popupAdShowDots" type="checkbox" checked> Show Dots</label>
+                        <label class="popup-ad-inline"><input id="popupAdShowArrows" type="checkbox" checked> Show Arrows</label>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+            <div class="popup-ad-editor-footer">
+              <button class="button" id="popupAdConfigCancel" type="button">Cancel</button>
+              <button class="button primary" type="submit">Save</button>
+            </div>
           </div>
         </form>
       </div>
@@ -1076,6 +1257,8 @@
       let editingPopupBannerId = null;
       let popupSettingModalMode = "setting";
       let configuredPopupSettingId = null;
+      let popupAdConfigDrafts = [];
+      let editingPopupAdConfigId = null;
       let draggedPopupSettingId = null;
       function sortPopupSettings(settings) {
         return settings
@@ -1626,6 +1809,7 @@
         document.getElementById("popupSettingListPage").hidden = false;
         document.getElementById("popupSettingConfigPage").hidden = true;
         document.getElementById("popupBannerConfigPage").hidden = true;
+        document.getElementById("popupAdConfigPage").hidden = true;
         document.querySelector("#adminTabs .admin-tab span").textContent = "Popup Setting";
         renderPopupSettings();
       }
@@ -1650,7 +1834,7 @@
           <th>Update</th><th>Action</th>
         </tr>`;
         body.innerHTML = popupSettings.map((row) => {
-          const hasConfiguration = !["站内信", "悬浮球"].includes(row.popupLayout);
+          const hasConfiguration = !["站内信", "悬浮球", "18 禁弹框"].includes(row.popupLayout);
           return `<tr class="popup-setting-row" draggable="true" data-popup-setting-id="${esc(row.id)}">
           <td class="popup-reorder-cell"><span class="popup-drag-grip" title="Drag to reorder" aria-label="Drag to reorder">⠿</span></td>
           <td>${esc(row.id)}</td>
@@ -1686,8 +1870,15 @@
         document.getElementById("popupBannerConfigHeading").textContent = `Edit Configuration · ${parent.name}`;
         document.getElementById("popupBannerConfigCrumb").textContent =
           `System Management　/　Popup Setting　/　${parent.name}　/　Edit Configuration`;
+        const pageTypeColumn = parent.popupLayout === "注册及登入";
+        const pageTypeHeader = pageTypeColumn ? "<th>Page Type</th>" : "";
+        document.querySelector("#popupBannerConfigPage thead tr").innerHTML =
+          `<th>Id</th>${pageTypeHeader}<th>Banner 暗色</th><th>Banner 亮色</th><th>排序</th><th>状态</th>
+          <th>展示日期(起)</th><th>展示日期(讫)</th><th>Create at</th><th>Update at</th><th>Update</th><th>Action</th>`;
         document.getElementById("popupBannerConfigBody").innerHTML = banners.length
           ? banners.map((banner) => `<tr data-popup-banner-id="${esc(banner.id)}">
+              <td>${esc(banner.id || "—")}</td>
+              ${pageTypeColumn ? `<td>${esc(banner.pageType || "—")}</td>` : ""}
               <td>${renderPopupBannerCell(banner.bannerDark)}</td>
               <td>${renderPopupBannerCell(banner.bannerLight)}</td>
               <td>${esc(banner.sortOrder)}</td>
@@ -1702,7 +1893,224 @@
                 <button class="icon-button delete" type="button" data-popup-banner-delete="${esc(banner.id)}">Del</button>
               </div></td>
             </tr>`).join("")
-          : '<tr><td class="empty-row" colspan="10">No banners yet. Add one to start.</td></tr>';
+          : `<tr><td class="empty-row" colspan="${pageTypeColumn ? 12 : 11}">No banners yet. Add one to start.</td></tr>`;
+      }
+      function getDefaultPopupAdConfig(parent) {
+        const now = new Date().toLocaleString();
+        return {
+          id: `${parent.id}-ad-config-01`,
+          popupName: "活动合集弹窗",
+          status: parent.status !== false,
+          level: parent.level ?? 0,
+          linkType: "Internal Route",
+          link: "",
+          title: "活动合集",
+          subtitle: "多重好礼，限时参与",
+          validFrom: "",
+          validTo: "",
+          targetUsers: "All Users",
+          displayPage: "Home (All)",
+          devices: ["PC", "H5", "APP"],
+          frequencyDays: 1,
+          closeToday: true,
+          autoHideAfterActivitiesEnd: true,
+          displayStyle: "carousel",
+          autoPlay: true,
+          intervalSeconds: 5,
+          showDots: true,
+          showArrows: true,
+          createdAt: now,
+          updatedAt: now,
+          updatedBy: "System",
+        };
+      }
+      function renderPopupAdConfig(parent) {
+        const defaults = getDefaultPopupAdConfig(parent);
+        const storedConfigs = parent.config?.multiActivities;
+        const legacyConfig = parent.config?.multiActivity;
+        if (Array.isArray(storedConfigs)) {
+          popupAdConfigDrafts = storedConfigs.map((stored, index) => {
+            const { activities, ...config } = stored;
+            return {
+              ...defaults,
+              ...config,
+              id: stored.id || `${parent.id}-ad-config-${String(index + 1).padStart(2, "0")}`,
+              status: stored.status !== false,
+              devices: Array.isArray(stored.devices) ? stored.devices : defaults.devices,
+            };
+          });
+        } else if (legacyConfig && typeof legacyConfig === "object") {
+          const { activities, ...legacyFields } = legacyConfig;
+          popupAdConfigDrafts = [{
+            ...defaults,
+            ...legacyFields,
+            id: legacyConfig.id || defaults.id,
+            status: legacyConfig.status ?? parent.status !== false,
+            level: legacyConfig.level ?? parent.level ?? 0,
+            createdAt: legacyConfig.createdAt || parent.createdAt || defaults.createdAt,
+            updatedAt: legacyConfig.updatedAt || parent.updatedAt || defaults.updatedAt,
+            updatedBy: legacyConfig.updatedBy || parent.updatedBy || defaults.updatedBy,
+            devices: Array.isArray(legacyConfig.devices) ? legacyConfig.devices : defaults.devices,
+          }];
+        } else {
+          popupAdConfigDrafts = [defaults];
+        }
+        document.getElementById("popupAdConfigCrumb").textContent =
+          `System Management　/　Popup Setting　/　${parent.name}　/　站内广告弹框 Banner配置`;
+        renderPopupAdConfigList();
+      }
+      function renderPopupAdConfigList() {
+        const body = document.getElementById("popupAdConfigBody");
+        document.getElementById("popupAdConfigResult").textContent = `Showing ${popupAdConfigDrafts.length} records`;
+        body.innerHTML = popupAdConfigDrafts.length
+          ? popupAdConfigDrafts.map((config) => `<tr>
+              <td>${esc(config.id)}</td>
+              <td>${esc(config.popupName)}</td>
+              <td><label class="toggle"><input type="checkbox" role="switch" data-popup-ad-config-status="${esc(config.id)}" aria-label="${esc(config.popupName)} status" ${config.status !== false ? "checked" : ""}><span></span></label></td>
+              <td>${esc(config.level)}</td>
+              <td>${esc(config.title)}</td>
+              <td>${esc(config.subtitle || "—")}</td>
+              <td>${esc(formatDate(config.validFrom))} – ${esc(formatDate(config.validTo))}</td>
+              <td>${esc(config.targetUsers || "—")}</td>
+              <td>${esc(config.displayPage || "—")}</td>
+              <td>${esc(config.linkType || "—")}</td>
+              <td>${esc(config.link || "—")}</td>
+              <td>${esc((config.devices || []).join(", ") || "—")}</td>
+              <td>${esc(config.frequencyDays)}</td>
+              <td>${config.closeToday ? "Yes" : "No"}</td>
+              <td>${config.autoHideAfterActivitiesEnd ? "Yes" : "No"}</td>
+              <td>${config.displayStyle === "list" ? "List (Vertical)" : "Carousel (Swipe)"}</td>
+              <td>${config.autoPlay ? "Yes" : "No"}</td>
+              <td>${esc(config.intervalSeconds)}</td>
+              <td>${config.showDots ? "Yes" : "No"}</td>
+              <td>${config.showArrows ? "Yes" : "No"}</td>
+              <td>${esc(config.createdAt || "—")}</td>
+              <td>${esc(config.updatedAt || "—")}</td>
+              <td>${esc(config.updatedBy || "—")}</td>
+              <td><div class="row-actions">
+                <button class="icon-button" type="button" data-popup-ad-config-edit="${esc(config.id)}">Edit</button>
+                <button class="icon-button delete" type="button" data-popup-ad-config-delete="${esc(config.id)}">Del</button>
+              </div></td>
+            </tr>`).join("")
+          : `<tr><td class="empty-row" colspan="24">No banner configurations yet. Add one to start.</td></tr>`;
+      }
+      function openPopupAdConfigModal(config = null) {
+        const parent = popupSettings.find((item) => item.id === configuredPopupSettingId);
+        if (!parent) {
+          notify("This Popup Setting no longer exists.");
+          return;
+        }
+        const defaults = getDefaultPopupAdConfig(parent);
+        const draft = config ? clone(config) : {
+          ...defaults,
+          id: "",
+          popupName: "",
+          title: "",
+          subtitle: "",
+          status: true,
+          createdAt: "",
+          updatedAt: "",
+          updatedBy: "Admin",
+        };
+        editingPopupAdConfigId = config?.id || null;
+        document.getElementById("popupAdConfigForm").reset();
+        document.getElementById("popupAdConfigModalTitle").textContent =
+          config ? "Edit Banner Configuration" : "Add Banner Configuration";
+        document.getElementById("popupAdName").value = draft.popupName || "";
+        document.getElementById("popupAdStatus").checked = draft.status !== false;
+        document.getElementById("popupAdStatusText").textContent = draft.status !== false ? "Enabled" : "Disabled";
+        document.getElementById("popupAdLevel").value = draft.level ?? 0;
+        document.getElementById("popupAdTitle").value = draft.title || "";
+        document.getElementById("popupAdSubtitle").value = draft.subtitle || "";
+        document.getElementById("popupAdValidFrom").value = draft.validFrom || "";
+        document.getElementById("popupAdValidTo").value = draft.validTo || "";
+        document.getElementById("popupAdTargetUsers").value = draft.targetUsers || "All Users";
+        document.getElementById("popupAdDisplayPage").value = draft.displayPage || "Home (All)";
+        const linkType = draft.linkType || "Internal Route";
+        document.getElementById("popupAdLinkType").value = linkType;
+        syncPopupAdLinkField(linkType, draft.link || "");
+        document.getElementById("popupAdDevicePC").checked = (draft.devices || []).includes("PC");
+        document.getElementById("popupAdDeviceH5").checked = (draft.devices || []).includes("H5");
+        document.getElementById("popupAdDeviceAPP").checked = (draft.devices || []).includes("APP");
+        document.getElementById("popupAdFrequency").value = draft.frequencyDays ?? 1;
+        document.getElementById("popupAdCloseToday").checked = draft.closeToday === true;
+        document.getElementById("popupAdAutoHide").checked = draft.autoHideAfterActivitiesEnd === true;
+        document.querySelectorAll('input[name="popupAdDisplayStyle"]').forEach((input) => {
+          input.checked = input.value === (["carousel", "list"].includes(draft.displayStyle) ? draft.displayStyle : "carousel");
+        });
+        document.getElementById("popupAdAutoPlay").checked = draft.autoPlay !== false;
+        document.getElementById("popupAdInterval").value = draft.intervalSeconds ?? 5;
+        document.getElementById("popupAdShowDots").checked = draft.showDots !== false;
+        document.getElementById("popupAdShowArrows").checked = draft.showArrows !== false;
+        document.getElementById("popupAdConfigError").classList.remove("show");
+        document.getElementById("popupAdConfigModal").classList.add("open");
+        document.getElementById("popupAdName").focus();
+      }
+      function closePopupAdConfigModal() {
+        editingPopupAdConfigId = null;
+        document.getElementById("popupAdConfigModal").classList.remove("open");
+      }
+      function persistPopupAdConfigs(configs) {
+        const row = popupSettings.find((item) => item.id === configuredPopupSettingId);
+        if (!row) {
+          notify("This Popup Setting no longer exists.");
+          return false;
+        }
+        const config = { ...(row.config || {}), multiActivities: clone(configs) };
+        delete config.multiActivity;
+        const now = new Date().toLocaleString();
+        const updated = { ...row, updatedAt: now, updatedBy: "Admin", config };
+        return persistPopupSettings(popupSettings.map((item) => item.id === row.id ? updated : item));
+      }
+      const popupAdLinkOptions = {
+        "Internal Route": [
+          { value: "/", label: "Home (/)" },
+          { value: "/casino/favourites", label: "Favorites (/casino/favourites)" },
+          { value: "/casino/recent", label: "Recent (/casino/recent)" },
+          { value: "/casino/frequently", label: "Frequently Played (/casino/frequently)" },
+          { value: "/casino/recentwin", label: "Recent Wins (/casino/recentwin)" },
+          { value: "/vip", label: "VIP Club (/vip)" },
+          { value: "/affiliate", label: "Affiliate (/affiliate)" },
+          { value: "/promotions/casino", label: "Promotions (/promotions/casino)" },
+          { value: "/betting-leaderboard/casino", label: "Casino Leaderboard (/betting-leaderboard/casino)" },
+        ],
+        "Game Tag": [
+          "Slots populares", "Todos los Juegos", "Recomendados", "Los 10 Mejores", "Populares", "Slots", "Nuevos",
+          "TaDa Juegos Populares", "Casino En Vivo", "Juegos Crash", "Arcade", "Deportes Virtuales", "Hi-Lo",
+          "Keno", "Bingo", "Juegos de Disparos", "Comprar Bonus", "Pragmatic Temática Navideña",
+          "Juegos Calientes y Fríos",
+        ].map((tag) => ({ value: tag, label: tag })),
+        Popup: [
+          { value: "Deposit", label: "Deposit" },
+          { value: "ChatRoom", label: "ChatRoom" },
+        ],
+        Lobby: [
+          { value: "CASINO", label: "CASINO" },
+          { value: "CASINO en VIVO", label: "CASINO en VIVO" },
+        ],
+      };
+      function syncPopupAdLinkField(linkType, value = "") {
+        const external = linkType === "External URL";
+        const selectField = document.getElementById("popupAdLinkSelectField");
+        const externalField = document.getElementById("popupAdExternalField");
+        const linkSelect = document.getElementById("popupAdLinkSelect");
+        const externalInput = document.getElementById("popupAdExternalUrl");
+        selectField.hidden = external;
+        externalField.hidden = !external;
+        linkSelect.required = !external;
+        externalInput.required = external;
+        if (external) {
+          externalInput.value = value;
+          return;
+        }
+        externalInput.value = "";
+        const options = popupAdLinkOptions[linkType] || [];
+        linkSelect.innerHTML = `<option value="">Select Link / Route</option>${options
+          .map((option) => `<option value="${esc(option.value)}">${esc(option.label)}</option>`).join("")}`;
+        if (value && !options.some((option) => option.value === value)) {
+          linkSelect.insertAdjacentHTML("beforeend", `<option value="${esc(value)}">Existing: ${esc(value)}</option>`);
+        }
+        linkSelect.value = value;
       }
       function closePopupSettingModal() {
         document.getElementById("popupSettingModal").classList.remove("open");
@@ -1712,6 +2120,8 @@
       }
       function syncPopupSettingFormMode() {
         const isPopupBanner = popupSettingModalMode === "popupBanner";
+        const parent = popupSettings.find((row) => row.id === configuredPopupSettingId);
+        const showPageType = isPopupBanner && parent?.popupLayout === "注册及登入";
         document.getElementById("popupSettingNameField").hidden = isPopupBanner;
         document.getElementById("popupSettingName").required = !isPopupBanner;
         document.getElementById("popupSettingLayoutField").hidden = isPopupBanner;
@@ -1722,6 +2132,8 @@
         document.getElementById("popupSettingFrequency").required = !isPopupBanner;
         document.getElementById("popupSettingCarouselField").hidden = isPopupBanner;
         document.getElementById("popupSettingBannerFields").hidden = !isPopupBanner;
+        document.getElementById("popupSettingBannerPageTypeField").hidden = !showPageType;
+        document.getElementById("popupSettingBannerPageType").required = showPageType;
         document.getElementById("popupSettingSortOrder").required = isPopupBanner;
       }
       function openPopupSettingModal(row = null) {
@@ -1763,6 +2175,7 @@
           banner?.sortOrder ?? (parent.popupBanners || []).length + 1;
         document.getElementById("popupSettingStartDate").value = banner?.startDate || "";
         document.getElementById("popupSettingEndDate").value = banner?.endDate || "";
+        document.getElementById("popupSettingBannerPageType").value = banner?.pageType || "";
         document.getElementById("popupSettingBannerDark").value = "";
         document.getElementById("popupSettingBannerLight").value = "";
         document.getElementById("popupSettingBannerDarkName").textContent = banner?.bannerDark?.name || "No file uploaded";
@@ -1824,6 +2237,7 @@
         const sortOrder = Number(document.getElementById("popupSettingSortOrder").value);
         const startDate = document.getElementById("popupSettingStartDate").value;
         const endDate = document.getElementById("popupSettingEndDate").value;
+        const pageType = document.getElementById("popupSettingBannerPageType").value;
         const error = document.getElementById("popupSettingFormError");
         error.classList.remove("show");
         if (!popupLayout || (!isBannerLayout && (!name || levelValue === ""))) {
@@ -1852,6 +2266,7 @@
         const bannerParent = isPopupBannerMode
           ? popupSettings.find((row) => row.id === configuredPopupSettingId)
           : null;
+        const requiresPageType = isPopupBannerMode && bannerParent?.popupLayout === "注册及登入";
         const existing = isPopupBannerMode
           ? bannerParent?.popupBanners?.find((banner) => banner.id === editingPopupBannerId)
           : popupSettings.find((row) => row.id === editingPopupSettingId);
@@ -1859,6 +2274,12 @@
           notify("This banner no longer exists. Close and reopen the form.");
           closePopupSettingModal();
           renderPopupBannerConfig();
+          return;
+        }
+        if (requiresPageType && !["Sport", "Live", "Casion", "Live Casino"].includes(pageType)) {
+          error.textContent = "Please select a Page Type.";
+          error.classList.add("show");
+          document.getElementById("popupSettingBannerPageType").focus();
           return;
         }
         if (!isPopupBannerMode && editingPopupSettingId && !existing) {
@@ -1915,6 +2336,7 @@
             bannerDark,
             bannerLight,
             sortOrder,
+            ...(requiresPageType ? { pageType } : {}),
             status: document.getElementById("popupSettingStatus").checked,
             startDate,
             endDate,
@@ -1977,9 +2399,18 @@
         }
         if (config) {
           configuredPopupSettingId = row.id;
-          if (["注册及登入", "站内广告弹框"].includes(row.popupLayout)) {
+          if (row.popupLayout === "站内广告弹框") {
             document.getElementById("popupSettingListPage").hidden = true;
             document.getElementById("popupSettingConfigPage").hidden = true;
+            document.getElementById("popupBannerConfigPage").hidden = true;
+            document.getElementById("popupAdConfigPage").hidden = false;
+            renderPopupAdConfig(row);
+            return;
+          }
+          if (row.popupLayout === "注册及登入") {
+            document.getElementById("popupSettingListPage").hidden = true;
+            document.getElementById("popupSettingConfigPage").hidden = true;
+            document.getElementById("popupAdConfigPage").hidden = true;
             document.getElementById("popupBannerConfigPage").hidden = false;
             renderPopupBannerConfig();
             return;
@@ -2116,10 +2547,184 @@
           renderPopupBannerConfig();
         }
       });
+      document.getElementById("popupAdConfigBack").addEventListener("click", closePopupConfiguration);
+      document.getElementById("popupAdConfigCancel").addEventListener("click", closePopupAdConfigModal);
+      document.getElementById("popupAdConfigModalClose").addEventListener("click", closePopupAdConfigModal);
+      document.getElementById("popupAdConfigModal").addEventListener("click", (event) => {
+        if (event.target.id === "popupAdConfigModal") closePopupAdConfigModal();
+      });
+      document.getElementById("addPopupAdConfig").addEventListener("click", () => openPopupAdConfigModal());
+      document.getElementById("popupAdConfigForm").addEventListener("change", (event) => {
+        if (event.target.id === "popupAdStatus") {
+          document.getElementById("popupAdStatusText").textContent = event.target.checked ? "Enabled" : "Disabled";
+        }
+        if (event.target.id === "popupAdLinkType") {
+          syncPopupAdLinkField(event.target.value);
+        }
+      });
+      document.getElementById("popupAdConfigBody").addEventListener("click", (event) => {
+        const edit = event.target.closest("[data-popup-ad-config-edit]");
+        const remove = event.target.closest("[data-popup-ad-config-delete]");
+        const configId = edit?.dataset.popupAdConfigEdit || remove?.dataset.popupAdConfigDelete;
+        const config = popupAdConfigDrafts.find((item) => item.id === configId);
+        if (!config) return;
+        if (edit) {
+          openPopupAdConfigModal(config);
+          return;
+        }
+        if (!confirm(`Delete Banner Configuration "${config.popupName}"?`)) return;
+        const nextConfigs = popupAdConfigDrafts.filter((item) => item.id !== config.id);
+        if (persistPopupAdConfigs(nextConfigs)) {
+          popupAdConfigDrafts = nextConfigs;
+          renderPopupAdConfigList();
+          notify("Banner configuration deleted.");
+        }
+      });
+      document.getElementById("popupAdConfigBody").addEventListener("change", (event) => {
+        const statusToggle = event.target.closest("[data-popup-ad-config-status]");
+        if (!statusToggle) return;
+        const config = popupAdConfigDrafts.find((item) => item.id === statusToggle.dataset.popupAdConfigStatus);
+        if (!config) return;
+        const now = new Date().toLocaleString();
+        const nextConfigs = popupAdConfigDrafts.map((item) => item.id === config.id
+          ? { ...item, status: statusToggle.checked, updatedAt: now, updatedBy: "Admin" }
+          : item
+        );
+        if (persistPopupAdConfigs(nextConfigs)) {
+          popupAdConfigDrafts = nextConfigs;
+          renderPopupAdConfigList();
+          notify(statusToggle.checked ? "Banner configuration enabled." : "Banner configuration disabled.");
+        } else {
+          renderPopupAdConfigList();
+        }
+      });
+      document.getElementById("popupAdConfigForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const row = popupSettings.find((item) => item.id === configuredPopupSettingId);
+        if (!row) {
+          notify("This Popup Setting no longer exists.");
+          closePopupAdConfigModal();
+          return;
+        }
+        const popupName = document.getElementById("popupAdName").value.trim();
+        const title = document.getElementById("popupAdTitle").value.trim();
+        const linkType = document.getElementById("popupAdLinkType").value;
+        const link = linkType === "External URL"
+          ? document.getElementById("popupAdExternalUrl").value.trim()
+          : document.getElementById("popupAdLinkSelect").value;
+        const level = Number(document.getElementById("popupAdLevel").value);
+        const frequencyDays = Number(document.getElementById("popupAdFrequency").value);
+        const intervalSeconds = Number(document.getElementById("popupAdInterval").value);
+        const validFrom = document.getElementById("popupAdValidFrom").value;
+        const validTo = document.getElementById("popupAdValidTo").value;
+        const devices = ["PC", "H5", "APP"].filter((device) =>
+          document.getElementById(`popupAdDevice${device}`).checked
+        );
+        const error = document.getElementById("popupAdConfigError");
+        error.classList.remove("show");
+        if (!popupName || !title) {
+          error.textContent = "Banner Name and Title are required.";
+          error.classList.add("show");
+          return;
+        }
+        if (!link) {
+          error.textContent = "Please select a Link / Route.";
+          error.classList.add("show");
+          (linkType === "External URL"
+            ? document.getElementById("popupAdExternalUrl")
+            : document.getElementById("popupAdLinkSelect")).focus();
+          return;
+        }
+        if (linkType === "External URL") {
+          let parsedUrl;
+          try {
+            parsedUrl = new URL(link);
+          } catch (urlError) {
+            parsedUrl = null;
+          }
+          if (!parsedUrl || !["http:", "https:"].includes(parsedUrl.protocol)) {
+            error.textContent = "Link / Route must be a valid HTTP or HTTPS URL.";
+            error.classList.add("show");
+            document.getElementById("popupAdExternalUrl").focus();
+            return;
+          }
+        }
+        if (!Number.isInteger(level) || level < 0 || !Number.isInteger(frequencyDays) || frequencyDays < 0) {
+          error.textContent = "Sort and Frequency (Days) must be whole numbers greater than or equal to 0.";
+          error.classList.add("show");
+          return;
+        }
+        if (!Number.isInteger(intervalSeconds) || intervalSeconds < 1) {
+          error.textContent = "Interval must be a whole number greater than or equal to 1.";
+          error.classList.add("show");
+          return;
+        }
+        if (validFrom && validTo && validFrom > validTo) {
+          error.textContent = "Valid Period start must be on or before its end.";
+          error.classList.add("show");
+          return;
+        }
+        if (!devices.length) {
+          error.textContent = "Select at least one Device.";
+          error.classList.add("show");
+          return;
+        }
+        const now = new Date().toLocaleString();
+        const previous = popupAdConfigDrafts.find((item) => item.id === editingPopupAdConfigId);
+        if (editingPopupAdConfigId && !previous) {
+          notify("This Banner Configuration no longer exists. Close and reopen the form.");
+          closePopupAdConfigModal();
+          renderPopupAdConfigList();
+          return;
+        }
+        const previousConfig = { ...(previous || {}) };
+        delete previousConfig.titleLocale;
+        delete previousConfig.subtitleLocale;
+        delete previousConfig.timeZone;
+        delete previousConfig.activities;
+        delete previousConfig.redirect;
+        const savedConfig = {
+          ...previousConfig,
+          id: previous?.id || `popup-ad-config-${Date.now()}`,
+          popupName,
+          status: document.getElementById("popupAdStatus").checked,
+          level,
+          linkType,
+          link,
+          title,
+          subtitle: document.getElementById("popupAdSubtitle").value.trim(),
+          validFrom,
+          validTo,
+          targetUsers: document.getElementById("popupAdTargetUsers").value,
+          displayPage: document.getElementById("popupAdDisplayPage").value,
+          devices,
+          frequencyDays,
+          closeToday: document.getElementById("popupAdCloseToday").checked,
+          autoHideAfterActivitiesEnd: document.getElementById("popupAdAutoHide").checked,
+          displayStyle: document.querySelector('input[name="popupAdDisplayStyle"]:checked')?.value || "carousel",
+          autoPlay: document.getElementById("popupAdAutoPlay").checked,
+          intervalSeconds,
+          showDots: document.getElementById("popupAdShowDots").checked,
+          showArrows: document.getElementById("popupAdShowArrows").checked,
+          createdAt: previous?.createdAt || now,
+          updatedAt: now,
+          updatedBy: "Admin",
+        };
+        const nextConfigs = previous
+          ? popupAdConfigDrafts.map((item) => item.id === previous.id ? savedConfig : item)
+          : [...popupAdConfigDrafts, savedConfig];
+        if (!persistPopupAdConfigs(nextConfigs)) return;
+        popupAdConfigDrafts = nextConfigs;
+        closePopupAdConfigModal();
+        renderPopupAdConfigList();
+        notify("Banner configuration saved.");
+      });
       function closePopupConfiguration() {
+        closePopupAdConfigModal();
         configuredPopupSettingId = null;
         document.getElementById("popupSettingConfigPage").hidden = true;
         document.getElementById("popupBannerConfigPage").hidden = true;
+        document.getElementById("popupAdConfigPage").hidden = true;
         document.getElementById("popupSettingListPage").hidden = false;
       }
       document.getElementById("popupConfigBack").addEventListener("click", closePopupConfiguration);
