@@ -990,6 +990,7 @@
                 <tr>
                   <th style="width:140px">Parlay Count</th>
                   <th style="width:180px">Boost Percentage</th>
+                  <th style="width:130px">Minimum Odds</th>
                   <th>Maximum Win Amount</th>
                   <th style="width:110px">Version</th>
                   <th style="width:110px">Status</th>
@@ -2264,12 +2265,13 @@
           ? "· Minimum Odds: Not configured (previous values differ or are invalid)"
           : `· Minimum Odds: ${parlayBoostMinimumOdds}`;
         if (!parlayBoostOddsRules.length) {
-          body.innerHTML = '<tr><td class="empty-row" colspan="6">No Parlay Boost Odds rules yet. Add one to start.</td></tr>';
+          body.innerHTML = '<tr><td class="empty-row" colspan="7">No Parlay Boost Odds rules yet. Add one to start.</td></tr>';
           return;
         }
         body.innerHTML = [...parlayBoostOddsRules].sort(compareParlayBoostOddsRules).map((row) => `<tr data-odds-rule-id="${esc(row.id)}">
           <td>${esc(row.parlayCount)}</td>
           <td>${esc(row.boostPercent || "—")}</td>
+          <td>${esc(parlayBoostMinimumOdds || "—")}</td>
           <td>${esc(row.maxWinAmount)}</td>
           <td>v${formatParlayBoostOddsVersion(row.version)}</td>
           <td><span class="status-control">
