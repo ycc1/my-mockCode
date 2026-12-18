@@ -983,13 +983,14 @@
             </div>
           </div>
           <div class="table-wrap">
-            <table style="min-width: 900px;">
+            <table style="min-width: 980px;">
               <thead>
                 <tr>
                   <th style="width:70px">Sort</th>
                   <th style="width:140px">Parlay Count</th>
                   <th style="width:180px">Boost Percentage</th>
                   <th>Maximum Win Amount</th>
+                  <th style="width:110px">Version</th>
                   <th style="width:110px">Status</th>
                   <th style="width:120px">Action</th>
                 </tr>
@@ -1096,6 +1097,11 @@
             <div class="field">
               <label class="required" for="parlayBoostOddsModalSort">Sort</label>
               <input class="input" id="parlayBoostOddsModalSort" type="number" min="1" step="1" required>
+            </div>
+            <div class="field">
+              <label for="parlayBoostOddsModalVersion">Version</label>
+              <input class="input" id="parlayBoostOddsModalVersion" type="text" readonly>
+              <small>Automatically increases by 0.1 when this rule is updated.</small>
             </div>
             <div class="field">
               <label for="parlayBoostOddsModalStatus">Status</label>
@@ -1604,6 +1610,9 @@
             boostPercent: String(row.boostPercent || "").trim(),
             minimumOdds: String(row.minimumOdds || "1.2").trim(),
             maxWinAmount: String(row.maxWinAmount || "").trim(),
+            version: Number.isFinite(Number(row.version)) && Number(row.version) >= 1
+              ? Math.round(Number(row.version) * 10) / 10
+              : 1,
             sort: Number.isInteger(Number(row.sort)) && Number(row.sort) > 0 ? Number(row.sort) : index + 1,
             enabled: row.enabled !== false,
           }))
@@ -1615,6 +1624,12 @@
           localStorage.setItem(PARLAY_BOOST_MINIMUM_ODDS_STORAGE_KEY, parlayBoostMinimumOdds);
         }
         localStorage.setItem(PARLAY_BOOST_ODDS_STORAGE_KEY, JSON.stringify(parlayBoostOddsRules));
+      }
+      function formatParlayBoostOddsVersion(version) {
+        return (Number(version) || 1).toFixed(1);
+      }
+      function nextParlayBoostOddsVersion(version) {
+        return Math.round(((Number(version) || 1) + 0.1) * 10) / 10;
       }
       function isValidParlayBoostMinimumOdds(value) {
         return /^\d+(?:\.\d+)?$/.test(value) && Number.isFinite(Number(value)) && Number(value) > 1;
@@ -2059,7 +2074,7 @@
           ? "· Minimum Odds: Not configured (previous values differ or are invalid)"
           : `· Minimum Odds: ${parlayBoostMinimumOdds}`;
         if (!parlayBoostOddsRules.length) {
-          body.innerHTML = '<tr><td class="empty-row" colspan="6">No Parlay Boost Odds rules yet. Add one to start.</td></tr>';
+          body.innerHTML = '<tr><td class="empty-row" colspan="7">No Parlay Boost Odds rules yet. Add one to start.</td></tr>';
           return;
         }
         body.innerHTML = [...parlayBoostOddsRules].sort((a, b) => a.sort - b.sort).map((row) => `<tr data-odds-rule-id="${esc(row.id)}">
@@ -2067,6 +2082,7 @@
           <td>${esc(row.parlayCount)}</td>
           <td>${esc(row.boostPercent || "—")}</td>
           <td>${esc(row.maxWinAmount)}</td>
+          <td>v${formatParlayBoostOddsVersion(row.version)}</td>
           <td><span class="status-control">
             <label class="toggle">
               <input type="checkbox" role="switch" data-odds-rule-status="${esc(row.id)}" aria-label="Parlay Count ${esc(row.parlayCount)} status" ${row.enabled ? "checked" : ""}>
@@ -3330,8 +3346,14 @@
           input.focus();
           return;
         }
+        if (parlayBoostMinimumOdds === null || Number(parlayBoostMinimumOdds) !== Number(value)) {
+          parlayBoostOddsRules.forEach((row) => {
+            row.version = nextParlayBoostOddsVersion(row.version);
+          });
+        }
         localStorage.setItem(PARLAY_BOOST_MINIMUM_ODDS_STORAGE_KEY, value);
         parlayBoostMinimumOdds = value;
+        saveParlayBoostOddsRules();
         closeParlayBoostMinimumOddsModal();
         renderParlayBoostOddsTable();
         notify("Global Minimum Odds updated.");
@@ -3350,6 +3372,7 @@
         document.getElementById("parlayBoostOddsModalCount").value = row ? row.parlayCount : "";
         document.getElementById("parlayBoostOddsModalMaxWin").value = row ? row.maxWinAmount : "";
         document.getElementById("parlayBoostOddsModalSort").value = row ? row.sort : parlayBoostOddsRules.length + 1;
+        document.getElementById("parlayBoostOddsModalVersion").value = formatParlayBoostOddsVersion(row?.version);
         document.getElementById("parlayBoostOddsModalStatus").checked = row ? row.enabled : true;
         updateParlayBoostOddsModalStatusText();
         document.getElementById("parlayBoostOddsModal").classList.add("open");
@@ -3401,6 +3424,7 @@
         const savedRule = {
           ...editingRule,
           id: editingRule ? editingRule.id : `odds-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          version: editingRule ? nextParlayBoostOddsVersion(editingRule.version) : 1,
           parlayCount: countValue,
           maxWinAmount: maxWinAmountValue,
           sort: sortValue,
@@ -3409,7 +3433,14 @@
         const orderedRules = [...parlayBoostOddsRules].sort((a, b) => a.sort - b.sort);
         if (editingRule) orderedRules.splice(orderedRules.findIndex((row) => row.id === editingRule.id), 1);
         orderedRules.splice(sortValue - 1, 0, savedRule);
-        orderedRules.forEach((row, index) => { row.sort = index + 1; });
+        const previousSorts = new Map(parlayBoostOddsRules.map((row) => [row.id, row.sort]));
+        orderedRules.forEach((row, index) => {
+          const nextSort = index + 1;
+          if (row.id !== savedRule.id && previousSorts.get(row.id) !== nextSort) {
+            row.version = nextParlayBoostOddsVersion(row.version);
+          }
+          row.sort = nextSort;
+        });
         parlayBoostOddsRules = orderedRules;
         saveParlayBoostOddsRules();
         closeParlayBoostOddsModal();
@@ -3434,8 +3465,13 @@
         const row = parlayBoostOddsRules.find((entry) => entry.id === id);
         if (!row) return;
         if (!confirm(`Delete rule ${row.parlayCount}?`)) return;
+        const previousSorts = new Map(parlayBoostOddsRules.map((entry) => [entry.id, entry.sort]));
         parlayBoostOddsRules = parlayBoostOddsRules.filter((entry) => entry.id !== id);
-        parlayBoostOddsRules.forEach((entry, index) => { entry.sort = index + 1; });
+        parlayBoostOddsRules.forEach((entry, index) => {
+          const nextSort = index + 1;
+          if (previousSorts.get(entry.id) !== nextSort) entry.version = nextParlayBoostOddsVersion(entry.version);
+          entry.sort = nextSort;
+        });
         saveParlayBoostOddsRules();
         renderParlayBoostOddsTable();
         notify("Parlay Boost Odds rule deleted.");
@@ -3446,6 +3482,7 @@
         const row = parlayBoostOddsRules.find((entry) => entry.id === toggle.dataset.oddsRuleStatus);
         if (!row) return;
         row.enabled = toggle.checked;
+        row.version = nextParlayBoostOddsVersion(row.version);
         saveParlayBoostOddsRules();
         renderParlayBoostOddsTable();
         notify(row.enabled ? "Parlay Boost Odds rule enabled." : "Parlay Boost Odds rule disabled.");
@@ -3482,8 +3519,13 @@
         const [source] = ordered.splice(sourceIndex, 1);
         const targetIndex = ordered.findIndex((row) => row.id === target.dataset.oddsRuleId);
         if (targetIndex < 0) return;
+        const previousSorts = new Map(ordered.map((row) => [row.id, row.sort]));
         ordered.splice(targetIndex + (insertAfter ? 1 : 0), 0, source);
-        ordered.forEach((row, index) => { row.sort = index + 1; });
+        ordered.forEach((row, index) => {
+          const nextSort = index + 1;
+          if (previousSorts.get(row.id) !== nextSort) row.version = nextParlayBoostOddsVersion(row.version);
+          row.sort = nextSort;
+        });
         parlayBoostOddsRules = ordered;
         draggedParlayBoostOddsId = null;
         saveParlayBoostOddsRules();

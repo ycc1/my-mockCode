@@ -1930,7 +1930,8 @@
         const legacyConfig = parent.config?.multiActivity;
         if (Array.isArray(storedConfigs)) {
           popupAdConfigDrafts = storedConfigs.map((stored, index) => {
-            const { activities, ...config } = stored;
+            const config = { ...stored };
+            delete config.activities;
             return {
               ...defaults,
               ...config,
@@ -1940,7 +1941,8 @@
             };
           });
         } else if (legacyConfig && typeof legacyConfig === "object") {
-          const { activities, ...legacyFields } = legacyConfig;
+          const legacyFields = { ...legacyConfig };
+          delete legacyFields.activities;
           popupAdConfigDrafts = [{
             ...defaults,
             ...legacyFields,
