@@ -1044,7 +1044,7 @@
         <form class="management-modal-form" id="whitelistOutcomeForm">
           <p class="result-label" id="whitelistOutcomeHelp"></p>
           <div class="whitelist-options" id="whitelistOutcomeOptions"></div>
-          <div class="modal-actions"><button class="button" id="whitelistOutcomeCancel" type="button">Cancel</button><button class="button primary" id="whitelistOutcomeSave" type="submit">Save</button></div>
+          <div class="modal-actions"><button class="button" id="whitelistOutcomeCancel" type="button">Cancel</button><button class="button primary" id="whitelistOutcomeSave" type="submit">Save Draft</button></div>
         </form>
       </div>
     </div>
@@ -1492,6 +1492,8 @@
       let parlayBoostMinimumOdds = null;
       let publishedParlayBoostOddsRules = [];
       let publishedParlayBoostMinimumOdds = null;
+      let publishedParlayBoostOddsVersion = 1;
+      let parlayBoostOddsPublicationInitialized = false;
       let sportManagementTab = "parlay-group";
       let draggedParlayGroupId = null;
       let draggedParlayBoostOddsId = null;
@@ -1562,7 +1564,7 @@
           defaultOutcomes: whitelistDefaultOutcomes,
           items: parlayWhitelistItems.map((row) => ({ ...row, leagueId: row.id })),
         }));
-        renderParlayWhitelistPublishStatus();
+        renderParlayWhitelistTable();
       }
       function getParlayWhitelistContent(items = parlayWhitelistItems, defaultOutcomes = whitelistDefaultOutcomes) {
         return {
@@ -1582,11 +1584,16 @@
           getParlayWhitelistContent(publishedParlayWhitelistItems, publishedWhitelistDefaultOutcomes),
         );
       }
+      function getParlayWhitelistDisplayVersion() {
+        return hasUnpublishedParlayWhitelistChanges()
+          ? Math.round((publishedParlayWhitelistVersion + 0.1) * 10) / 10
+          : publishedParlayWhitelistVersion;
+      }
       function renderParlayWhitelistPublishStatus() {
         const status = document.getElementById("parlayWhitelistPublishStatus");
         if (!status) return;
         status.textContent = hasUnpublishedParlayWhitelistChanges() ? "Draft changes not published" : "Published";
-        document.getElementById("parlayWhitelistVersionDisplay").textContent = `Version v${parlayWhitelistVersion.toFixed(1)}`;
+        document.getElementById("parlayWhitelistVersionDisplay").textContent = `Version v${getParlayWhitelistDisplayVersion().toFixed(1)}`;
       }
       function initializePublishedParlayWhitelist() {
         const stored = localStorage.getItem(PARLAY_WHITELIST_PUBLISHED_STORAGE_KEY);
@@ -1707,24 +1714,37 @@
         return normalized.map((row) => ({ ...row, version: groupVersion }));
       }
       function saveParlayBoostOddsRules() {
+        if (parlayBoostOddsPublicationInitialized) {
+          const draftVersion = hasUnpublishedParlayBoostOddsChanges()
+            ? Math.round((publishedParlayBoostOddsVersion + 0.1) * 10) / 10
+            : publishedParlayBoostOddsVersion;
+          parlayBoostOddsRules = parlayBoostOddsRules.map((row) => ({ ...row, version: draftVersion }));
+        }
         if (parlayBoostMinimumOdds !== null && localStorage.getItem(PARLAY_BOOST_MINIMUM_ODDS_STORAGE_KEY) === null) {
           localStorage.setItem(PARLAY_BOOST_MINIMUM_ODDS_STORAGE_KEY, parlayBoostMinimumOdds);
         }
         localStorage.setItem(PARLAY_BOOST_ODDS_STORAGE_KEY, JSON.stringify(parlayBoostOddsRules));
+        renderParlayBoostOddsPublishStatus();
       }
-      function getParlayBoostOddsPublication() {
+      function getParlayBoostOddsPublication(groupVersion = getParlayBoostOddsGroupVersion()) {
         return {
           version: 1,
+          groupVersion,
           rules: parlayBoostOddsRules,
           minimumOdds: parlayBoostMinimumOdds,
         };
       }
       function hasUnpublishedParlayBoostOddsChanges() {
-        return JSON.stringify(getParlayBoostOddsPublication()) !== JSON.stringify({
-          version: 1,
-          rules: publishedParlayBoostOddsRules,
-          minimumOdds: publishedParlayBoostMinimumOdds,
+        const getContent = (rules, minimumOdds) => ({
+          rules: rules.map((row) => {
+            const rule = { ...row };
+            delete rule.version;
+            return rule;
+          }),
+          minimumOdds,
         });
+        return JSON.stringify(getContent(parlayBoostOddsRules, parlayBoostMinimumOdds))
+          !== JSON.stringify(getContent(publishedParlayBoostOddsRules, publishedParlayBoostMinimumOdds));
       }
       function renderParlayBoostOddsPublishStatus() {
         const status = document.getElementById("parlayBoostOddsPublishStatus");
@@ -1734,6 +1754,7 @@
         const stored = localStorage.getItem(PARLAY_BOOST_ODDS_PUBLISHED_STORAGE_KEY);
         if (stored === null) {
           publishedParlayBoostOddsRules = normalizeParlayBoostOddsRules(parlayBoostOddsRules);
+          publishedParlayBoostOddsVersion = getParlayBoostOddsGroupVersion(publishedParlayBoostOddsRules);
           publishedParlayBoostMinimumOdds = parlayBoostMinimumOdds;
           localStorage.setItem(PARLAY_BOOST_ODDS_PUBLISHED_STORAGE_KEY, JSON.stringify(getParlayBoostOddsPublication()));
           return;
@@ -1743,6 +1764,10 @@
           const rules = Array.isArray(publication) ? publication : publication?.rules;
           if (!Array.isArray(rules)) throw new Error("Published Parlay Boost Odds data must contain a rules array.");
           publishedParlayBoostOddsRules = normalizeParlayBoostOddsRules(rules);
+          const groupVersion = Number(publication.groupVersion);
+          publishedParlayBoostOddsVersion = Number.isFinite(groupVersion) && groupVersion >= 1
+            ? Math.round(groupVersion * 10) / 10
+            : getParlayBoostOddsGroupVersion(publishedParlayBoostOddsRules);
           const minimumOdds = Array.isArray(publication)
             ? localStorage.getItem(PARLAY_BOOST_MINIMUM_ODDS_STORAGE_KEY)
             : publication.minimumOdds;
@@ -1753,24 +1778,36 @@
           console.error("Could not load published Parlay Boost Odds data.", error);
           publishedParlayBoostOddsRules = [];
           publishedParlayBoostMinimumOdds = null;
+          publishedParlayBoostOddsVersion = 1;
         }
       }
       function publishParlayBoostOdds() {
-        const publication = getParlayBoostOddsPublication();
+        if (!hasUnpublishedParlayBoostOddsChanges()) {
+          notify("There are no Parlay Boost Odds changes to publish.");
+          return;
+        }
+        const nextVersion = Math.round((publishedParlayBoostOddsVersion + 0.1) * 10) / 10;
+        parlayBoostOddsRules = parlayBoostOddsRules.map((row) => ({ ...row, version: nextVersion }));
+        const publication = getParlayBoostOddsPublication(nextVersion);
         localStorage.setItem(PARLAY_BOOST_ODDS_PUBLISHED_STORAGE_KEY, JSON.stringify(publication));
+        saveParlayBoostOddsRules();
         publishedParlayBoostOddsRules = normalizeParlayBoostOddsRules(publication.rules);
         publishedParlayBoostMinimumOdds = publication.minimumOdds;
+        publishedParlayBoostOddsVersion = nextVersion;
+        renderParlayBoostOddsTable();
         renderParlayBoostOddsPublishStatus();
         notify("Parlay Boost Odds saved and published.");
       }
       function formatParlayBoostOddsVersion(version) {
         return (Number(version) || 1).toFixed(1);
       }
-      function updateParlayBoostOddsGroupVersion(rules = parlayBoostOddsRules) {
-        const currentVersion = Math.max(1, ...rules.map((row) => Number(row.version) || 1));
-        const nextVersion = Math.round((currentVersion + 0.1) * 10) / 10;
-        rules.forEach((row) => { row.version = nextVersion; });
-        return nextVersion;
+      function getParlayBoostOddsGroupVersion(rules = parlayBoostOddsRules) {
+        return Math.max(1, ...rules.map((row) => Number(row.version) || 1));
+      }
+      function getParlayBoostOddsDraftVersion() {
+        return hasUnpublishedParlayBoostOddsChanges()
+          ? Math.round((publishedParlayBoostOddsVersion + 0.1) * 10) / 10
+          : publishedParlayBoostOddsVersion;
       }
       function isValidParlayBoostMinimumOdds(value) {
         return /^\d+(?:\.\d+)?$/.test(value) && Number.isFinite(Number(value)) && Number(value) > 1;
@@ -1846,6 +1883,8 @@
       }
       if (shouldSaveParlayBoostOddsRules) saveParlayBoostOddsRules();
       initializePublishedParlayBoostOdds();
+      parlayBoostOddsPublicationInitialized = true;
+      saveParlayBoostOddsRules();
       function sortedParlayGroups() {
         return [...parlayGroups].sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
       }
@@ -2211,7 +2250,7 @@
         body.innerHTML = parlayWhitelistItems.map((row) => `<tr>
           <td>${esc(row.id)}</td>
           <td>${esc(row.league)}</td>
-          <td>v${parlayWhitelistVersion.toFixed(1)}</td>
+          <td>v${getParlayWhitelistDisplayVersion().toFixed(1)}</td>
           <td><span class="parlay-group-status"><label class="toggle"><input type="checkbox" role="switch" data-whitelist-status="${esc(row.id)}" aria-label="${esc(row.league)} status" ${row.enabled ? "checked" : ""}><span></span></label></span></td>
           <td><div class="row-actions">
             <button class="icon-button" type="button" data-view-whitelist-events="${esc(row.id)}">View Event</button>
@@ -3345,8 +3384,8 @@
         const candidates = mode === "default" ? [] : whitelistEventCandidates(row, eventId);
         document.getElementById("whitelistOutcomeTitle").textContent = mode === "default" ? "Set Outcome Default" : mode === "view" ? "View Outcome" : "Edit Outcome";
         document.getElementById("whitelistOutcomeHelp").textContent = mode === "default"
-          ? "Saving applies these outcomes to all existing events and future events, replacing event-specific settings."
-          : "Only selected outcomes are available for this event in Parlay Boost.";
+          ? "Changes are saved as a draft. Click Save & Publish on the WhiteList page to apply them; publishing replaces event-specific settings."
+          : "Draft only: selected outcomes become available for this event after Save & Publish.";
         document.getElementById("whitelistOutcomeOptions").innerHTML = whitelistOutcomeTypes.map((outcome) => {
           const candidate = candidates.find((entry) => entry.id === `${eventId}-${outcome.key}`);
           const label = mode === "default" ? outcome.label : candidate?.outcome;
@@ -3372,7 +3411,7 @@
         event.preventDefault();
         const selected = [...document.querySelectorAll('#whitelistOutcomeOptions input[name="whitelistOutcome"]:checked')].map((input) => input.value);
         if (whitelistOutcomeMode === "default") {
-          if (!confirm("Apply these default outcomes to all existing events? Event-specific outcome settings will be replaced.")) return;
+          if (!confirm("Update the WhiteList draft with these default outcomes? Event-specific draft settings will be replaced. Click Save & Publish to apply the change.")) return;
           whitelistDefaultOutcomes = selected;
           parlayWhitelistItems.forEach((row) => { row.outcomeOverrides = {}; });
         } else if (whitelistOutcomeMode === "edit") {
@@ -3387,7 +3426,7 @@
         }
         saveParlayWhitelist();
         closeWhitelistOutcomeModal();
-        notify("WhiteList outcomes saved.");
+        notify("WhiteList outcome draft saved. Click Save & Publish to apply it.");
       });
       document.getElementById("whitelistEventsBody").addEventListener("click", (event) => {
         const edit = event.target.closest("[data-edit-event-outcome]");
@@ -3454,7 +3493,7 @@
             importedDefaults.length !== whitelistDefaultOutcomes.length ||
             importedDefaults.some((key) => !whitelistDefaultOutcomes.includes(key))
           );
-          if (defaultsChanged && !confirm("Importing these default outcomes will replace the outcome settings of existing events. Continue?")) return;
+          if (defaultsChanged && !confirm("Importing these default outcomes will update the WhiteList draft and replace its event-specific outcomes. Click Save & Publish to apply. Continue?")) return;
           if (defaultsChanged) {
             whitelistDefaultOutcomes = importedDefaults;
             parlayWhitelistItems.forEach((row) => { row.outcomeOverrides = {}; });
@@ -3464,7 +3503,7 @@
           const added = parlayWhitelistItems.length - previousCount;
           saveParlayWhitelist();
           renderParlayWhitelistTable();
-          notify(`Imported ${incoming.length} rows, added ${added} new.`);
+          notify(`Imported ${incoming.length} rows to draft, added ${added} new. Click Save & Publish to apply.`);
         } catch (error) {
           console.error("Failed to import Parlay Boost WhiteList.", error);
           notify("Import failed. Please upload a valid JSON file.");
@@ -3501,9 +3540,6 @@
           input.focus();
           return;
         }
-        if (parlayBoostMinimumOdds === null || Number(parlayBoostMinimumOdds) !== Number(value)) {
-          updateParlayBoostOddsGroupVersion();
-        }
         localStorage.setItem(PARLAY_BOOST_MINIMUM_ODDS_STORAGE_KEY, value);
         parlayBoostMinimumOdds = value;
         saveParlayBoostOddsRules();
@@ -3525,7 +3561,7 @@
         document.getElementById("parlayBoostOddsModalCount").value = row ? row.parlayCount : "";
         document.getElementById("parlayBoostOddsModalMaxWin").value = row ? row.maxWinAmount : "";
         document.getElementById("parlayBoostOddsModalSort").value = row ? row.sort : parlayBoostOddsRules.length + 1;
-        document.getElementById("parlayBoostOddsModalVersion").value = formatParlayBoostOddsVersion(row?.version);
+        document.getElementById("parlayBoostOddsModalVersion").value = formatParlayBoostOddsVersion(row ? row.version : getParlayBoostOddsDraftVersion());
         document.getElementById("parlayBoostOddsModalStatus").checked = row ? row.enabled : true;
         updateParlayBoostOddsModalStatusText();
         document.getElementById("parlayBoostOddsModal").classList.add("open");
@@ -3575,11 +3611,10 @@
           error.classList.add("show");
           return;
         }
-        const hadRules = parlayBoostOddsRules.length > 0;
         const savedRule = {
           ...editingRule,
           id: editingRule ? editingRule.id : `odds-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-          version: editingRule ? editingRule.version : 1,
+          version: editingRule ? editingRule.version : getParlayBoostOddsDraftVersion(),
           parlayCount: countValue,
           maxWinAmount: maxWinAmountValue,
           sort: sortValue,
@@ -3591,7 +3626,6 @@
         orderedRules.forEach((row, index) => {
           row.sort = index + 1;
         });
-        if (hadRules) updateParlayBoostOddsGroupVersion(orderedRules);
         parlayBoostOddsRules = orderedRules;
         saveParlayBoostOddsRules();
         closeParlayBoostOddsModal();
@@ -3620,7 +3654,6 @@
         parlayBoostOddsRules.forEach((entry, index) => {
           entry.sort = index + 1;
         });
-        if (parlayBoostOddsRules.length) updateParlayBoostOddsGroupVersion();
         saveParlayBoostOddsRules();
         renderParlayBoostOddsTable();
         notify("Parlay Boost Odds rule deleted.");
@@ -3631,7 +3664,6 @@
         const row = parlayBoostOddsRules.find((entry) => entry.id === toggle.dataset.oddsRuleStatus);
         if (!row) return;
         row.enabled = toggle.checked;
-        updateParlayBoostOddsGroupVersion();
         saveParlayBoostOddsRules();
         renderParlayBoostOddsTable();
         notify(row.enabled ? "Parlay Boost Odds rule enabled." : "Parlay Boost Odds rule disabled.");
@@ -3668,13 +3700,10 @@
         const [source] = ordered.splice(sourceIndex, 1);
         const targetIndex = ordered.findIndex((row) => row.id === target.dataset.oddsRuleId);
         if (targetIndex < 0) return;
-        const previousOrder = ordered.map((row) => row.id).join("|");
         ordered.splice(targetIndex + (insertAfter ? 1 : 0), 0, source);
-        const orderChanged = previousOrder !== ordered.map((row) => row.id).join("|");
         ordered.forEach((row, index) => {
           row.sort = index + 1;
         });
-        if (orderChanged) updateParlayBoostOddsGroupVersion(ordered);
         parlayBoostOddsRules = ordered;
         draggedParlayBoostOddsId = null;
         saveParlayBoostOddsRules();
