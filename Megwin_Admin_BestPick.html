@@ -942,10 +942,7 @@
             <div class="sport-mgmt-toolbar-actions">
               <button class="button primary" id="addParlayWhitelist" type="button">＋ Add</button>
               <button class="button" id="setWhitelistOutcomeDefault" type="button">Set Outcome Default</button>
-              <button class="button" id="exportParlayWhitelist" type="button">Export</button>
-              <button class="button" id="importParlayWhitelist" type="button">Import</button>
               <button class="button primary" id="publishParlayWhitelist" type="button">Save &amp; Publish</button>
-              <input id="importParlayWhitelistFile" type="file" accept=".json,application/json" hidden>
             </div>
           </div>
           <div class="table-wrap">
@@ -1637,32 +1634,6 @@
         renderParlayWhitelistTable();
         notify("Parlay Boost WhiteList saved and published.");
       }
-      function exportParlayWhitelist() {
-        const now = new Date();
-        const stamp = now.toISOString().replace(/[:.]/g, "-");
-        const payload = {
-          version: 3,
-          exportedAt: now.toISOString(),
-          total: parlayWhitelistItems.length,
-          defaultOutcomes: whitelistDefaultOutcomes,
-          items: parlayWhitelistItems.map((row) => ({ ...row, leagueId: row.id })),
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `parlay-boost-whitelist-${stamp}.json`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
-        notify("Parlay Boost WhiteList exported.");
-      }
-      function parseParlayWhitelistImportPayload(payload) {
-        if (Array.isArray(payload)) return payload;
-        if (payload && Array.isArray(payload.items)) return payload.items;
-        throw new Error("Invalid import format.");
-      }
       function parseWhitelistDefaultOutcomes(payload) {
         if (!payload || Array.isArray(payload) || !Object.hasOwn(payload, "defaultOutcomes")) return null;
         const valid = new Set(whitelistOutcomeTypes.map((outcome) => outcome.key));
@@ -1846,7 +1817,11 @@
         const storedWhitelist = JSON.parse(localStorage.getItem(PARLAY_WHITELIST_STORAGE_KEY));
         const storedDefaults = parseWhitelistDefaultOutcomes(storedWhitelist);
         if (storedDefaults) whitelistDefaultOutcomes = storedDefaults;
-        parlayWhitelistItems = normalizeParlayWhitelist(storedWhitelist ? parseParlayWhitelistImportPayload(storedWhitelist) : []);
+        const storedWhitelistItems = Array.isArray(storedWhitelist) ? storedWhitelist : storedWhitelist?.items;
+        if (storedWhitelist !== null && !Array.isArray(storedWhitelistItems)) {
+          throw new Error("Stored WhiteList data must contain an items array.");
+        }
+        parlayWhitelistItems = normalizeParlayWhitelist(storedWhitelistItems || []);
       } catch (error) {
         console.error("Could not load Parlay Boost WhiteList data from local storage.", error);
         parlayWhitelistItems = [];
@@ -3469,45 +3444,6 @@
         saveParlayWhitelist();
         renderParlayWhitelistTable();
         notify(row.enabled ? "WhiteList league enabled." : "WhiteList league disabled.");
-      });
-      document.getElementById("exportParlayWhitelist").addEventListener("click", exportParlayWhitelist);
-      document.getElementById("importParlayWhitelist").addEventListener("click", () => {
-        document.getElementById("importParlayWhitelistFile").click();
-      });
-      document.getElementById("importParlayWhitelistFile").addEventListener("change", async (event) => {
-        const input = event.target;
-        const file = input.files && input.files[0];
-        if (!file) return;
-        try {
-          const text = await file.text();
-          const payload = JSON.parse(text);
-          const incoming = normalizeParlayWhitelist(parseParlayWhitelistImportPayload(payload));
-          const importedDefaults = parseWhitelistDefaultOutcomes(payload);
-          if (!incoming.length && !importedDefaults) {
-            notify("No valid WhiteList rows found in import file.");
-            return;
-          }
-          const defaultsChanged = importedDefaults && (
-            importedDefaults.length !== whitelistDefaultOutcomes.length ||
-            importedDefaults.some((key) => !whitelistDefaultOutcomes.includes(key))
-          );
-          if (defaultsChanged && !confirm("Importing these default outcomes will update the WhiteList draft and replace its event-specific outcomes. Click Save & Publish to apply. Continue?")) return;
-          if (defaultsChanged) {
-            whitelistDefaultOutcomes = importedDefaults;
-            parlayWhitelistItems.forEach((row) => { row.outcomeOverrides = {}; });
-          }
-          const previousCount = parlayWhitelistItems.length;
-          parlayWhitelistItems = normalizeParlayWhitelist([...parlayWhitelistItems, ...incoming]);
-          const added = parlayWhitelistItems.length - previousCount;
-          saveParlayWhitelist();
-          renderParlayWhitelistTable();
-          notify(`Imported ${incoming.length} rows to draft, added ${added} new. Click Save & Publish to apply.`);
-        } catch (error) {
-          console.error("Failed to import Parlay Boost WhiteList.", error);
-          notify("Import failed. Please upload a valid JSON file.");
-        } finally {
-          input.value = "";
-        }
       });
       function updateParlayBoostOddsModalStatusText() {
         const enabled = document.getElementById("parlayBoostOddsModalStatus").checked;
