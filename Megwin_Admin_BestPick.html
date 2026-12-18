@@ -276,7 +276,6 @@
       .candidate-options h4 { margin: 0 0 10px; font-size: 13px; }
       .drag-cell[draggable="true"] { cursor: grab; user-select: none; }
       .drag-cell[draggable="true"]:active { cursor: grabbing; }
-      .odds-drag-handle { display: inline-block; width: auto; margin-right: 6px; }
       tr.dragging { opacity: .45; }
       .candidate-choice { display: block; width: 100%; margin: 6px 0; padding: 10px; border: 1px solid #e4e7ec; border-radius: 4px; background: #fff; color: #344054; text-align: left; }
       .candidate-choice:hover, .candidate-choice.selected { border-color: var(--blue-dark); color: var(--blue-dark); }
@@ -986,10 +985,9 @@
             </div>
           </div>
           <div class="table-wrap">
-            <table style="min-width: 980px;">
+            <table style="min-width: 900px;">
               <thead>
                 <tr>
-                  <th style="width:70px">Sort</th>
                   <th style="width:140px">Parlay Count</th>
                   <th style="width:180px">Boost Percentage</th>
                   <th>Maximum Win Amount</th>
@@ -1094,17 +1092,12 @@
               <input class="input" id="parlayBoostOddsModalCount" type="text" placeholder="Please enter" required>
             </div>
             <div class="field">
+              <label class="required" for="parlayBoostOddsModalBoostPercent">Boost Percentage</label>
+              <input class="input" id="parlayBoostOddsModalBoostPercent" type="text" placeholder="Please enter" required>
+            </div>
+            <div class="field">
               <label class="required" for="parlayBoostOddsModalMaxWin">Maximum Win Amount</label>
               <input class="input" id="parlayBoostOddsModalMaxWin" type="text" placeholder="Please enter" required>
-            </div>
-            <div class="field">
-              <label class="required" for="parlayBoostOddsModalSort">Sort</label>
-              <input class="input" id="parlayBoostOddsModalSort" type="number" min="1" step="1" required>
-            </div>
-            <div class="field">
-              <label for="parlayBoostOddsModalVersion">Version</label>
-              <input class="input" id="parlayBoostOddsModalVersion" type="text" readonly>
-              <small>Automatically increases by 0.1 when this rule is updated.</small>
             </div>
             <div class="field">
               <label for="parlayBoostOddsModalStatus">Status</label>
@@ -1496,7 +1489,6 @@
       let parlayBoostOddsPublicationInitialized = false;
       let sportManagementTab = "parlay-group";
       let draggedParlayGroupId = null;
-      let draggedParlayBoostOddsId = null;
       let editingParlayBoostOddsId = null;
 
       const esc = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({
@@ -1692,6 +1684,13 @@
       function whitelistEventCandidates(row, eventId) {
         return prematchPool.filter((entry) => entry.eventId === eventId && entry.league === row.league);
       }
+      function compareParlayBoostOddsRules(a, b) {
+        const countA = Number.parseInt(a.parlayCount, 10);
+        const countB = Number.parseInt(b.parlayCount, 10);
+        const orderA = Number.isFinite(countA) ? countA : Number.MAX_SAFE_INTEGER;
+        const orderB = Number.isFinite(countB) ? countB : Number.MAX_SAFE_INTEGER;
+        return orderA - orderB || a.parlayCount.localeCompare(b.parlayCount, undefined, { numeric: true });
+      }
       function normalizeParlayBoostOddsRules(list) {
         if (!Array.isArray(list)) return [];
         const normalized = list
@@ -1705,11 +1704,9 @@
             version: Number.isFinite(Number(row.version)) && Number(row.version) >= 1
               ? Math.round(Number(row.version) * 10) / 10
               : 1,
-            sort: Number.isInteger(Number(row.sort)) && Number(row.sort) > 0 ? Number(row.sort) : index + 1,
             enabled: row.enabled !== false,
           }))
-          .sort((a, b) => a.sort - b.sort)
-          .map((row, index) => ({ ...row, sort: index + 1 }));
+          .sort(compareParlayBoostOddsRules);
         const groupVersion = Math.max(1, ...normalized.map((row) => row.version));
         return normalized.map((row) => ({ ...row, version: groupVersion }));
       }
@@ -2267,11 +2264,10 @@
           ? "· Minimum Odds: Not configured (previous values differ or are invalid)"
           : `· Minimum Odds: ${parlayBoostMinimumOdds}`;
         if (!parlayBoostOddsRules.length) {
-          body.innerHTML = '<tr><td class="empty-row" colspan="7">No Parlay Boost Odds rules yet. Add one to start.</td></tr>';
+          body.innerHTML = '<tr><td class="empty-row" colspan="6">No Parlay Boost Odds rules yet. Add one to start.</td></tr>';
           return;
         }
-        body.innerHTML = [...parlayBoostOddsRules].sort((a, b) => a.sort - b.sort).map((row) => `<tr data-odds-rule-id="${esc(row.id)}">
-          <td class="order-cell"><span class="drag-cell odds-drag-handle" draggable="true" data-odds-rule-drag title="Drag to reorder" aria-label="Drag to reorder">⠿</span> ${row.sort}</td>
+        body.innerHTML = [...parlayBoostOddsRules].sort(compareParlayBoostOddsRules).map((row) => `<tr data-odds-rule-id="${esc(row.id)}">
           <td>${esc(row.parlayCount)}</td>
           <td>${esc(row.boostPercent || "—")}</td>
           <td>${esc(row.maxWinAmount)}</td>
@@ -3559,9 +3555,8 @@
         document.getElementById("parlayBoostOddsFormError").classList.remove("show");
         document.getElementById("parlayBoostOddsModalTitle").textContent = row ? "Edit Parlay Boost Odds" : "Add Parlay Boost Odds";
         document.getElementById("parlayBoostOddsModalCount").value = row ? row.parlayCount : "";
+        document.getElementById("parlayBoostOddsModalBoostPercent").value = row ? row.boostPercent : "";
         document.getElementById("parlayBoostOddsModalMaxWin").value = row ? row.maxWinAmount : "";
-        document.getElementById("parlayBoostOddsModalSort").value = row ? row.sort : parlayBoostOddsRules.length + 1;
-        document.getElementById("parlayBoostOddsModalVersion").value = formatParlayBoostOddsVersion(row ? row.version : getParlayBoostOddsDraftVersion());
         document.getElementById("parlayBoostOddsModalStatus").checked = row ? row.enabled : true;
         updateParlayBoostOddsModalStatusText();
         document.getElementById("parlayBoostOddsModal").classList.add("open");
@@ -3577,8 +3572,8 @@
       document.getElementById("parlayBoostOddsForm").addEventListener("submit", (event) => {
         event.preventDefault();
         const countValue = document.getElementById("parlayBoostOddsModalCount").value.trim();
+        const boostPercentValue = document.getElementById("parlayBoostOddsModalBoostPercent").value.trim();
         const maxWinAmountValue = document.getElementById("parlayBoostOddsModalMaxWin").value.trim();
-        const sortValue = Number(document.getElementById("parlayBoostOddsModalSort").value);
         const editingRule = parlayBoostOddsRules.find((row) => row.id === editingParlayBoostOddsId);
         const error = document.getElementById("parlayBoostOddsFormError");
         error.classList.remove("show");
@@ -3594,16 +3589,16 @@
           document.getElementById("parlayBoostOddsModalCount").focus();
           return;
         }
+        if (!boostPercentValue) {
+          error.textContent = "Boost Percentage is required.";
+          error.classList.add("show");
+          document.getElementById("parlayBoostOddsModalBoostPercent").focus();
+          return;
+        }
         if (!maxWinAmountValue) {
           error.textContent = "Maximum Win Amount is required.";
           error.classList.add("show");
           document.getElementById("parlayBoostOddsModalMaxWin").focus();
-          return;
-        }
-        if (!Number.isInteger(sortValue) || sortValue < 1 || sortValue > parlayBoostOddsRules.length + (editingParlayBoostOddsId ? 0 : 1)) {
-          error.textContent = `Sort must be between 1 and ${parlayBoostOddsRules.length + (editingParlayBoostOddsId ? 0 : 1)}.`;
-          error.classList.add("show");
-          document.getElementById("parlayBoostOddsModalSort").focus();
           return;
         }
         if (editingParlayBoostOddsId && !editingRule) {
@@ -3616,16 +3611,12 @@
           id: editingRule ? editingRule.id : `odds-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
           version: editingRule ? editingRule.version : getParlayBoostOddsDraftVersion(),
           parlayCount: countValue,
+          boostPercent: boostPercentValue,
           maxWinAmount: maxWinAmountValue,
-          sort: sortValue,
           enabled: document.getElementById("parlayBoostOddsModalStatus").checked,
         };
-        const orderedRules = [...parlayBoostOddsRules].sort((a, b) => a.sort - b.sort);
-        if (editingRule) orderedRules.splice(orderedRules.findIndex((row) => row.id === editingRule.id), 1);
-        orderedRules.splice(sortValue - 1, 0, savedRule);
-        orderedRules.forEach((row, index) => {
-          row.sort = index + 1;
-        });
+        const orderedRules = [...parlayBoostOddsRules.filter((row) => row.id !== savedRule.id), savedRule]
+          .sort(compareParlayBoostOddsRules);
         parlayBoostOddsRules = orderedRules;
         saveParlayBoostOddsRules();
         closeParlayBoostOddsModal();
@@ -3651,9 +3642,6 @@
         if (!row) return;
         if (!confirm(`Delete rule ${row.parlayCount}?`)) return;
         parlayBoostOddsRules = parlayBoostOddsRules.filter((entry) => entry.id !== id);
-        parlayBoostOddsRules.forEach((entry, index) => {
-          entry.sort = index + 1;
-        });
         saveParlayBoostOddsRules();
         renderParlayBoostOddsTable();
         notify("Parlay Boost Odds rule deleted.");
@@ -3667,52 +3655,6 @@
         saveParlayBoostOddsRules();
         renderParlayBoostOddsTable();
         notify(row.enabled ? "Parlay Boost Odds rule enabled." : "Parlay Boost Odds rule disabled.");
-      });
-      document.getElementById("parlayBoostOddsBody").addEventListener("dragstart", (event) => {
-        const handle = event.target.closest("[data-odds-rule-drag]");
-        const row = handle?.closest("tr[data-odds-rule-id]");
-        if (!row) {
-          event.preventDefault();
-          return;
-        }
-        draggedParlayBoostOddsId = row.dataset.oddsRuleId;
-        row.classList.add("dragging");
-        if (event.dataTransfer) {
-          event.dataTransfer.effectAllowed = "move";
-          event.dataTransfer.setData("text/plain", draggedParlayBoostOddsId);
-        }
-      });
-      document.getElementById("parlayBoostOddsBody").addEventListener("dragover", (event) => {
-        const row = event.target.closest("tr[data-odds-rule-id]");
-        if (!draggedParlayBoostOddsId || !row || row.dataset.oddsRuleId === draggedParlayBoostOddsId) return;
-        event.preventDefault();
-        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
-      });
-      document.getElementById("parlayBoostOddsBody").addEventListener("drop", (event) => {
-        const target = event.target.closest("tr[data-odds-rule-id]");
-        const sourceId = draggedParlayBoostOddsId || event.dataTransfer?.getData("text/plain");
-        if (!sourceId || !target || target.dataset.oddsRuleId === sourceId) return;
-        event.preventDefault();
-        const insertAfter = event.clientY >= target.getBoundingClientRect().top + target.getBoundingClientRect().height / 2;
-        const ordered = [...parlayBoostOddsRules].sort((a, b) => a.sort - b.sort);
-        const sourceIndex = ordered.findIndex((row) => row.id === sourceId);
-        if (sourceIndex < 0) return;
-        const [source] = ordered.splice(sourceIndex, 1);
-        const targetIndex = ordered.findIndex((row) => row.id === target.dataset.oddsRuleId);
-        if (targetIndex < 0) return;
-        ordered.splice(targetIndex + (insertAfter ? 1 : 0), 0, source);
-        ordered.forEach((row, index) => {
-          row.sort = index + 1;
-        });
-        parlayBoostOddsRules = ordered;
-        draggedParlayBoostOddsId = null;
-        saveParlayBoostOddsRules();
-        renderParlayBoostOddsTable();
-        notify("Parlay Boost Odds order updated.");
-      });
-      document.getElementById("parlayBoostOddsBody").addEventListener("dragend", () => {
-        document.getElementById("parlayBoostOddsBody").querySelector(".dragging")?.classList.remove("dragging");
-        draggedParlayBoostOddsId = null;
       });
       document.getElementById("tableBody").addEventListener("click", handleTableClick);
       document.getElementById("tableBody").addEventListener("change", (event) => {
