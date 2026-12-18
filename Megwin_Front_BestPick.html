@@ -337,6 +337,7 @@
     const BEST_PICK_KEY = "megwin_best_pick_setting_v1";
     const MODULE_KEY = "megwin_sport_homepage_best_picks_demo_v1";
     const PARLAY_BOOST_ODDS_STORAGE_KEY = "megwin_parlay_boost_odds_v1";
+    const PARLAY_BOOST_ODDS_PUBLISHED_STORAGE_KEY = "megwin_parlay_boost_odds_published_v1";
     const SYNC_CHANNEL = "megwin-best-pick-sync-v1";
     const categoryNames = { hot:"HOT LIVE", outright:"OUTRIGHT", props:"PLAYER PROPS", parlay:"PARLAY BOOST" };
     const defaultModuleConfig = {
@@ -436,8 +437,11 @@
       }
     }
     function readParlayBoostOddsRules() {
-      const rules = readStored(PARLAY_BOOST_ODDS_STORAGE_KEY, []);
-      return Array.isArray(rules) ? rules : [];
+      const published = readStored(PARLAY_BOOST_ODDS_PUBLISHED_STORAGE_KEY, null);
+      if (Array.isArray(published)) return published;
+      if (published && Array.isArray(published.rules)) return published.rules;
+      const legacyRules = readStored(PARLAY_BOOST_ODDS_STORAGE_KEY, []);
+      return Array.isArray(legacyRules) ? legacyRules : [];
     }
     function formatParlayBoostOddsVersion(version) {
       return (Number(version) || 1).toFixed(1);
@@ -933,7 +937,7 @@
       document.getElementById("syncStatus").textContent = `Sincronizado ${new Date().toLocaleTimeString("es-MX", { hour:"2-digit", minute:"2-digit" })}`;
     }
     window.addEventListener("storage", (event) => {
-      if (event.key === PARLAY_BOOST_ODDS_STORAGE_KEY) {
+      if (event.key === PARLAY_BOOST_ODDS_PUBLISHED_STORAGE_KEY) {
         renderSlip();
       }
       if (event.key === MODULE_KEY || event.key === BEST_PICK_KEY) {
