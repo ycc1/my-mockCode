@@ -687,6 +687,21 @@
       .preview-note { margin: 11px 0 0; color: #a0aab5; font-size: 9px; line-height: 1.45; }
       .preview-placeholder { padding: 34px 14px; color: #8996a3; font-size: 10px; text-align: center; }
       .preview-placeholder strong { display: block; margin-bottom: 6px; color: #58697b; font-size: 11px; }
+      .popular-match-table { min-width: 4300px; }
+      .popular-match-table td { white-space: nowrap; }
+      .popular-match-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+      .popular-match-editor-main { display: grid; gap: 12px; min-width: 0; }
+      .popular-match-editor-card { padding: 15px; }
+      .popular-match-editor-card h2 { margin: 0 0 14px; color: #24364a; font-size: 13px; font-weight: 700; }
+      .popular-match-basic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .popular-match-locale-field { display: grid; grid-template-columns: minmax(0, 1fr) 68px; gap: 6px; }
+      .popular-match-date-range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 7px; align-items: center; }
+      .popular-match-date-range span { color: #98a2b3; font-size: 11px; }
+      .popular-match-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; color: #475467; font-size: 11px; }
+      .popular-match-switch input { accent-color: var(--blue); }
+      .popular-match-device-options { display: flex; flex-wrap: wrap; gap: 7px; }
+      .popular-match-device-options .check-option { min-height: 34px; }
+      .popular-match-editor-actions { position: sticky; bottom: 0; z-index: 4; display: flex; justify-content: flex-end; gap: 8px; padding: 11px 0; margin-top: 12px; background: #f5f7fbf0; backdrop-filter: blur(6px); }
       .toast {
         position: fixed;
         right: 24px;
@@ -761,6 +776,7 @@
         .editor-grid { grid-template-columns: minmax(0, 1fr); }
         .editor-main { padding: 13px; }
         .form-grid { grid-template-columns: 1fr; }
+        .popular-match-basic-grid { grid-template-columns: 1fr; }
         .parlay-selection { flex-wrap: wrap; }
         .sgp-price { flex: 1 1 135px; }
         .super-odds-row { grid-template-columns: minmax(0, 1fr) 82px minmax(120px, 140px); gap: 6px; }
@@ -842,6 +858,250 @@
             <h1 id="sportConfigPlaceholderTitle">Sport Config</h1>
             <p class="page-subtitle">This configuration page has been removed.</p>
           </div>
+        </div>
+      </section>
+      <section id="popularMatchPopupView" hidden>
+        <div id="popularMatchPopupListPage">
+          <div class="page-heading">
+            <div>
+              <p class="crumb">System Management　/　Popup　/　Popular Match Information Popup</p>
+              <h1>Popular Match Information Popup</h1>
+              <p class="page-subtitle">Configure hot-match popup content and display rules.</p>
+            </div>
+            <button class="button primary" id="addPopularMatchPopup" type="button">＋ Add</button>
+          </div>
+          <section class="card">
+            <div class="table-tools">
+              <span class="result-label" id="popularMatchPopupResult">Showing 0 records</span>
+            </div>
+            <div class="table-wrap">
+              <table class="popular-match-table">
+                <thead id="popularMatchPopupHead"></thead>
+                <tbody id="popularMatchPopupBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <div id="popularMatchPopupEditor" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="crumb">System Management　/　Popup　/　Popular Match Information Popup　/　Edit Popup</p>
+              <h1 id="popularMatchPopupEditorHeading">Edit Popup (Hot Match)</h1>
+            </div>
+            <button class="button" id="popularMatchPopupBack" type="button">← Back to list</button>
+          </div>
+          <form id="popularMatchPopupForm">
+            <div class="form-error" id="popularMatchPopupError" role="alert"></div>
+            <div class="popular-match-editor-layout">
+              <div class="popular-match-editor-main">
+                <section class="card popular-match-editor-card">
+                  <h2>Basic Settings</h2>
+                  <div class="form-grid popular-match-basic-grid">
+                    <div class="field">
+                      <label class="required" for="popularMatchPopupName">Popup Name</label>
+                      <input class="input" id="popularMatchPopupName" required>
+                    </div>
+                    <div class="field">
+                      <label for="popularMatchPopupLevel">Level</label>
+                      <input class="input" id="popularMatchPopupLevel" type="number" min="0" step="1" required>
+                    </div>
+                    <div class="field">
+                      <label>Status</label>
+                      <label class="popular-match-switch">
+                        <input id="popularMatchPopupStatus" type="checkbox" role="switch">
+                        <span>Enabled</span>
+                      </label>
+                    </div>
+                    <div class="field">
+                      <label class="required" for="popularMatchPopupTitle">Title</label>
+                      <div class="popular-match-locale-field">
+                        <input class="input" id="popularMatchPopupTitle" required>
+                        <select class="select" id="popularMatchPopupTitleLocale" aria-label="Title language">
+                          <option>ES</option><option>PT</option><option>EN</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="popularMatchPopupSubtitle">Subtitle</label>
+                      <div class="popular-match-locale-field">
+                        <input class="input" id="popularMatchPopupSubtitle">
+                        <select class="select" id="popularMatchPopupSubtitleLocale" aria-label="Subtitle language">
+                          <option>ES</option><option>PT</option><option>EN</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label class="required" for="popularMatchPopupValidFrom">Valid Period</label>
+                      <div class="popular-match-date-range">
+                        <input class="input" id="popularMatchPopupValidFrom" type="datetime-local" required>
+                        <span>to</span>
+                        <input class="input" id="popularMatchPopupValidTo" type="datetime-local" required>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="popularMatchPopupTimeZone">Time Zone</label>
+                      <select class="select" id="popularMatchPopupTimeZone">
+                        <option>CDMX (UTC-6)</option><option>UTC</option><option>Local Time</option>
+                      </select>
+                    </div>
+                  </div>
+                </section>
+                <section class="card popular-match-editor-card">
+                  <h2>Match Information</h2>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label class="required" for="popularMatchPopupMatchId">Associated Match ID</label>
+                      <input class="input" id="popularMatchPopupMatchId" required>
+                    </div>
+                    <div class="field">
+                      <label for="popularMatchPopupMatchStatus">Match Status</label>
+                      <select class="select" id="popularMatchPopupMatchStatus">
+                        <option>Upcoming</option><option>In Progress</option><option>Finished</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label class="required" for="popularMatchPopupHomeTeam">Home Team</label>
+                      <input class="input" id="popularMatchPopupHomeTeam" required>
+                    </div>
+                    <div class="field">
+                      <label class="required" for="popularMatchPopupAwayTeam">Away Team</label>
+                      <input class="input" id="popularMatchPopupAwayTeam" required>
+                    </div>
+                    <div class="field">
+                      <label class="required" for="popularMatchPopupMatchStart">Match Start Time</label>
+                      <input class="input" id="popularMatchPopupMatchStart" type="datetime-local" required>
+                    </div>
+                    <div class="field">
+                      <label for="popularMatchPopupVenue">Venue</label>
+                      <input class="input" id="popularMatchPopupVenue">
+                    </div>
+                    <div class="field">
+                      <label class="popular-match-switch">
+                        <input id="popularMatchPopupCountdown" type="checkbox" role="switch">
+                        <span>Display start countdown</span>
+                      </label>
+                    </div>
+                    <div class="field">
+                      <label class="popular-match-switch">
+                        <input id="popularMatchPopupLocalTime" type="checkbox" role="switch">
+                        <span>Show according to local time</span>
+                      </label>
+                    </div>
+                  </div>
+                </section>
+                <section class="card popular-match-editor-card">
+                  <h2>Content &amp; Assets</h2>
+                  <div class="form-grid">
+                    <div class="field full">
+                      <label for="popularMatchPopupMainAsset">Main Asset</label>
+                      <input class="input" id="popularMatchPopupMainAsset" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif">
+                      <small id="popularMatchPopupMainAssetName">No file uploaded</small>
+                    </div>
+                    <div class="field">
+                      <label for="popularMatchPopupTag">Match Tag</label>
+                      <div class="popular-match-locale-field">
+                        <input class="input" id="popularMatchPopupTag">
+                        <select class="select" id="popularMatchPopupTagLocale" aria-label="Match tag language">
+                          <option>ES</option><option>PT</option><option>EN</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="popularMatchPopupReminder">Reminder Text</label>
+                      <div class="popular-match-locale-field">
+                        <input class="input" id="popularMatchPopupReminder">
+                        <select class="select" id="popularMatchPopupReminderLocale" aria-label="Reminder text language">
+                          <option>ES</option><option>PT</option><option>EN</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+                <section class="card popular-match-editor-card">
+                  <h2>Button Configuration</h2>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label class="popular-match-switch">
+                        <input id="popularMatchPopupPrimaryEnabled" type="checkbox" role="switch">
+                        <span>Primary Button</span>
+                      </label>
+                    </div>
+                    <div class="field">
+                      <label for="popularMatchPopupPrimaryText">Button Text</label>
+                      <div class="popular-match-locale-field">
+                        <input class="input" id="popularMatchPopupPrimaryText">
+                        <select class="select" id="popularMatchPopupPrimaryLocale" aria-label="Primary button language">
+                          <option>ES</option><option>PT</option><option>EN</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="popularMatchPopupPrimaryRedirect">Redirect</label>
+                      <select class="select" id="popularMatchPopupPrimaryRedirect">
+                        <option>Sports Betting</option><option>Match Details</option><option>Match Lobby</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label class="popular-match-switch">
+                        <input id="popularMatchPopupSecondaryEnabled" type="checkbox" role="switch">
+                        <span>Secondary Button</span>
+                      </label>
+                    </div>
+                    <div class="field">
+                      <label for="popularMatchPopupSecondaryText">Button Text</label>
+                      <div class="popular-match-locale-field">
+                        <input class="input" id="popularMatchPopupSecondaryText">
+                        <select class="select" id="popularMatchPopupSecondaryLocale" aria-label="Secondary button language">
+                          <option>ES</option><option>PT</option><option>EN</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="popularMatchPopupSecondaryRedirect">Redirect</label>
+                      <select class="select" id="popularMatchPopupSecondaryRedirect">
+                        <option>Sports Betting</option><option>Match Details</option><option>Match Lobby</option>
+                      </select>
+                    </div>
+                  </div>
+                </section>
+                <section class="card popular-match-editor-card">
+                  <h2>Display Rules</h2>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="popularMatchPopupDisplayPage">Display Page</label>
+                      <select class="select" id="popularMatchPopupDisplayPage">
+                        <option>Home (All)</option><option>Home</option><option>Sports</option><option>Live</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="popularMatchPopupTargetUsers">Target Users</label>
+                      <select class="select" id="popularMatchPopupTargetUsers">
+                        <option>All Users</option><option>New Users</option><option>Existing Users</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Device</label>
+                      <div class="popular-match-device-options">
+                        <label class="check-option"><input id="popularMatchPopupDevicePC" type="checkbox"> PC</label>
+                        <label class="check-option"><input id="popularMatchPopupDeviceH5" type="checkbox"> H5</label>
+                        <label class="check-option"><input id="popularMatchPopupDeviceAPP" type="checkbox"> APP</label>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="popularMatchPopupFrequency">Frequency</label>
+                      <select class="select" id="popularMatchPopupFrequency">
+                        <option>Once Only</option><option>Every Visit</option><option>Daily</option>
+                      </select>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+            <div class="popular-match-editor-actions">
+              <button class="button" id="popularMatchPopupCancel" type="button">Cancel</button>
+              <button class="button primary" type="submit">Save</button>
+            </div>
+          </form>
         </div>
       </section>
       <section id="popupSettingView" hidden>
@@ -940,7 +1200,7 @@
                 <thead>
                   <tr>
                     <th>Id</th><th>Banner 暗色</th><th>Banner 亮色</th><th>排序</th><th>状态</th>
-                    <th>展示日期(起)</th><th>展示日期(讫)</th><th>Create at</th><th>Update at</th><th>Update</th><th>Action</th>
+                    <th>Link Type</th><th>Link</th><th>展示日期(起)</th><th>展示日期(讫)</th><th>Create at</th><th>Update at</th><th>Update</th><th>Action</th>
                   </tr>
                 </thead>
                 <tbody id="popupBannerConfigBody"></tbody>
@@ -1012,6 +1272,7 @@
                 <option value="一般信息框(错误信息、确认信息)">一般信息框(错误信息、确认信息)</option>
                 <option value="站内信">站内信</option>
                 <option value="悬浮球">悬浮球</option>
+                <option value="热门赛事">热门赛事</option>
                 <option value="18 禁弹框">18 禁弹框</option>
               </select>
             </div>
@@ -1048,6 +1309,24 @@
                     <option value="Casion">Casion</option>
                     <option value="Live Casino">Live Casino</option>
                   </select>
+                </div>
+                <div class="field">
+                  <label class="required" for="popupSettingBannerLinkType">Link Type</label>
+                  <select class="select" id="popupSettingBannerLinkType" required>
+                    <option>Internal Route</option>
+                    <option>External URL</option>
+                    <option>Game Tag</option>
+                    <option>Popup</option>
+                    <option>Lobby</option>
+                  </select>
+                </div>
+                <div class="field" id="popupSettingBannerLinkSelectField">
+                  <label class="required" for="popupSettingBannerLinkSelect">Link</label>
+                  <select class="select" id="popupSettingBannerLinkSelect" required></select>
+                </div>
+                <div class="field" id="popupSettingBannerExternalField" hidden>
+                  <label class="required" for="popupSettingBannerExternalUrl">Link</label>
+                  <input class="input" id="popupSettingBannerExternalUrl" type="url" placeholder="https://" required>
                 </div>
                 <div class="field">
                   <label for="popupSettingBannerDark">Banner 暗色</label>
@@ -1223,6 +1502,47 @@
       const POPUP_SETTINGS_STORAGE_KEY = "megwin_popup_setting_v1";
       const POPUP_SETTINGS_DEFAULTS_SEEDED_KEY = "megwin_popup_setting_defaults_seeded_v1";
       const AGE_RESTRICTED_POPUP_SEEDED_KEY = "megwin_popup_setting_18_plus_seeded_v1";
+      const POPULAR_MATCH_POPUPS_STORAGE_KEY = "megwin_popular_match_popups_v1";
+      const defaultPopularMatchPopups = [{
+        id: "popular-match-popup-01",
+        popupName: "热门赛事信息弹窗",
+        status: true,
+        level: 6,
+        title: "UEFA Champions League",
+        titleLocale: "ES",
+        subtitle: "Semifinal · Partido de Ida",
+        subtitleLocale: "ES",
+        validFrom: "2026-12-16T00:00",
+        validTo: "2026-12-31T23:59",
+        timeZone: "CDMX (UTC-6)",
+        matchId: "MTC-20260417-001",
+        matchStatus: "Upcoming",
+        homeTeam: "Real Madrid",
+        awayTeam: "Manchester City",
+        matchStart: "2026-12-20T21:00",
+        venue: "Santiago Bernabéu",
+        countdown: true,
+        localTime: true,
+        mainAsset: null,
+        tag: "Partido Destacado",
+        tagLocale: "ES",
+        reminder: "Recordarme el inicio del partido",
+        reminderLocale: "ES",
+        primaryButtonEnabled: true,
+        primaryButtonText: "Apostar ahora",
+        primaryButtonLocale: "ES",
+        primaryRedirect: "Sports Betting",
+        secondaryButtonEnabled: true,
+        secondaryButtonText: "Ver detalles",
+        secondaryButtonLocale: "ES",
+        secondaryRedirect: "Match Details",
+        displayPage: "Home (All)",
+        targetUsers: "All Users",
+        devices: ["PC", "H5", "APP"],
+        frequency: "Once Only",
+        createdAt: "2026-12-16",
+        updatedAt: "2026-12-16",
+      }];
       const defaultPopupLayouts = [
         "注册及登入",
         "站内广告弹框",
@@ -1231,8 +1551,11 @@
         "一般信息框(错误信息、确认信息)",
         "站内信",
         "悬浮球",
+        "热门赛事",
         "18 禁弹框",
       ];
+      const popupLayoutsWithoutCarousel = new Set(["站内信", "18 禁弹框"]);
+      const supportsPopupCarousel = (popupLayout) => !popupLayoutsWithoutCarousel.has(popupLayout);
       const previousInfoPopupLayout = "信息框(错误信息、确认信息)";
       const generalInfoPopupLayout = "一般信息框(错误信息、确认信息)";
       const defaultPopupSettings = defaultPopupLayouts.map((popupLayout, index) => {
@@ -1242,7 +1565,7 @@
           name: popupLayout,
           popupLayout,
           level: defaultPopupLayouts.length - index,
-          isCarousel: false,
+          ...(supportsPopupCarousel(popupLayout) ? { isCarousel: false } : {}),
           frequencyDays: 0,
           status: true,
           createdAt: timestamp,
@@ -1340,6 +1663,25 @@
         popupSettings = defaultPopupSettings;
         notify("Could not load saved Popup Setting data. Showing the default values.");
       }
+      let popularMatchPopups = [];
+      let editingPopularMatchPopupId = null;
+      try {
+        const storedPopularMatchPopups = localStorage.getItem(POPULAR_MATCH_POPUPS_STORAGE_KEY);
+        if (storedPopularMatchPopups === null) {
+          popularMatchPopups = clone(defaultPopularMatchPopups);
+          localStorage.setItem(POPULAR_MATCH_POPUPS_STORAGE_KEY, JSON.stringify(popularMatchPopups));
+        } else {
+          const parsedPopularMatchPopups = JSON.parse(storedPopularMatchPopups);
+          if (!Array.isArray(parsedPopularMatchPopups)) {
+            throw new Error("Popular Match Information Popups must be stored as an array.");
+          }
+          popularMatchPopups = parsedPopularMatchPopups;
+        }
+      } catch (error) {
+        console.error("Could not load Popular Match Information Popup data from local storage.", error);
+        popularMatchPopups = clone(defaultPopularMatchPopups);
+        notify("Could not load saved Popular Match Information Popup data. Showing the defaults.");
+      }
       function notify(message) {
         const toast = document.getElementById("toast");
         toast.textContent = message;
@@ -1398,7 +1740,16 @@
           children: ["Casino Weekly", "Casino Monthly", "Sports Weekly", "Sports Monthly"],
         },
         { title: "World Cup", icon: "◉", children: [] },
-        { title: "System Management", icon: "☷", children: ["Login Record", "Roles", "Account", "Popup Setting"] },
+        {
+          title: "System Management",
+          icon: "☷",
+          children: [
+            "Login Record",
+            "Roles",
+            "Account",
+            { title: "Popup", children: ["Popup Setting", "Popular Match Information Popup"] },
+          ],
+        },
         {
           title: "Daily Operations",
           icon: "▭",
@@ -1456,6 +1807,7 @@
       function openSportHomepage() {
         document.getElementById("listView").hidden = false;
         document.getElementById("sportManagementView").hidden = true;
+        document.getElementById("popularMatchPopupView").hidden = true;
         document.getElementById("popupSettingView").hidden = true;
         document.title = "Megwin | Sport Homepage";
         document.querySelector("#adminTabs .admin-tab span").textContent = "Sport Homepage";
@@ -1463,11 +1815,345 @@
       function openSportConfigPlaceholder(title) {
         document.getElementById("listView").hidden = true;
         document.getElementById("sportManagementView").hidden = false;
+        document.getElementById("popularMatchPopupView").hidden = true;
         document.getElementById("popupSettingView").hidden = true;
         document.title = `Megwin | ${title}`;
         document.getElementById("sportConfigPlaceholderTitle").textContent = title;
         document.querySelector("#adminTabs .admin-tab span").textContent = title;
       }
+      function persistPopularMatchPopups(next) {
+        try {
+          localStorage.setItem(POPULAR_MATCH_POPUPS_STORAGE_KEY, JSON.stringify(next));
+          popularMatchPopups = next;
+          return true;
+        } catch (error) {
+          console.error("Could not save Popular Match Information Popup data to local storage.", error);
+          notify("Could not save Popular Match Information Popup data to this browser.");
+          return false;
+        }
+      }
+      function renderPopularMatchPopups() {
+        const headers = [
+          "Id", "Popup Name", "Status", "Level", "Title", "Title Language", "Subtitle", "Subtitle Language",
+          "Valid From", "Valid To", "Time Zone", "Associated Match ID", "Match Status", "Home Team", "Away Team",
+          "Match Start Time", "Venue", "Display Countdown", "Local Time", "Main Asset", "Match Tag", "Tag Language",
+          "Reminder Text", "Reminder Language", "Primary Button", "Primary Button Text", "Primary Text Language",
+          "Primary Redirect", "Secondary Button", "Secondary Button Text", "Secondary Text Language",
+          "Secondary Redirect", "Display Page", "Target Users", "Device", "Frequency", "Update at",
+        ];
+        const body = document.getElementById("popularMatchPopupBody");
+        document.getElementById("popularMatchPopupResult").textContent = `Showing ${popularMatchPopups.length} records`;
+        document.getElementById("popularMatchPopupHead").innerHTML =
+          `<tr>${headers.map((header) => `<th>${esc(header)}</th>`).join("")}<th>Action</th></tr>`;
+        if (!popularMatchPopups.length) {
+          body.innerHTML = `<tr><td class="empty-row" colspan="${headers.length + 1}">No Popular Match Information Popup records yet. Add one to start.</td></tr>`;
+          return;
+        }
+        const dateValue = (value) => value ? value.replace("T", " ") : "—";
+        const displayValue = (value) => value === undefined || value === null || value === "" ? "—" : value;
+        body.innerHTML = popularMatchPopups.map((row) => {
+          const values = [
+            row.id,
+            row.popupName,
+            row.status ? "Enabled" : "Disabled",
+            row.level,
+            row.title,
+            row.titleLocale,
+            row.subtitle,
+            row.subtitleLocale,
+            dateValue(row.validFrom),
+            dateValue(row.validTo),
+            row.timeZone,
+            row.matchId,
+            row.matchStatus,
+            row.homeTeam,
+            row.awayTeam,
+            dateValue(row.matchStart),
+            row.venue,
+            row.countdown ? "Yes" : "No",
+            row.localTime ? "Yes" : "No",
+            row.mainAsset?.name,
+            row.tag,
+            row.tagLocale,
+            row.reminder,
+            row.reminderLocale,
+            row.primaryButtonEnabled ? "Enabled" : "Disabled",
+            row.primaryButtonText,
+            row.primaryButtonLocale,
+            row.primaryRedirect,
+            row.secondaryButtonEnabled ? "Enabled" : "Disabled",
+            row.secondaryButtonText,
+            row.secondaryButtonLocale,
+            row.secondaryRedirect,
+            row.displayPage,
+            row.targetUsers,
+            (row.devices || []).join(", "),
+            row.frequency,
+            row.updatedAt,
+          ];
+          return `<tr>
+            ${values.map((value) => `<td>${esc(displayValue(value))}</td>`).join("")}
+            <td><div class="row-actions">
+              <button class="icon-button" type="button" data-popular-match-edit="${esc(row.id)}">Edit</button>
+              <button class="icon-button delete" type="button" data-popular-match-delete="${esc(row.id)}">Del</button>
+            </div></td>
+          </tr>`;
+        }).join("");
+      }
+      function closePopularMatchPopupEditor() {
+        document.getElementById("popularMatchPopupEditor").hidden = true;
+        document.getElementById("popularMatchPopupListPage").hidden = false;
+        document.title = "Megwin | Popular Match Information Popup";
+        document.querySelector("#adminTabs .admin-tab span").textContent = "Popular Match Information Popup";
+        renderPopularMatchPopups();
+        document.querySelector("#popularMatchPopupListPage .table-wrap").scrollLeft = 0;
+      }
+      function openPopularMatchPopupEditor(row = null) {
+        const form = document.getElementById("popularMatchPopupForm");
+        form.reset();
+        editingPopularMatchPopupId = row?.id || null;
+        const values = row || {
+          popupName: "",
+          status: true,
+          level: 0,
+          title: "",
+          titleLocale: "ES",
+          subtitle: "",
+          subtitleLocale: "ES",
+          validFrom: "",
+          validTo: "",
+          timeZone: "CDMX (UTC-6)",
+          matchId: "",
+          matchStatus: "Upcoming",
+          homeTeam: "",
+          awayTeam: "",
+          matchStart: "",
+          venue: "",
+          countdown: true,
+          localTime: false,
+          mainAsset: null,
+          tag: "",
+          tagLocale: "ES",
+          reminder: "",
+          reminderLocale: "ES",
+          primaryButtonEnabled: true,
+          primaryButtonText: "",
+          primaryButtonLocale: "ES",
+          primaryRedirect: "Sports Betting",
+          secondaryButtonEnabled: false,
+          secondaryButtonText: "",
+          secondaryButtonLocale: "ES",
+          secondaryRedirect: "Match Details",
+          displayPage: "Home (All)",
+          targetUsers: "All Users",
+          devices: ["PC", "H5", "APP"],
+          frequency: "Once Only",
+        };
+        const fields = {
+          popularMatchPopupName: "popupName",
+          popularMatchPopupLevel: "level",
+          popularMatchPopupTitle: "title",
+          popularMatchPopupTitleLocale: "titleLocale",
+          popularMatchPopupSubtitle: "subtitle",
+          popularMatchPopupSubtitleLocale: "subtitleLocale",
+          popularMatchPopupValidFrom: "validFrom",
+          popularMatchPopupValidTo: "validTo",
+          popularMatchPopupTimeZone: "timeZone",
+          popularMatchPopupMatchId: "matchId",
+          popularMatchPopupMatchStatus: "matchStatus",
+          popularMatchPopupHomeTeam: "homeTeam",
+          popularMatchPopupAwayTeam: "awayTeam",
+          popularMatchPopupMatchStart: "matchStart",
+          popularMatchPopupVenue: "venue",
+          popularMatchPopupTag: "tag",
+          popularMatchPopupTagLocale: "tagLocale",
+          popularMatchPopupReminder: "reminder",
+          popularMatchPopupReminderLocale: "reminderLocale",
+          popularMatchPopupPrimaryText: "primaryButtonText",
+          popularMatchPopupPrimaryLocale: "primaryButtonLocale",
+          popularMatchPopupPrimaryRedirect: "primaryRedirect",
+          popularMatchPopupSecondaryText: "secondaryButtonText",
+          popularMatchPopupSecondaryLocale: "secondaryButtonLocale",
+          popularMatchPopupSecondaryRedirect: "secondaryRedirect",
+          popularMatchPopupDisplayPage: "displayPage",
+          popularMatchPopupTargetUsers: "targetUsers",
+          popularMatchPopupFrequency: "frequency",
+        };
+        Object.entries(fields).forEach(([id, key]) => {
+          document.getElementById(id).value = values[key] ?? "";
+        });
+        const toggles = {
+          popularMatchPopupStatus: "status",
+          popularMatchPopupCountdown: "countdown",
+          popularMatchPopupLocalTime: "localTime",
+          popularMatchPopupPrimaryEnabled: "primaryButtonEnabled",
+          popularMatchPopupSecondaryEnabled: "secondaryButtonEnabled",
+        };
+        Object.entries(toggles).forEach(([id, key]) => {
+          document.getElementById(id).checked = values[key] === true;
+        });
+        ["PC", "H5", "APP"].forEach((device) => {
+          document.getElementById(`popularMatchPopupDevice${device}`).checked = (values.devices || []).includes(device);
+        });
+        document.getElementById("popularMatchPopupMainAsset").value = "";
+        document.getElementById("popularMatchPopupMainAssetName").textContent =
+          values.mainAsset?.name || "No file uploaded";
+        document.getElementById("popularMatchPopupError").classList.remove("show");
+        document.getElementById("popularMatchPopupEditorHeading").textContent =
+          row ? "Edit Popup (Hot Match)" : "Add Popup (Hot Match)";
+        document.getElementById("popularMatchPopupListPage").hidden = true;
+        document.getElementById("popularMatchPopupEditor").hidden = false;
+        document.title = "Megwin | Edit Popup (Hot Match)";
+        document.querySelector("#adminTabs .admin-tab span").textContent =
+          row ? "Edit Popup (Hot Match)" : "Add Popup (Hot Match)";
+        document.getElementById("popularMatchPopupName").focus();
+      }
+      function openPopularMatchPopup() {
+        document.getElementById("listView").hidden = true;
+        document.getElementById("sportManagementView").hidden = true;
+        document.getElementById("popularMatchPopupView").hidden = false;
+        document.getElementById("popupSettingView").hidden = true;
+        document.getElementById("popularMatchPopupListPage").hidden = false;
+        document.getElementById("popularMatchPopupEditor").hidden = true;
+        document.title = "Megwin | Popular Match Information Popup";
+        document.querySelector("#adminTabs .admin-tab span").textContent = "Popular Match Information Popup";
+        renderPopularMatchPopups();
+        document.querySelector("#popularMatchPopupListPage .table-wrap").scrollLeft = 0;
+      }
+      document.getElementById("addPopularMatchPopup").addEventListener("click", () => openPopularMatchPopupEditor());
+      document.getElementById("popularMatchPopupBack").addEventListener("click", closePopularMatchPopupEditor);
+      document.getElementById("popularMatchPopupCancel").addEventListener("click", closePopularMatchPopupEditor);
+      document.getElementById("popularMatchPopupBody").addEventListener("click", (event) => {
+        const edit = event.target.closest("[data-popular-match-edit]");
+        const remove = event.target.closest("[data-popular-match-delete]");
+        if (edit) {
+          const row = popularMatchPopups.find((item) => item.id === edit.dataset.popularMatchEdit);
+          if (row) openPopularMatchPopupEditor(row);
+          return;
+        }
+        if (!remove) return;
+        const row = popularMatchPopups.find((item) => item.id === remove.dataset.popularMatchDelete);
+        if (!row || !confirm(`Delete Popular Match Popup "${row.popupName}"?`)) return;
+        const next = popularMatchPopups.filter((item) => item.id !== row.id);
+        if (persistPopularMatchPopups(next)) {
+          renderPopularMatchPopups();
+          notify("Popular Match Popup deleted.");
+        }
+      });
+      document.getElementById("popularMatchPopupForm").addEventListener("change", (event) => {
+        if (event.target.id === "popularMatchPopupMainAsset") {
+          document.getElementById("popularMatchPopupMainAssetName").textContent =
+            event.target.files[0]?.name || "No file uploaded";
+        }
+      });
+      document.getElementById("popularMatchPopupForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const error = document.getElementById("popularMatchPopupError");
+        error.classList.remove("show");
+        const level = Number(document.getElementById("popularMatchPopupLevel").value);
+        const validFrom = document.getElementById("popularMatchPopupValidFrom").value;
+        const validTo = document.getElementById("popularMatchPopupValidTo").value;
+        const devices = ["PC", "H5", "APP"].filter((device) =>
+          document.getElementById(`popularMatchPopupDevice${device}`).checked
+        );
+        const existing = popularMatchPopups.find((row) => row.id === editingPopularMatchPopupId);
+        if (editingPopularMatchPopupId && !existing) {
+          notify("This Popular Match Popup no longer exists. Close and reopen the form.");
+          closePopularMatchPopupEditor();
+          return;
+        }
+        if (!Number.isInteger(level) || level < 0) {
+          error.textContent = "Level must be a whole number greater than or equal to 0.";
+          error.classList.add("show");
+          document.getElementById("popularMatchPopupLevel").focus();
+          return;
+        }
+        if (validFrom && validTo && validFrom > validTo) {
+          error.textContent = "Valid Period start must be on or before its end.";
+          error.classList.add("show");
+          document.getElementById("popularMatchPopupValidTo").focus();
+          return;
+        }
+        if (!devices.length) {
+          error.textContent = "Select at least one device.";
+          error.classList.add("show");
+          return;
+        }
+        if (document.getElementById("popularMatchPopupPrimaryEnabled").checked &&
+            !document.getElementById("popularMatchPopupPrimaryText").value.trim()) {
+          error.textContent = "Enter text for the enabled Primary Button.";
+          error.classList.add("show");
+          document.getElementById("popularMatchPopupPrimaryText").focus();
+          return;
+        }
+        if (document.getElementById("popularMatchPopupSecondaryEnabled").checked &&
+            !document.getElementById("popularMatchPopupSecondaryText").value.trim()) {
+          error.textContent = "Enter text for the enabled Secondary Button.";
+          error.classList.add("show");
+          document.getElementById("popularMatchPopupSecondaryText").focus();
+          return;
+        }
+        let mainAsset = existing?.mainAsset || null;
+        const mainAssetFile = document.getElementById("popularMatchPopupMainAsset").files[0];
+        if (mainAssetFile) {
+          try {
+            mainAsset = await readPopupBannerFile(mainAssetFile);
+          } catch (readError) {
+            console.error("Could not read the selected Popular Match Popup image.", readError);
+            error.textContent = "Could not read the selected image. Please choose it again.";
+            error.classList.add("show");
+            return;
+          }
+        }
+        const now = new Date().toLocaleString();
+        const saved = {
+          ...(existing || {}),
+          id: existing?.id || `popular-match-popup-${Date.now()}`,
+          popupName: document.getElementById("popularMatchPopupName").value.trim(),
+          status: document.getElementById("popularMatchPopupStatus").checked,
+          level,
+          title: document.getElementById("popularMatchPopupTitle").value.trim(),
+          titleLocale: document.getElementById("popularMatchPopupTitleLocale").value,
+          subtitle: document.getElementById("popularMatchPopupSubtitle").value.trim(),
+          subtitleLocale: document.getElementById("popularMatchPopupSubtitleLocale").value,
+          validFrom,
+          validTo,
+          timeZone: document.getElementById("popularMatchPopupTimeZone").value,
+          matchId: document.getElementById("popularMatchPopupMatchId").value.trim(),
+          matchStatus: document.getElementById("popularMatchPopupMatchStatus").value,
+          homeTeam: document.getElementById("popularMatchPopupHomeTeam").value.trim(),
+          awayTeam: document.getElementById("popularMatchPopupAwayTeam").value.trim(),
+          matchStart: document.getElementById("popularMatchPopupMatchStart").value,
+          venue: document.getElementById("popularMatchPopupVenue").value.trim(),
+          countdown: document.getElementById("popularMatchPopupCountdown").checked,
+          localTime: document.getElementById("popularMatchPopupLocalTime").checked,
+          mainAsset,
+          tag: document.getElementById("popularMatchPopupTag").value.trim(),
+          tagLocale: document.getElementById("popularMatchPopupTagLocale").value,
+          reminder: document.getElementById("popularMatchPopupReminder").value.trim(),
+          reminderLocale: document.getElementById("popularMatchPopupReminderLocale").value,
+          primaryButtonEnabled: document.getElementById("popularMatchPopupPrimaryEnabled").checked,
+          primaryButtonText: document.getElementById("popularMatchPopupPrimaryText").value.trim(),
+          primaryButtonLocale: document.getElementById("popularMatchPopupPrimaryLocale").value,
+          primaryRedirect: document.getElementById("popularMatchPopupPrimaryRedirect").value,
+          secondaryButtonEnabled: document.getElementById("popularMatchPopupSecondaryEnabled").checked,
+          secondaryButtonText: document.getElementById("popularMatchPopupSecondaryText").value.trim(),
+          secondaryButtonLocale: document.getElementById("popularMatchPopupSecondaryLocale").value,
+          secondaryRedirect: document.getElementById("popularMatchPopupSecondaryRedirect").value,
+          displayPage: document.getElementById("popularMatchPopupDisplayPage").value,
+          targetUsers: document.getElementById("popularMatchPopupTargetUsers").value,
+          devices,
+          frequency: document.getElementById("popularMatchPopupFrequency").value,
+          createdAt: existing?.createdAt || now,
+          updatedAt: now,
+        };
+        const next = existing
+          ? popularMatchPopups.map((row) => row.id === existing.id ? saved : row)
+          : [...popularMatchPopups, saved];
+        if (!persistPopularMatchPopups(next)) return;
+        closePopularMatchPopupEditor();
+        notify(existing ? "Popular Match Popup updated." : "Popular Match Popup added.");
+      });
       adminMenu.addEventListener("click", (event) => {
         const rootItem = event.target.closest(".admin-menu-item");
         const subItem = event.target.closest(".admin-sub");
@@ -1491,6 +2177,7 @@
         if (title === "Sport HomePage") openSportHomepage();
         if (["Parlay group", "Parlay Boost WhiteList", "Parlay Boost Odds"].includes(title)) openSportConfigPlaceholder(title);
         if (title === "Popup Setting") openPopupSettings();
+        if (title === "Popular Match Information Popup") openPopularMatchPopup();
         document.getElementById("adminSidebar").classList.remove("mobile-open");
         document.getElementById("adminOverlay").classList.remove("show");
       });
@@ -1804,6 +2491,7 @@
       function openPopupSettings() {
         document.getElementById("listView").hidden = true;
         document.getElementById("sportManagementView").hidden = true;
+        document.getElementById("popularMatchPopupView").hidden = true;
         document.getElementById("popupSettingView").hidden = false;
         document.title = "Megwin | Popup Setting";
         document.getElementById("popupSettingListPage").hidden = false;
@@ -1824,24 +2512,31 @@
         const body = document.getElementById("popupSettingBody");
         popupSettings = sortPopupSettings(popupSettings);
         document.getElementById("popupSettingResult").textContent = `Showing ${popupSettings.length} records`;
-        if (!popupSettings.length) {
-          body.innerHTML = '<tr><td class="empty-row" colspan="12">No Popup Setting records yet. Add one to start.</td></tr>';
-          return;
-        }
+        const showCarouselColumn = popupSettings.some((row) => supportsPopupCarousel(row.popupLayout));
+        const carouselHeader = showCarouselColumn ? "<th>IsCarousel</th>" : "";
         document.getElementById("popupSettingHead").innerHTML = `<tr>
           <th aria-label="Reorder"></th><th>Id</th><th>Name</th><th>Popup Layout</th><th>Level</th>
-          <th>IsCarousel</th><th>Frequency(Days)</th><th>Status</th><th>Create at</th><th>Update at</th>
+          ${carouselHeader}<th>Frequency(Days)</th><th>Status</th><th>Create at</th><th>Update at</th>
           <th>Update</th><th>Action</th>
         </tr>`;
+        if (!popupSettings.length) {
+          body.innerHTML = `<tr><td class="empty-row" colspan="${showCarouselColumn ? 12 : 11}">No Popup Setting records yet. Add one to start.</td></tr>`;
+          return;
+        }
         body.innerHTML = popupSettings.map((row) => {
-          const hasConfiguration = !["站内信", "悬浮球", "18 禁弹框"].includes(row.popupLayout);
+          const hasConfiguration = !["中奖框", "功能框(Deposit, Chat)", "站内信", "悬浮球", "18 禁弹框"].includes(row.popupLayout);
+          const carouselCell = showCarouselColumn
+            ? supportsPopupCarousel(row.popupLayout)
+              ? `<td><label class="toggle"><input type="checkbox" role="switch" data-popup-carousel="${esc(row.id)}" aria-label="${esc(row.name)} IsCarousel" ${row.isCarousel ? "checked" : ""}><span></span></label></td>`
+              : "<td>—</td>"
+            : "";
           return `<tr class="popup-setting-row" draggable="true" data-popup-setting-id="${esc(row.id)}">
           <td class="popup-reorder-cell"><span class="popup-drag-grip" title="Drag to reorder" aria-label="Drag to reorder">⠿</span></td>
           <td>${esc(row.id)}</td>
           <td>${esc(row.name)}</td>
           <td>${esc(row.popupLayout)}</td>
           <td>${esc(row.level)}</td>
-          <td><label class="toggle"><input type="checkbox" role="switch" data-popup-carousel="${esc(row.id)}" aria-label="${esc(row.name)} IsCarousel" ${row.isCarousel ? "checked" : ""}><span></span></label></td>
+          ${carouselCell}
           <td>${esc(row.frequencyDays)}</td>
           <td><label class="toggle"><input type="checkbox" role="switch" data-popup-status="${esc(row.id)}" aria-label="${esc(row.name)} status" ${row.status ? "checked" : ""}><span></span></label></td>
           <td>${esc(row.createdAt || "—")}</td>
@@ -1867,13 +2562,15 @@
           .sort((a, b) => a.banner.sortOrder - b.banner.sortOrder || a.index - b.index)
           .map(({ banner }) => banner);
         document.getElementById("popupBannerConfigResult").textContent = `Showing ${banners.length} records`;
-        document.getElementById("popupBannerConfigHeading").textContent = `Edit Configuration · ${parent.name}`;
+        document.getElementById("popupBannerConfigHeading").textContent =
+          parent.popupLayout === "注册及登入" ? "注册及登入 Configuration" : `Edit Configuration · ${parent.name}`;
         document.getElementById("popupBannerConfigCrumb").textContent =
           `System Management　/　Popup Setting　/　${parent.name}　/　Edit Configuration`;
         const pageTypeColumn = parent.popupLayout === "注册及登入";
         const pageTypeHeader = pageTypeColumn ? "<th>Page Type</th>" : "";
         document.querySelector("#popupBannerConfigPage thead tr").innerHTML =
           `<th>Id</th>${pageTypeHeader}<th>Banner 暗色</th><th>Banner 亮色</th><th>排序</th><th>状态</th>
+          <th>Link Type</th><th>Link</th>
           <th>展示日期(起)</th><th>展示日期(讫)</th><th>Create at</th><th>Update at</th><th>Update</th><th>Action</th>`;
         document.getElementById("popupBannerConfigBody").innerHTML = banners.length
           ? banners.map((banner) => `<tr data-popup-banner-id="${esc(banner.id)}">
@@ -1883,6 +2580,8 @@
               <td>${renderPopupBannerCell(banner.bannerLight)}</td>
               <td>${esc(banner.sortOrder)}</td>
               <td><label class="toggle"><input type="checkbox" role="switch" data-popup-banner-status="${esc(banner.id)}" aria-label="Banner ${esc(banner.sortOrder)} status" ${banner.status ? "checked" : ""}><span></span></label></td>
+              <td>${esc(banner.linkType || "—")}</td>
+              <td>${esc(banner.link || "—")}</td>
               <td>${esc(banner.startDate || "—")}</td>
               <td>${esc(banner.endDate || "—")}</td>
               <td>${esc(banner.createdAt || "—")}</td>
@@ -1893,7 +2592,7 @@
                 <button class="icon-button delete" type="button" data-popup-banner-delete="${esc(banner.id)}">Del</button>
               </div></td>
             </tr>`).join("")
-          : `<tr><td class="empty-row" colspan="${pageTypeColumn ? 12 : 11}">No banners yet. Add one to start.</td></tr>`;
+          : `<tr><td class="empty-row" colspan="${pageTypeColumn ? 14 : 13}">No banners yet. Add one to start.</td></tr>`;
       }
       function getDefaultPopupAdConfig(parent) {
         const now = new Date().toLocaleString();
@@ -2092,11 +2791,27 @@
         ],
       };
       function syncPopupAdLinkField(linkType, value = "") {
+        syncPopupLinkField(linkType, value, {
+          selectField: "popupAdLinkSelectField",
+          externalField: "popupAdExternalField",
+          select: "popupAdLinkSelect",
+          externalInput: "popupAdExternalUrl",
+        });
+      }
+      function syncPopupBannerLinkField(linkType, value = "") {
+        syncPopupLinkField(linkType, value, {
+          selectField: "popupSettingBannerLinkSelectField",
+          externalField: "popupSettingBannerExternalField",
+          select: "popupSettingBannerLinkSelect",
+          externalInput: "popupSettingBannerExternalUrl",
+        });
+      }
+      function syncPopupLinkField(linkType, value, fieldIds) {
         const external = linkType === "External URL";
-        const selectField = document.getElementById("popupAdLinkSelectField");
-        const externalField = document.getElementById("popupAdExternalField");
-        const linkSelect = document.getElementById("popupAdLinkSelect");
-        const externalInput = document.getElementById("popupAdExternalUrl");
+        const selectField = document.getElementById(fieldIds.selectField);
+        const externalField = document.getElementById(fieldIds.externalField);
+        const linkSelect = document.getElementById(fieldIds.select);
+        const externalInput = document.getElementById(fieldIds.externalInput);
         selectField.hidden = external;
         externalField.hidden = !external;
         linkSelect.required = !external;
@@ -2132,7 +2847,9 @@
         document.getElementById("popupSettingLevel").required = !isPopupBanner;
         document.getElementById("popupSettingFrequencyField").hidden = isPopupBanner;
         document.getElementById("popupSettingFrequency").required = !isPopupBanner;
-        document.getElementById("popupSettingCarouselField").hidden = isPopupBanner;
+        const popupLayout = isPopupBanner ? parent?.popupLayout : document.getElementById("popupSettingLayout").value;
+        document.getElementById("popupSettingCarouselField").hidden =
+          isPopupBanner || !supportsPopupCarousel(popupLayout);
         document.getElementById("popupSettingBannerFields").hidden = !isPopupBanner;
         document.getElementById("popupSettingBannerPageTypeField").hidden = !showPageType;
         document.getElementById("popupSettingBannerPageType").required = showPageType;
@@ -2178,6 +2895,9 @@
         document.getElementById("popupSettingStartDate").value = banner?.startDate || "";
         document.getElementById("popupSettingEndDate").value = banner?.endDate || "";
         document.getElementById("popupSettingBannerPageType").value = banner?.pageType || "";
+        const linkType = banner?.linkType || "Internal Route";
+        document.getElementById("popupSettingBannerLinkType").value = linkType;
+        syncPopupBannerLinkField(linkType, banner?.link || "");
         document.getElementById("popupSettingBannerDark").value = "";
         document.getElementById("popupSettingBannerLight").value = "";
         document.getElementById("popupSettingBannerDarkName").textContent = banner?.bannerDark?.name || "No file uploaded";
@@ -2188,6 +2908,9 @@
         document.getElementById("popupSettingSortOrder").focus();
       }
       document.getElementById("popupSettingLayout").addEventListener("change", syncPopupSettingFormMode);
+      document.getElementById("popupSettingBannerLinkType").addEventListener("change", (event) => {
+        syncPopupBannerLinkField(event.target.value);
+      });
       function getPopupBannerBeingEdited() {
         if (popupSettingModalMode === "popupBanner") {
           const parent = popupSettings.find((row) => row.id === configuredPopupSettingId);
@@ -2240,6 +2963,10 @@
         const startDate = document.getElementById("popupSettingStartDate").value;
         const endDate = document.getElementById("popupSettingEndDate").value;
         const pageType = document.getElementById("popupSettingBannerPageType").value;
+        const linkType = document.getElementById("popupSettingBannerLinkType").value;
+        const bannerLink = linkType === "External URL"
+          ? document.getElementById("popupSettingBannerExternalUrl").value.trim()
+          : document.getElementById("popupSettingBannerLinkSelect").value;
         const error = document.getElementById("popupSettingFormError");
         error.classList.remove("show");
         if (!popupLayout || (!isBannerLayout && (!name || levelValue === ""))) {
@@ -2283,6 +3010,28 @@
           error.classList.add("show");
           document.getElementById("popupSettingBannerPageType").focus();
           return;
+        }
+        if (isPopupBannerMode && !bannerLink) {
+          error.textContent = "Please select a Link.";
+          error.classList.add("show");
+          (linkType === "External URL"
+            ? document.getElementById("popupSettingBannerExternalUrl")
+            : document.getElementById("popupSettingBannerLinkSelect")).focus();
+          return;
+        }
+        if (isPopupBannerMode && linkType === "External URL") {
+          let parsedUrl;
+          try {
+            parsedUrl = new URL(bannerLink);
+          } catch (urlError) {
+            parsedUrl = null;
+          }
+          if (!parsedUrl || !["http:", "https:"].includes(parsedUrl.protocol)) {
+            error.textContent = "Link must be a valid HTTP or HTTPS URL.";
+            error.classList.add("show");
+            document.getElementById("popupSettingBannerExternalUrl").focus();
+            return;
+          }
         }
         if (!isPopupBannerMode && editingPopupSettingId && !existing) {
           notify("This Popup Setting no longer exists. Close and reopen the form.");
@@ -2338,6 +3087,8 @@
             bannerDark,
             bannerLight,
             sortOrder,
+            linkType,
+            link: bannerLink,
             ...(requiresPageType ? { pageType } : {}),
             status: document.getElementById("popupSettingStatus").checked,
             startDate,
@@ -2365,13 +3116,17 @@
           return;
         }
         const bannerCount = popupSettings.filter((row) => row.popupLayout === "站内广告弹框").length;
+        const hasCarouselSetting = supportsPopupCarousel(popupLayout);
+        const { isCarousel: _isCarousel, ...existingWithoutCarousel } = existing || {};
         const saved = {
-          ...(existing || {}),
+          ...(hasCarouselSetting ? existing || {} : existingWithoutCarousel),
           id: existing ? existing.id : `popup-${Date.now()}`,
           name: isBannerLayout ? existing?.name || `Banner ${bannerCount + 1}` : name,
           popupLayout,
           level: isBannerLayout ? existing?.level ?? 0 : level,
-          isCarousel: isBannerLayout ? existing?.isCarousel === true : document.getElementById("popupSettingCarousel").checked,
+          ...(hasCarouselSetting
+            ? { isCarousel: isBannerLayout ? existing?.isCarousel === true : document.getElementById("popupSettingCarousel").checked }
+            : {}),
           frequencyDays: isBannerLayout ? existing?.frequencyDays ?? 0 : frequencyDays,
           status: document.getElementById("popupSettingStatus").checked,
           createdAt: existing?.createdAt || now,
