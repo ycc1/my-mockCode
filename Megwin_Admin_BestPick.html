@@ -307,6 +307,7 @@
       }
       .filter-field { display: grid; gap: 6px; min-width: 145px; }
       .filter-field.parlay-group { min-width: 240px; }
+      #parlayGroupFilterField[hidden] { display: none; }
       .filter-field.search { flex: 1; min-width: 200px; }
       .filter-field label, .field label {
         color: #344054;
@@ -436,11 +437,37 @@
       .parlay-group-empty { padding: 12px; color: #98a2b3; font-size: 12px; text-align: center; }
       .table-tools {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
         padding: 12px 17px;
       }
+      .sgp-bulk-controls { display: flex; align-items: center; gap: 8px; }
+      .sgp-bulk-controls[hidden] { display: none; }
+      .sgp-bulk-switch { display: inline-flex; align-items: center; gap: 7px; color: #475467; font-size: 12px; white-space: nowrap; }
+      .sgp-select-cell { width: 36px; text-align: center; }
+      .sgp-row-summary { display: flex; align-items: flex-start; gap: 8px; }
+      .sgp-expand-toggle { width: 24px; height: 24px; flex: none; border: 1px solid #d0d5dd; border-radius: 4px; background: #fff; color: #667085; font-size: 15px; cursor: pointer; }
+      .sgp-summary-copy { min-width: 0; }
+      .sgp-summary-title { display: block; color: #344054; font-weight: 600; }
+      .sgp-summary-description, .sgp-summary-meta { display: block; margin-top: 4px; color: #667085; font-size: 11px; }
+      .sgp-combined-odds { display: block; margin-top: 7px; color: #344054; font-weight: 600; }
+      .sgp-detail-row td { padding: 12px; background: #f8fafc; }
+      .sgp-details-panel { display: grid; gap: 12px; }
+      .sgp-details-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #667085; }
+      .sgp-details-heading strong { color: #344054; }
+      .sgp-required-count { color: #667085; font-size: 11px; }
+      .sgp-leg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+      .sgp-leg-card { display: flex; min-height: 120px; flex-direction: column; justify-content: space-between; padding: 12px; border: 1px solid #d0d5dd; border-radius: 8px; background: #fff; }
+      .sgp-leg-card-heading { display: flex; align-items: center; justify-content: space-between; color: #667085; font-size: 11px; }
+      .sgp-required-badge { padding: 3px 6px; border: 1px solid #d0d5dd; border-radius: 4px; color: #667085; font-size: 9px; font-weight: 600; }
+      .sgp-leg-event { display: block; margin-top: 10px; color: #344054; text-decoration: underline; }
+      .sgp-leg-date { display: block; margin-top: 5px; color: #667085; font-size: 11px; }
+      .sgp-leg-outcome-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 12px; }
+      .sgp-leg-outcome-row strong { color: #344054; }
+      .sgp-leg-odds { color: #667085; font-size: 11px; white-space: nowrap; }
+      .sgp-leg-odds strong { margin-left: 4px; color: #344054; }
       .result-label { color: #98a2b3; font-size: 12px; }
       .table-wrap { overflow-x: auto; }
       table { width: 100%; min-width: 980px; border-collapse: collapse; }
@@ -808,8 +835,8 @@
         <div id="bestPicksList" hidden>
         <div class="page-heading">
           <div>
-            <h2 class="homepage-modules-heading">Best Picks</h2>
-            <p class="page-subtitle">Build Parlay recommendations from prematch markets.</p>
+            <h2 class="homepage-modules-heading" id="bestPicksListTitle">Best Picks</h2>
+            <p class="page-subtitle" id="bestPicksListSubtitle">Build Parlay recommendations from prematch markets.</p>
           </div>
           <div class="header-actions">
             <button class="button" id="previewAllBtn" type="button">◉ Preview</button>
@@ -839,7 +866,7 @@
                 <option value="event">Event details</option>
               </select>
             </div>
-            <div class="filter-field parlay-group">
+            <div class="filter-field parlay-group" id="parlayGroupFilterField">
               <label for="parlayGroupFilter">Parlay group</label>
               <div class="parlay-group-multi" id="parlayGroupMulti">
                 <div class="parlay-group-trigger" id="parlayGroupTrigger" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false" aria-controls="parlayGroupDropdown">
@@ -860,10 +887,18 @@
           <div class="table-tools">
             <span class="result-label" id="resultLabel">Showing 0 records</span>
             <span class="result-label">Drag rows to change display order</span>
+            <div class="sgp-bulk-controls" id="sgpBulkControls" hidden>
+              <span class="result-label" id="sgpSelectionCount">0 selected</span>
+              <label class="sgp-bulk-switch" for="bulkHomepageDisplaySwitch">
+                Homepage Display
+                <span class="toggle"><input id="bulkHomepageDisplaySwitch" type="checkbox" role="switch" aria-label="Set Homepage Display for selected SGP Boost items"><span></span></span>
+              </label>
+              <button class="icon-button" id="clearSgpSelection" type="button">Clear</button>
+            </div>
           </div>
           <div class="table-wrap">
-            <table>
-              <thead>
+            <table id="bestPickItemsTable">
+              <thead id="tableHead">
                 <tr>
                   <th style="width:38px"></th>
                   <th style="width:50px">Sort</th>
@@ -1465,6 +1500,8 @@
       }
       normalizeParlayPlacements(items);
       let activeType = "all";
+      const selectedSgpIds = new Set();
+      const expandedSgpIds = new Set();
       let modalItem = null;
       let toastTimer;
       let parlayGroupSearchQuery = "";
@@ -1519,6 +1556,12 @@
       function saveDraftState() {
         localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(items));
         document.getElementById("lastSaved").textContent = `Draft saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+      }
+      function setHomepageDisplay(item, enabled) {
+        const placements = new Set(item.placements || []);
+        if (enabled) placements.add("home");
+        else placements.delete("home");
+        item.placements = [...placements];
       }
       function normalizeParlayWhitelist(list) {
         if (!Array.isArray(list)) return [];
@@ -1892,10 +1935,10 @@
         const placement = document.getElementById("placementFilter").value;
         const selectedParlayGroups = [...document.getElementById("parlayGroupFilter").selectedOptions].map((option) => option.value);
         return [...items].sort((a, b) => a.sort - b.sort).filter((item) => {
-          const matchesType = item.type === "parlay" && (activeType === "all" || item.type === activeType);
+          const matchesType = item.type === (activeType === "sgp" ? "sgp" : "parlay");
           const matchesStatus = status === "all" || (status === "enabled" ? item.enabled : !item.enabled);
           const matchesPlacement = placement === "all" || item.placements.includes(placement);
-          const matchesParlayGroup = !selectedParlayGroups.length || selectedParlayGroups.includes(item.groupTitle || "");
+          const matchesParlayGroup = activeType === "sgp" || !selectedParlayGroups.length || selectedParlayGroups.includes(item.groupTitle || "");
           const haystack = `${item.name} ${item.event} ${item.cardTitle} ${item.type === "sgp" ? "" : item.groupTitle || ""}`.toLowerCase();
           return matchesType && matchesStatus && matchesPlacement && matchesParlayGroup && (!query || haystack.includes(query));
         });
@@ -1949,26 +1992,108 @@
         }
       }
       function renderList() {
+        const isSgp = activeType === "sgp";
+        const table = document.getElementById("bestPickItemsTable");
+        table.classList.toggle("legacy-table", isSgp);
+        document.getElementById("parlayGroupFilterField").hidden = isSgp;
+        document.getElementById("bestPicksListTitle").textContent = isSgp ? "Best Picks-SGP Boost" : "Best Picks";
+        document.getElementById("bestPicksListSubtitle").textContent = isSgp
+          ? "Manage Same Game Parlay Boost recommendations."
+          : "Build Parlay recommendations from prematch markets.";
+        document.getElementById("tableHead").innerHTML = isSgp
+          ? '<tr><th class="sgp-select-cell"><input id="selectAllSgpItems" type="checkbox" aria-label="Select all visible SGP Boost items"></th><th style="width:38px"></th><th style="width:50px">#</th><th>Event</th><th>SGP Prematch</th><th>Homepage Display</th><th>Status</th><th style="width:150px">Actions</th></tr>'
+          : '<tr><th style="width:38px"></th><th style="width:50px">Sort</th><th>Name / Event</th><th>Type</th><th>Recommendation</th><th>Placement</th><th>Boost</th><th>Schedule</th><th>Status</th><th style="width:150px">Actions</th></tr>';
         const createParlayButton = document.getElementById("createParlayBtn");
         createParlayButton.hidden = !["all", "parlay", "sgp"].includes(activeType);
         createParlayButton.textContent = activeType === "sgp" ? "＋ Create SGP Boost" : activeType === "parlay" ? "＋ Create Parlay Boost" : "＋ Create Parlay Recommendation";
         renderParlayGroupFilterOptions();
         const filtered = getFilteredItems();
-        const parlayOrder = [...items].filter((item) => item.type === "parlay").sort((a, b) => a.sort - b.sort);
-        document.getElementById("resultLabel").textContent = `Showing ${filtered.length} of ${parlayOrder.length} records`;
+        const recommendationOrder = [...items].filter((item) => item.type === (activeType === "sgp" ? "sgp" : "parlay")).sort((a, b) => a.sort - b.sort);
+        document.getElementById("resultLabel").textContent = `Showing ${filtered.length} of ${recommendationOrder.length} records`;
         const body = document.getElementById("tableBody");
+        if (!isSgp) {
+          selectedSgpIds.clear();
+          expandedSgpIds.clear();
+        }
+        const visibleSgpIds = new Set(filtered.map((item) => item.id));
+        selectedSgpIds.forEach((id) => {
+          if (!isSgp || !visibleSgpIds.has(id)) selectedSgpIds.delete(id);
+        });
+        const selectedItems = filtered.filter((item) => selectedSgpIds.has(item.id));
+        const selectAll = document.getElementById("selectAllSgpItems");
+        if (selectAll) {
+          selectAll.checked = filtered.length > 0 && selectedItems.length === filtered.length;
+          selectAll.indeterminate = selectedItems.length > 0 && selectedItems.length < filtered.length;
+          selectAll.disabled = filtered.length === 0;
+        }
+        const bulkControls = document.getElementById("sgpBulkControls");
+        const bulkSwitch = document.getElementById("bulkHomepageDisplaySwitch");
+        bulkControls.hidden = !isSgp || selectedItems.length === 0;
+        document.getElementById("sgpSelectionCount").textContent = `${selectedItems.length} selected`;
+        const allSelectedDisplayed = selectedItems.length > 0 && selectedItems.every((item) => (item.placements || []).includes("home"));
+        const noneSelectedDisplayed = selectedItems.every((item) => !(item.placements || []).includes("home"));
+        bulkSwitch.checked = allSelectedDisplayed;
+        bulkSwitch.indeterminate = selectedItems.length > 0 && !allSelectedDisplayed && !noneSelectedDisplayed;
         if (!filtered.length) {
-          body.innerHTML = '<tr><td class="empty-row" colspan="10">No Best Picks found. Adjust your filters or add an offer from the candidate pool.</td></tr>';
+          body.innerHTML = `<tr><td class="empty-row" colspan="${isSgp ? 8 : 10}">No Best Picks found. Adjust your filters or add an offer from the candidate pool.</td></tr>`;
           return;
         }
         body.innerHTML = filtered.map((item) => {
+          if (item.type === "sgp") {
+            const legCount = item.legs.length;
+            const matchCount = new Set(item.legs.map((leg) => leg.eventId || leg.event || item.event)).size;
+            const expanded = expandedSgpIds.has(item.id);
+            const selectionCards = item.legs.map((leg, index) => `<div class="sgp-leg-card">
+              <div class="sgp-leg-card-heading"><span>Selection ${index + 1}</span><span class="sgp-required-badge">REQUIRED</span></div>
+              <div>
+                <strong class="sgp-leg-event">${esc(leg.event || item.event)}</strong>
+                <small class="sgp-leg-date">${esc(formatDate(leg.kickoff || item.end))}</small>
+              </div>
+              <div class="sgp-leg-outcome-row"><strong>${esc(leg.selection)}</strong><span class="sgp-leg-odds">Leg odds<strong>${esc(leg.newOdds || leg.oldOdds || "—")}</strong></span></div>
+            </div>`).join("");
+            return `<tr data-id="${esc(item.id)}">
+              <td class="sgp-select-cell"><input type="checkbox" data-sgp-select="${esc(item.id)}" aria-label="Select ${esc(item.name)}" ${selectedSgpIds.has(item.id) ? "checked" : ""}></td>
+              <td class="drag-cell" draggable="true" data-drag-handle title="Drag to reorder" aria-label="Drag to reorder">⠿</td>
+              <td class="order-cell">${recommendationOrder.indexOf(item) + 1}</td>
+              <td><span class="event-name">${esc(item.event)}</span><span class="event-meta">${esc(item.name)}</span></td>
+              <td><div class="sgp-row-summary">
+                <button class="sgp-expand-toggle" type="button" data-toggle-sgp-details="${esc(item.id)}" aria-expanded="${expanded}" aria-controls="sgp-details-${esc(item.id)}" aria-label="${expanded ? "Collapse" : "Expand"} selections for ${esc(item.name)}">${expanded ? "⌄" : "›"}</button>
+                <div class="sgp-summary-copy">
+                  <strong class="sgp-summary-title">${esc(item.name)}</strong>
+                  <span class="sgp-summary-description">${esc(item.subtitle || "Same Game Parlay")}</span>
+                  <span class="sgp-summary-meta">${legCount} legs · ${matchCount} ${matchCount === 1 ? "match" : "matches"} · SGP</span>
+                  <span class="sgp-combined-odds">Combined odds: ${esc(item.oldOdds || "—")} → ${esc(item.newOdds || "—")} · ${esc(item.boost || "0")}% boost</span>
+                </div>
+              </div></td>
+              <td><span class="status-control">
+                <label class="toggle"><input type="checkbox" role="switch" data-homepage-display="${esc(item.id)}" aria-label="Homepage Display for ${esc(item.name)}" ${(item.placements || []).includes("home") ? "checked" : ""}><span></span></label>
+              </span></td>
+              <td><span class="status-control">
+                <label class="toggle" title="${item.enabled ? "Turn off to edit" : "Enable Best Pick"}">
+                  <input type="checkbox" role="switch" data-status-toggle="${esc(item.id)}" aria-label="${item.enabled ? "Disable" : "Enable"} ${esc(item.name)}" ${item.enabled ? "checked" : ""} disabled>
+                  <span></span>
+                </label>
+              </span></td>
+              <td><div class="row-actions">
+                <button class="icon-button edit-parlay" title="Edit recommendation">Edit</button>
+                <button class="icon-button preview-row" title="Preview">◉</button>
+                <button class="icon-button delete delete-row" title="Delete">×</button>
+              </div></td>
+            </tr>
+            <tr class="sgp-detail-row" id="sgp-details-${esc(item.id)}" ${expanded ? "" : "hidden"}>
+              <td colspan="8"><div class="sgp-details-panel">
+                <div class="sgp-details-heading"><strong>Selections for ${esc(item.name)}</strong><span class="sgp-required-count">${legCount} required legs</span></div>
+                <div class="sgp-leg-grid">${selectionCards}</div>
+              </div></td>
+            </tr>`;
+          }
           const typeClass = item.type === "sgp" ? "sgp" : item.type === "super" ? "super" : "";
           const recommendation = item.type === "super"
             ? `${item.mode === "full" ? "Full market" : "Single selection"} · ${item.legs.map((leg) => leg.selection).join(", ")}`
             : `${item.legs.length} legs · ${item.cardTitle}`;
           return `<tr data-id="${esc(item.id)}">
             <td class="drag-cell" draggable="true" data-drag-handle title="Drag to reorder" aria-label="Drag to reorder">⠿</td>
-            <td class="order-cell">${parlayOrder.indexOf(item) + 1}</td>
+            <td class="order-cell">${recommendationOrder.indexOf(item) + 1}</td>
             <td><span class="item-name">${esc(item.name)}</span><span class="item-sub">${esc(item.event)}</span></td>
             <td><span class="type-badge ${typeClass}">${esc(typeNames[item.type])}</span></td>
             <td><span class="item-name">${esc(recommendation)}</span>${item.type === "sgp" ? "" : `<span class="item-sub">${esc(item.groupTitle || "—")}</span>`}</td>
@@ -2057,6 +2182,14 @@
         renderList();
       }
       function handleTableClick(event) {
+        const expandButton = event.target.closest("[data-toggle-sgp-details]");
+        if (expandButton) {
+          const itemId = expandButton.dataset.toggleSgpDetails;
+          if (expandedSgpIds.has(itemId)) expandedSgpIds.delete(itemId);
+          else expandedSgpIds.add(itemId);
+          renderList();
+          return;
+        }
         const button = event.target.closest("button");
         if (!button) return;
         const row = button.closest("tr[data-id]");
@@ -2387,7 +2520,7 @@
       setInterval(updateAdminClock, 1000);
 
       const legacyStorageKey = "megwin_sport_homepage_best_picks_demo_v1";
-      const legacyNames = { hot: "HOT LIVE", outright: "OUTRIGHT", props: "PLAYER PROPS", super: "MegwinOdds", sgp: "SGP BOOST", parlay: "PARLAY BOOST" };
+      const legacyNames = { hot: "HOT LIVE", outright: "OUTRIGHT", props: "PLAYER PROPS", super: "MegwinOdds", sgp: "SGP Boost", parlay: "PARLAY BOOST" };
       const candidatePool = [
         { id: "hot-1", category: "hot", source: "Sportradar", sport: "Soccer", country: "England", league: "Premier League", event: "Arsenal vs Tottenham", eventId: "demo-1001", date: "11-26 20:00", market: "1X2", inactive: false },
         { id: "hot-2", category: "hot", source: "Sportradar", sport: "Basketball", country: "USA", league: "NBA", event: "Boston vs Miami", eventId: "demo-1002", date: "11-26 21:00", market: "Money Line (Incl. Overtime)", inactive: true },
@@ -2400,8 +2533,8 @@
         { id: "prop-3", category: "props", source: "Sportradar", sport: "Soccer", country: "England", league: "Premier League", event: "Arsenal vs Tottenham", eventId: "demo-3002", date: "11-26 20:00", market: "Player Goals", outcome: "Player C to score (@2.50)", inactive: false },
       ];
       const legacyDefaults = {
-        order: ["hot", "outright", "props", "parlay"],
-        enabled: { hot: true, outright: true, props: true, parlay: true },
+        order: ["hot", "outright", "props", "sgp", "parlay"],
+        enabled: { hot: true, outright: true, props: true, sgp: true, parlay: true },
         lists: { hot: [candidatePool[0], candidatePool[1]], outright: [candidatePool[3]], props: [candidatePool[6]] },
         updated: { hot: "", outright: "", props: "" },
       };
@@ -2409,7 +2542,7 @@
       try {
         const saved = localStorage.getItem(legacyStorageKey);
         legacyPublished = saved ? JSON.parse(saved) : clone(legacyDefaults);
-        ["parlay"].forEach((key) => {
+        ["sgp", "parlay"].forEach((key) => {
           if (!legacyPublished.order.includes(key)) legacyPublished.order.push(key);
           if (!(key in legacyPublished.enabled)) legacyPublished.enabled[key] = true;
         });
@@ -2458,7 +2591,7 @@
         }
       }
       function renderSubmodules() {
-        document.getElementById("existingSubmodules").innerHTML = legacyDraft.order.filter((key) => ["hot", "outright", "props", "parlay"].includes(key)).map((key) => `
+        document.getElementById("existingSubmodules").innerHTML = legacyDraft.order.filter((key) => ["hot", "outright", "props", "sgp", "parlay"].includes(key)).map((key) => `
           <div class="submodule-card ${boostSettingsVisible ? activeType === key ? "active" : "" : legacyCategory === key ? "active" : ""}" draggable="true" data-submodule="${key}">
             <span class="submodule-grip" title="Drag to reorder">⠿</span>
             <button type="button" class="submodule-select" data-select-submodule="${key}">${legacyNames[key]}</button>
@@ -2892,7 +3025,7 @@
         const select = event.target.closest("[data-select-submodule]");
         if (!select) return;
         const key = select.dataset.selectSubmodule;
-        if (key === "parlay") {
+        if (["parlay", "sgp"].includes(key)) {
           activeType = key;
           showBoostSettings();
           renderList();
@@ -3595,7 +3728,45 @@
         notify(row.enabled ? "Parlay Boost Odds rule enabled." : "Parlay Boost Odds rule disabled.");
       });
       document.getElementById("tableBody").addEventListener("click", handleTableClick);
+      document.getElementById("tableHead").addEventListener("change", (event) => {
+        const selectAll = event.target.closest("#selectAllSgpItems");
+        if (!selectAll) return;
+        getFilteredItems().forEach((item) => {
+          if (selectAll.checked) selectedSgpIds.add(item.id);
+          else selectedSgpIds.delete(item.id);
+        });
+        renderList();
+      });
+      document.getElementById("clearSgpSelection").addEventListener("click", () => {
+        selectedSgpIds.clear();
+        renderList();
+      });
+      document.getElementById("bulkHomepageDisplaySwitch").addEventListener("change", (event) => {
+        const selectedItems = getFilteredItems().filter((item) => selectedSgpIds.has(item.id));
+        if (!selectedItems.length) return;
+        selectedItems.forEach((item) => setHomepageDisplay(item, event.target.checked));
+        saveDraftState();
+        renderList();
+        notify(event.target.checked ? "Homepage Display enabled for selected SGP Boosts." : "Homepage Display disabled for selected SGP Boosts.");
+      });
       document.getElementById("tableBody").addEventListener("change", (event) => {
+        const rowSelection = event.target.closest("[data-sgp-select]");
+        if (rowSelection) {
+          if (rowSelection.checked) selectedSgpIds.add(rowSelection.dataset.sgpSelect);
+          else selectedSgpIds.delete(rowSelection.dataset.sgpSelect);
+          renderList();
+          return;
+        }
+        const homepageToggle = event.target.closest("[data-homepage-display]");
+        if (homepageToggle) {
+          const item = items.find((entry) => entry.id === homepageToggle.dataset.homepageDisplay);
+          if (!item) return;
+          setHomepageDisplay(item, homepageToggle.checked);
+          saveDraftState();
+          renderList();
+          notify(homepageToggle.checked ? "Homepage Display enabled in draft." : "Homepage Display disabled in draft.");
+          return;
+        }
         const toggle = event.target.closest("[data-status-toggle]");
         if (!toggle) return;
         const item = items.find((entry) => entry.id === toggle.dataset.statusToggle);
