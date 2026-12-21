@@ -1290,7 +1290,7 @@
         {
           id: "bp-103", sort: 3, type: "sgp", name: "Madrid Derby · Same Game Parlay",
           event: "Real Madrid vs Atlético Madrid", groupTitle: "La Liga",
-          cardTitle: "Madrid Derby Special", subtitle: "Same Game Parlay",
+          cardTitle: "Double Chance", subtitle: "Same Game Parlay",
           boost: "20", oldOdds: "6.50", newOdds: "7.80",
           legs: defaultLegs([["Real Madrid or Draw", "Double Chance", "1.25", "1.25"], ["Over 2.5 Goals", "Total Goals", "1.80", "1.80"], ["Jude Bellingham to score", "Anytime Scorer", "2.90", "2.90"], ["Both Teams to Score", "Goals", "1.70", "1.70"]]),
           placements: ["home", "event"], start: "2026-11-26T12:00",
@@ -1383,7 +1383,7 @@
         {
           id: "bp-111", sort: 4, type: "sgp", name: "North London · Matchday Builder",
           event: "Arsenal vs Tottenham", groupTitle: "Premier League",
-          cardTitle: "North London Builder", subtitle: "Same Game Parlay",
+          cardTitle: "Full Time Result", subtitle: "Same Game Parlay",
           boost: "20", oldOdds: "5.20", newOdds: "6.24",
           legs: defaultLegs([["Arsenal to win", "Full Time Result", "1.85", "1.85"], ["Over 2.5 Goals", "Total Goals", "1.80", "1.80"], ["Both Teams to Score — Yes", "Both Teams to Score", "1.55", "1.55"]]),
           placements: ["home", "event"], start: "2026-12-01T00:00",
@@ -1392,7 +1392,7 @@
         {
           id: "bp-112", sort: 5, type: "sgp", name: "Anfield · Goals & Corners",
           event: "Liverpool vs Chelsea", groupTitle: "Premier League",
-          cardTitle: "Anfield Match Builder", subtitle: "Same Game Parlay",
+          cardTitle: "Double Chance", subtitle: "Same Game Parlay",
           boost: "18", oldOdds: "7.40", newOdds: "8.73",
           legs: defaultLegs([["Liverpool or Draw", "Double Chance", "1.30", "1.30"], ["Over 2.5 Goals", "Total Goals", "1.75", "1.75"], ["Both Teams to Score — Yes", "Both Teams to Score", "1.60", "1.60"], ["Over 8.5 Corners", "Total Corners", "1.95", "1.95"]]),
           placements: ["home", "event"], start: "2026-12-01T00:00",
@@ -1401,7 +1401,7 @@
         {
           id: "bp-113", sort: 6, type: "sgp", name: "Brighton · First-Half Builder",
           event: "Brighton vs Ipswich Town", groupTitle: "Premier League",
-          cardTitle: "Brighton Builder", subtitle: "Same Game Parlay",
+          cardTitle: "Full Time Result", subtitle: "Same Game Parlay",
           boost: "15", oldOdds: "4.80", newOdds: "5.37",
           legs: defaultLegs([["Brighton to win", "Full Time Result", "1.90", "1.90"], ["Over 1.5 Goals", "Total Goals", "1.40", "1.40"], ["Brighton over 1.5 shots on target", "Team Shots on Target", "1.70", "1.70"]]),
           placements: ["home", "event"], start: "2026-12-01T00:00",
@@ -1410,7 +1410,7 @@
         {
           id: "bp-114", sort: 7, type: "sgp", name: "El Clásico · Match Builder",
           event: "Real Madrid vs Barcelona", groupTitle: "La Liga",
-          cardTitle: "El Clásico Builder", subtitle: "Same Game Parlay",
+          cardTitle: "Double Chance", subtitle: "Same Game Parlay",
           boost: "20", oldOdds: "6.10", newOdds: "7.32",
           legs: defaultLegs([["Real Madrid or Draw", "Double Chance", "1.35", "1.35"], ["Over 2.5 Goals", "Total Goals", "1.70", "1.70"], ["Both Teams to Score — Yes", "Both Teams to Score", "1.55", "1.55"], ["Over 4.5 Cards", "Total Cards", "1.90", "1.90"], ["Over 8.5 Corners", "Total Corners", "1.80", "1.80"]]),
           placements: ["home", "event"], start: "2026-12-01T00:00",
@@ -2096,7 +2096,8 @@
                 <button class="sgp-expand-toggle" type="button" data-toggle-sgp-details="${esc(item.id)}" aria-expanded="${expanded}" aria-controls="sgp-details-${esc(item.id)}" aria-label="${expanded ? "Collapse" : "Expand"} selections for ${esc(item.name)}">${expanded ? "⌄" : "›"}</button>
                 <div class="sgp-summary-copy">
                   <strong class="sgp-summary-title">${esc(item.name)}</strong>
-                  <span class="sgp-summary-description">${esc(item.subtitle || "Same Game Parlay")}</span>
+                  <span class="sgp-summary-description">Title: ${esc(item.cardTitle || item.market || item.legs[0]?.market || item.name)}</span>
+                  <span class="sgp-summary-description">Subtitle: ${esc(item.subtitle || "—")}</span>
                   <span class="sgp-summary-meta">${legCount} legs · ${matchCount} ${matchCount === 1 ? "match" : "matches"} · SGP</span>
                   <span class="sgp-combined-odds">Combined odds: ${esc(item.oldOdds || "—")} → ${esc(item.newOdds || "—")} · ${esc(item.boost || "0")}% boost</span>
                 </div>
@@ -2889,7 +2890,7 @@
         if (isSgp) fillSgpPrices();
         if (isSgp && parlayLegs.length) {
           const firstLeg = parlayLegs[0];
-          if (!document.getElementById("parlayName").value) document.getElementById("parlayName").value = `${firstLeg.event} SGP`;
+          if (!document.getElementById("parlayName").value) document.getElementById("parlayName").value = firstLeg.market || "";
         }
         legs.innerHTML = parlayLegs.length ? parlayLegs.map((leg) => {
           const priceInput = isSgp ? `<label class="sgp-price">Boosted odds<input class="input" inputmode="decimal" data-sgp-price="${esc(leg.id)}" value="${esc(sgpLegPrice(leg))}" aria-label="Boosted odds for ${esc(leg.outcome)}"></label>` : "";
@@ -2922,7 +2923,7 @@
           if (candidate) return candidate;
           return {
             id: leg.candidateId || `saved-${item.id}-${index}`,
-            eventId: leg.eventId || `saved-event-${item.id}-${index}`,
+            eventId: leg.eventId || `saved-event-${item.id}-${leg.event || item.event || index}`,
             event: leg.event || item.event || "Saved event",
             league: item.groupTitle || "Saved group",
             market: leg.market || "",
@@ -2936,6 +2937,8 @@
           ? editingParlayType === "sgp" ? "Edit SGP Boost" : "Edit Parlay Boost"
           : editingParlayType === "sgp" ? "Create SGP Boost" : activeType === "parlay" ? "Create Parlay Boost" : "Create Parlay Recommendation";
         document.getElementById("parlayGroupField").hidden = editingParlayType === "sgp";
+        document.querySelector('label[for="parlayName"]').textContent = editingParlayType === "sgp" ? "Title" : "Recommendation title";
+        document.getElementById("parlayName").placeholder = editingParlayType === "sgp" ? "Defaults to the first selected market" : "e.g. UCL FAVS";
         const groupSelect = document.getElementById("parlayGroup");
         const groups = sortedParlayGroups();
         const fallbackGroup = item?.groupTitle && !findParlayGroupByName(item.groupTitle)
@@ -2945,7 +2948,7 @@
           + groups.map((group) => `<option value="${esc(group.name)}">${esc(group.name)}${group.enabled ? "" : " (Off)"}</option>`).join("")
           + fallbackGroup;
         groupSelect.value = editingParlayType === "sgp" ? "" : item?.groupTitle || "";
-        document.getElementById("parlayName").value = item?.cardTitle || "";
+        document.getElementById("parlayName").value = item?.cardTitle || (editingParlayType === "sgp" ? item?.market || item?.legs?.[0]?.market : "") || "";
         document.getElementById("parlaySubtitle").value = item?.subtitle || "";
         document.getElementById("parlayStatus").checked = item?.enabled ?? false;
         const selectedPlacements = item?.placements || ["home", "event"];

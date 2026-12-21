@@ -108,7 +108,8 @@
     .sgp-card:not(.expanded) { aspect-ratio:4 / 3; height:auto; min-height:0; }
     .picks.sgp-picks.sgp-expanded .sgp-card { align-self:stretch; aspect-ratio:auto; height:var(--sgp-card-height); min-height:0; }
     .sgp-card > * { flex-shrink:0; }
-    .sgp-card-title { margin:2px 2px 12px; color:#f0f0f0; font-size:12px; font-weight:800; }
+    .sgp-card-title { margin:2px 2px 0; color:#f0f0f0; font-size:16px; font-weight:800; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .sgp-card-subtitle { margin:4px 2px 8px; color:#929397; font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .sgp-leg-list { min-height:0; }
     .sgp-leg { position:relative; margin:0; padding:0 0 10px 24px; color:#c7c7ca; font-size:12px; font-weight:400; line-height:1.45; }
     .sgp-leg::before { position:absolute; z-index:1; top:4px; left:4px; width:9px; height:9px; border:1px solid #858589; border-radius:50%; background:#1b1b1d; content:""; }
@@ -403,7 +404,7 @@
     const defaultBoostItems = [
       {
         id:"bp-103", sort:3, type:"sgp", name:"Madrid Derby · Same Game Parlay",
-        event:"Real Madrid vs Atlético Madrid", groupTitle:"La Liga", cardTitle:"Madrid Derby Special",
+        event:"Real Madrid vs Atlético Madrid", groupTitle:"La Liga", cardTitle:"Double Chance",
         subtitle:"Same Game Parlay", boost:"20", oldOdds:"6.50", newOdds:"7.80",
         legs:[
           { selection:"Real Madrid or Draw", market:"Double Chance", oldOdds:"1.25" },
@@ -415,7 +416,7 @@
       },
       {
         id:"bp-111", sort:4, type:"sgp", name:"North London · Matchday Builder",
-        event:"Arsenal vs Tottenham", groupTitle:"Premier League", cardTitle:"North London Builder",
+        event:"Arsenal vs Tottenham", groupTitle:"Premier League", cardTitle:"Full Time Result",
         subtitle:"Same Game Parlay", boost:"20", oldOdds:"5.20", newOdds:"6.24",
         legs:[
           { selection:"Arsenal to win", market:"Full Time Result", oldOdds:"1.85", newOdds:"1.85" },
@@ -426,7 +427,7 @@
       },
       {
         id:"bp-112", sort:5, type:"sgp", name:"Anfield · Goals & Corners",
-        event:"Liverpool vs Chelsea", groupTitle:"Premier League", cardTitle:"Anfield Match Builder",
+        event:"Liverpool vs Chelsea", groupTitle:"Premier League", cardTitle:"Double Chance",
         subtitle:"Same Game Parlay", boost:"18", oldOdds:"7.40", newOdds:"8.73",
         legs:[
           { selection:"Liverpool or Draw", market:"Double Chance", oldOdds:"1.30", newOdds:"1.30" },
@@ -438,7 +439,7 @@
       },
       {
         id:"bp-113", sort:6, type:"sgp", name:"Brighton · First-Half Builder",
-        event:"Brighton vs Ipswich Town", groupTitle:"Premier League", cardTitle:"Brighton Builder",
+        event:"Brighton vs Ipswich Town", groupTitle:"Premier League", cardTitle:"Full Time Result",
         subtitle:"Same Game Parlay", boost:"15", oldOdds:"4.80", newOdds:"5.37",
         legs:[
           { selection:"Brighton to win", market:"Full Time Result", oldOdds:"1.90", newOdds:"1.90" },
@@ -449,7 +450,7 @@
       },
       {
         id:"bp-114", sort:7, type:"sgp", name:"El Clásico · Match Builder",
-        event:"Real Madrid vs Barcelona", groupTitle:"La Liga", cardTitle:"El Clásico Builder",
+        event:"Real Madrid vs Barcelona", groupTitle:"La Liga", cardTitle:"Double Chance",
         subtitle:"Same Game Parlay", boost:"20", oldOdds:"6.10", newOdds:"7.32",
         legs:[
           { selection:"Real Madrid or Draw", market:"Double Chance", oldOdds:"1.35", newOdds:"1.35" },
@@ -894,7 +895,7 @@
             const expandButton = legs.length > 3
               ? `<div class="sgp-more-row"><span class="sgp-more-marker" aria-hidden="true">⌄</span><button class="sgp-more" type="button" data-expand-offer="${esc(item.id)}" aria-haspopup="${mobileLayout.matches ? "dialog" : "false"}" aria-expanded="${expanded}">${expanded ? "View fewer legs" : `View ${more} more legs`}</button></div>`
               : "";
-            return `<article class="pick sgp-card ${expanded ? "expanded" : ""}"><div class="sgp-card-title">BET BUILDER</div><div class="sgp-leg-list">${shown.map((leg) => `<div class="sgp-leg">${esc(leg.market ? `${leg.market}: ` : "")}${esc(leg.selection || leg.label)}</div>`).join("")}${expandButton}</div><div class="sgp-boost-label">BET BOOST »</div><button class="add-pick sgp-add-pick" type="button" data-offer-id="${esc(item.id)}" data-pick-id="boost:${esc(item.id)}" data-pick-label="${esc(item.cardTitle || item.name)}" data-pick-event="${esc(item.event)}" data-pick-market="Same Game Parlay" data-pick-odd="${esc(item.newOdds)}" aria-label="${esc(`Add SGP Boost: ${item.event}, ${item.oldOdds} to ${item.newOdds}`)}"><del>${esc(item.oldOdds)}</del><span aria-hidden="true">»</span><strong>${esc(item.newOdds)}</strong><span>· ${selected ? "✓" : "Añadir al boleto"}</span></button></article>`;
+            return `<article class="pick sgp-card ${expanded ? "expanded" : ""}"><div class="sgp-card-title">${esc(item.cardTitle || item.market || legs[0]?.market || item.name)}</div>${item.subtitle ? `<div class="sgp-card-subtitle">${esc(item.subtitle)}</div>` : ""}<div class="sgp-leg-list">${shown.map((leg) => `<div class="sgp-leg">${esc(leg.market ? `${leg.market}: ` : "")}${esc(leg.selection || leg.label)}</div>`).join("")}${expandButton}</div><div class="sgp-boost-label">BET BOOST »</div><button class="add-pick sgp-add-pick" type="button" data-offer-id="${esc(item.id)}" data-pick-id="boost:${esc(item.id)}" data-pick-label="${esc(item.cardTitle || item.name)}" data-pick-event="${esc(item.event)}" data-pick-market="Same Game Parlay" data-pick-odd="${esc(item.newOdds)}" aria-label="${esc(`Add SGP Boost: ${item.event}, ${item.oldOdds} to ${item.newOdds}`)}"><del>${esc(item.oldOdds)}</del><span aria-hidden="true">»</span><strong>${esc(item.newOdds)}</strong><span>· ${selected ? "✓" : "Añadir al boleto"}</span></button></article>`;
           }
           if (item.type === "super" && item.mode === "full") {
             const resultMarket = item.market === "Full Time Result" || item.marketType === "1X2";
