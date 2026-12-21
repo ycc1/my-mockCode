@@ -19,9 +19,48 @@
     .nav-item.active { background:#252629; border-radius:22px; color:#f4f4f4; }
     .header-actions { display:flex; align-items:center; gap:8px; margin-left:auto; white-space:nowrap; }
     .header-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:6px; background:#191a1c; color:#aaa; font-size:17px; }
-    .login, .join { border-radius:5px; padding:8px 11px; font-weight:bold; font-size:11px; }
+    .login, .join { border-radius:5px; padding:8px 11px; font-weight:bold; font-size:11px; cursor:pointer; }
     .login { border:1px solid #5ccdc0; color:#ddd; background:#1b2827; }
     .join { color:#171717; background:#fff; }
+    .demo-account { display:flex; align-items:center; gap:8px; color:#d5d5d5; font-size:11px; }
+    .demo-account[hidden] { display:none; }
+    .logout { border:0; border-radius:5px; padding:8px; background:#252629; color:#ddd; cursor:pointer; }
+    .auth-dialog { width:min(740px,calc(100vw - 24px)); max-width:none; max-height:calc(100dvh - 24px); padding:0; overflow:auto; border:1px solid #21b9aa; border-radius:14px; background:#0b0c0d; color:#eee; }
+    .auth-dialog::backdrop { background:rgba(0,0,0,.8); }
+    .auth-layout { display:grid; grid-template-columns:38% 1fr; min-height:560px; }
+    .auth-art { position:relative; overflow:hidden; padding:30px 24px; background:radial-gradient(ellipse at 70% 48%,#007c78 0,transparent 30%),linear-gradient(145deg,#101416,#061b1c 55%,#090b0c); }
+    .auth-art::after { position:absolute; inset:24% -32% 8% -42%; border:3px solid #09cfc0; border-radius:50%; transform:rotate(-35deg); box-shadow:0 0 25px #0abdb6, inset 0 0 30px #077571; content:""; opacity:.65; }
+    .auth-art img { position:relative; z-index:1; width:140px; max-width:100%; }
+    .auth-art-note { position:absolute; z-index:1; bottom:28px; left:24px; color:#aab2b0; font-weight:bold; }
+    .auth-content { position:relative; display:flex; flex-direction:column; padding:30px 38px 24px; }
+    .auth-close { position:absolute; right:12px; top:8px; border:0; background:transparent; color:#999; font-size:24px; cursor:pointer; }
+    .auth-title { margin:0 32px 18px 0; color:var(--teal); font-size:19px; }
+    .auth-tabs { display:grid; grid-template-columns:1fr 1fr; margin-bottom:18px; text-align:center; color:#858585; font-size:12px; }
+    .auth-tabs span { padding:0 3px 8px; border-bottom:3px solid #343537; }
+    .auth-tabs span.active, .auth-tabs span.completed { border-color:var(--teal); }
+    .auth-tabs span.active { color:#eee; }
+    .auth-step { flex:1; display:flex; flex-direction:column; }
+    .auth-step[hidden] { display:none; }
+    .auth-label { display:block; margin:0 0 7px; color:#d4d4d4; font-size:12px; }
+    .auth-field { width:100%; height:43px; margin-bottom:16px; padding:0 14px; border:0; border-radius:8px; background:#242528; color:#eee; }
+    .auth-otp { position:relative; }
+    .auth-otp .auth-field { padding-right:90px; }
+    .auth-get-code { position:absolute; top:13px; right:13px; color:var(--teal); font-size:11px; }
+    .auth-promo { margin-bottom:24px; color:#c6c6c6; font-size:12px; }
+    .auth-actions { display:grid; gap:8px; margin-top:auto; }
+    .auth-action { min-height:43px; border:1px solid #2e2f31; border-radius:8px; background:#1b1b1d; color:#ddd; font-weight:700; }
+    .auth-action.primary { border-color:#fff; background:#fff; color:#151515; }
+    .auth-action.primary:not(:disabled) { cursor:pointer; }
+    .auth-action:disabled { opacity:.75; }
+    .auth-terms { color:#b3b3b6; font-size:11px; line-height:1.45; }
+    .auth-terms p { margin:0 0 15px; }
+    .auth-terms strong { color:#e4e4e6; }
+    .auth-consent { display:flex; align-items:center; gap:7px; margin:18px 0 8px; color:#b3b3b6; font-size:11px; cursor:pointer; }
+    .auth-consent input { accent-color:var(--teal); }
+    .auth-finish { width:100%; cursor:pointer; }
+    .auth-finish:disabled { border-color:#313234; background:#313234; color:#888; cursor:not-allowed; }
+    .auth-notice { margin:10px 0 0; color:#999; font-size:11px; line-height:1.4; text-align:center; }
+    @media (max-width:600px) { .auth-layout { display:block; min-height:0; } .auth-art { min-height:76px; padding:20px; } .auth-art::after,.auth-art-note { display:none; } .auth-art img { width:110px; } .auth-content { padding:20px; } }
     .shell { display:grid; grid-template-columns:235px minmax(0,1fr); min-height:calc(100vh - 80px); }
     .sidebar { height:calc(100vh - 80px); position:sticky; top:0; overflow-y:auto; padding:12px 10px 24px; background:#09090a; border-right:1px solid #222; scrollbar-width:thin; scrollbar-color:#555 transparent; }
     .side-item { min-height:38px; display:flex; align-items:center; gap:11px; padding:0 13px; color:#a3a4a8; font-weight:700; }
@@ -270,7 +309,7 @@
     <span class="menu-icon" aria-hidden="true">☰</span>
     <img class="logo" src="https://www-test1-mx.helix.city/img/logo/main.dark.svg" alt="MEGWIN">
     <nav class="nav" aria-label="Navegación principal"><span class="nav-item active">⚽ Deportes</span><span class="nav-item">◉ En Vivo</span><span class="nav-item">▣ Casino</span><span class="nav-item">▣ CASINO En Vivo</span><span class="nav-item">▤ Mis Apuestas</span></nav>
-    <div class="header-actions"><span class="header-icon">⌕</span><span class="header-icon">🟡</span><span class="login">Iniciar Sesión</span><span class="join">Únete Ahora</span></div>
+    <div class="header-actions"><span class="header-icon">⌕</span><span class="header-icon">🟡</span><button class="login" id="loginButton" type="button">Iniciar Sesión</button><button class="join" id="joinButton" type="button">Únete Ahora</button><div class="demo-account" id="demoAccount" hidden><span>Cuenta demo</span><button class="logout" id="logoutButton" type="button">Cerrar sesión</button></div></div>
   </header>
   <div class="shell">
     <aside class="sidebar" aria-label="Menú de deportes">
@@ -344,6 +383,49 @@
       </div>
     </div>
   </div>
+  <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle" aria-describedby="authNotice">
+    <div class="auth-layout">
+      <div class="auth-art"><img src="https://www-test1-mx.helix.city/img/logo/main.dark.svg" alt="MEGWIN"><div class="auth-art-note">MEGWIN · 18+</div></div>
+      <div class="auth-content">
+        <button class="auth-close" id="closeAuth" type="button" aria-label="Cerrar">×</button>
+        <h2 class="auth-title" id="authTitle">Log In / Sign Up</h2>
+        <div class="auth-tabs"><span id="authTabAccount" class="active">Criar conta</span><span id="authTabIdentity">Verificar identidade</span></div>
+        <div class="auth-step" id="authAccountStep">
+          <label class="auth-label" for="authAccount">Email / Phone Number</label>
+          <input class="auth-field" id="authAccount" type="text" placeholder="Placeholder" autocomplete="off">
+          <label class="auth-label" for="authOtp">OTP</label>
+          <div class="auth-otp"><input class="auth-field" id="authOtp" type="text" inputmode="numeric" placeholder="Placeholder" autocomplete="off"><span class="auth-get-code">Get Code</span></div>
+          <div class="auth-promo">Referral / Promo Code (Optional) ⌄</div>
+          <div class="auth-actions">
+            <button class="auth-action primary" id="authNextStep" type="button">Join Now</button>
+            <button class="auth-action" type="button" disabled>🌐 Sign in with Google</button>
+            <button class="auth-action" type="button" disabled>● Sign in with Facebook</button>
+            <button class="auth-action" type="button" disabled>● Sign in with Apple</button>
+          </div>
+        </div>
+        <div class="auth-step" id="authTermsStep" hidden>
+          <div id="authCurpGroup">
+            <label class="auth-label" for="authCurp">CURP</label>
+            <input class="auth-field" id="authCurp" type="text" placeholder="Placeholder" maxlength="18" autocomplete="off">
+          </div>
+          <div id="authBirthdayGroup">
+            <label class="auth-label" for="authBirthday">Birthday</label>
+            <input class="auth-field" id="authBirthday" type="date" autocomplete="off">
+          </div>
+          <div class="auth-terms">
+            <p>Soy mayor de 18 años y he leído y acepto los <strong>Términos y Condiciones</strong> y el <strong>Aviso de Privacidad</strong>.</p>
+            <p>Acepto recibir notificaciones y mensajes promocionales vía SMS, RCS y correo electrónico.</p>
+            <p>Consulta también la <strong>Política de Juego Responsable</strong> y la <strong>Política de Prevención de Lavado de Dinero</strong>.</p>
+          </div>
+          <div class="auth-actions">
+            <label class="auth-consent"><input id="authConsent" type="checkbox"> I agree Terms &amp; Conditions</label>
+            <button class="auth-action primary auth-finish" id="finishDemoLogin" type="button" disabled>Join Now</button>
+          </div>
+        </div>
+        <p class="auth-notice" id="authNotice">Solo demostración: no ingreses datos personales reales. No se almacenan ni se realiza un inicio de sesión real.</p>
+      </div>
+    </div>
+  </dialog>
   <dialog class="offer-details" id="offerDetails" aria-labelledby="offerDetailsTitle">
     <div class="offer-details-handle" aria-hidden="true"></div>
     <div class="offer-details-head"><h2 id="offerDetailsTitle"></h2><button class="offer-details-close" id="closeOfferDetails" type="button" aria-label="Cerrar detalles">×</button></div>
@@ -365,6 +447,99 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="Megwin_BestPick_Odds.js"></script>
   <script>
+    let demoLoggedIn = false;
+    const authDialog = document.getElementById("authDialog");
+    const loginButton = document.getElementById("loginButton");
+    const joinButton = document.getElementById("joinButton");
+    const authConsent = document.getElementById("authConsent");
+    const authAccount = document.getElementById("authAccount");
+    const authOtp = document.getElementById("authOtp");
+    const authCurp = document.getElementById("authCurp");
+    const authBirthday = document.getElementById("authBirthday");
+    const finishDemoLogin = document.getElementById("finishDemoLogin");
+    const kycPublishedKey = "aibet_validator_kyc_setting_published_v1";
+    function updateAuthFinish() {
+      finishDemoLogin.disabled = !authConsent.checked || (authCurp.required && !authCurp.value.trim());
+    }
+    function applyAuthKycSettings() {
+      let settings = {};
+      try {
+        settings = JSON.parse(localStorage.getItem(kycPublishedKey) || "{}") || {};
+      } catch (error) {
+        console.error("Could not read published KYC settings.", error);
+      }
+      const required = settings.showCurp !== false && settings.requireCurp !== false;
+      document.getElementById("authCurpGroup").hidden = !required;
+      authCurp.disabled = !required;
+      authCurp.required = required;
+      if (!required) authCurp.value = "";
+      const showBirthday = settings.kycRegister !== false;
+      document.getElementById("authBirthdayGroup").hidden = !showBirthday;
+      authBirthday.disabled = !showBirthday;
+      if (!showBirthday) authBirthday.value = "";
+      updateAuthFinish();
+    }
+    function openAuth() {
+      if (authDialog.open) return;
+      document.getElementById("authAccountStep").hidden = false;
+      document.getElementById("authTermsStep").hidden = true;
+      document.getElementById("authTabAccount").className = "active";
+      document.getElementById("authTabIdentity").className = "";
+      authConsent.checked = false;
+      authAccount.value = "";
+      authOtp.value = "";
+      authCurp.value = "";
+      authBirthday.value = "";
+      applyAuthKycSettings();
+      authDialog.showModal();
+    }
+    function updateDemoAccount() {
+      loginButton.hidden = demoLoggedIn;
+      joinButton.hidden = demoLoggedIn;
+      document.getElementById("demoAccount").hidden = !demoLoggedIn;
+    }
+    loginButton.addEventListener("click", openAuth);
+    joinButton.addEventListener("click", openAuth);
+    document.getElementById("closeAuth").addEventListener("click", () => authDialog.close());
+    document.getElementById("authNextStep").addEventListener("click", () => {
+      document.getElementById("authAccountStep").hidden = true;
+      document.getElementById("authTermsStep").hidden = false;
+      document.getElementById("authTabAccount").className = "completed";
+      document.getElementById("authTabIdentity").className = "active";
+      (authCurp.disabled ? (authBirthday.disabled ? authConsent : authBirthday) : authCurp).focus();
+    });
+    authConsent.addEventListener("change", updateAuthFinish);
+    authCurp.addEventListener("input", updateAuthFinish);
+    finishDemoLogin.addEventListener("click", () => {
+      updateAuthFinish();
+      if (finishDemoLogin.disabled) return;
+      demoLoggedIn = true;
+      updateDemoAccount();
+      authDialog.close();
+    });
+    authDialog.addEventListener("close", () => {
+      if (!authDialog.open) {
+        authAccount.value = "";
+        authOtp.value = "";
+        authCurp.value = "";
+        authBirthday.value = "";
+      }
+    });
+    window.addEventListener("storage", (event) => {
+      if (event.key === kycPublishedKey || event.key === null) applyAuthKycSettings();
+    });
+    document.getElementById("logoutButton").addEventListener("click", () => {
+      demoLoggedIn = false;
+      updateDemoAccount();
+    });
+    authDialog.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") authDialog.close();
+    });
+    authDialog.addEventListener("click", (event) => {
+      if (event.target !== authDialog) return;
+      const bounds = authDialog.getBoundingClientRect();
+      if (event.clientY < bounds.top || event.clientY > bounds.bottom || event.clientX < bounds.left || event.clientX > bounds.right) authDialog.close();
+    });
     const imageBase = "https://image.digicrea.ai/";
     const leagues = [
       ["Liga MX, Apertura", "ts/football/competition/324d7a463a24c4cd35ef83456a1b8d05.png"],
@@ -924,6 +1099,10 @@
       updatePicksNavigation();
     }
     function addPick(button) {
+      if (!demoLoggedIn) {
+        openAuth();
+        return;
+      }
       const id = button.dataset.pickId;
       const placement = button.dataset.placement || "home";
       if (button.dataset.superOfferId || button.dataset.originalOfferId) refreshMegwinOdds();
@@ -1129,6 +1308,10 @@
       document.getElementById("openBetslip").classList.remove("hidden");
     });
     document.getElementById("placeBet").addEventListener("click", () => {
+      if (!demoLoggedIn) {
+        openAuth();
+        return;
+      }
       const stake = Number(document.getElementById("stake").value);
       if (!slip.length || !Number.isFinite(stake) || stake <= 0 || stake > 10000) return;
       const count = slip.reduce((total, item) => total + slipItemSelectionCount(item), 0);

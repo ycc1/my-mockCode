@@ -1505,6 +1505,7 @@
       "use strict";
       const mockStorageKey = "megwinKycMockStatus";
       const mockStepStorageKey = "megwinKycMockStep";
+      const kycPublishedKey = "aibet_validator_kyc_setting_published_v1";
       const storedMockStatus = localStorage.getItem(mockStorageKey);
       const validSteps = ["liveness", "document", "personal-info"];
       const storedMockStep = localStorage.getItem(mockStepStorageKey);
@@ -1702,8 +1703,31 @@
         drawerScroll.classList.remove("waiting-mode");
         drawerScroll.classList.add("journey-mode");
         kycDrawer.classList.add("journey-mode");
-        screen.innerHTML = `<section class="identity-review-panel"><h3>Confirm your personal information</h3><form id="identityForm" class="identity-review-form"><label class="field" for="identityCurp">CURP</label><input class="input" id="identityCurp" name="curp" value="MOCK000000HDFXXX00" readonly aria-readonly="true"><label class="field" for="identityFullName">Full Name</label><input class="input" id="identityFullName" name="fullName" value="DEMO USER" readonly aria-readonly="true"><label class="field" for="identityBirthDate">Date of birth</label><input class="input" id="identityBirthDate" name="birthDate" value="1990/01/01" readonly aria-readonly="true"><button class="btn btn-main" type="submit">Confirm details</button><button class="btn btn-soft identity-demo" type="button" data-action="demo-confirm-details">Demo: confirm details</button></form></section>`;
+        screen.innerHTML = `<section class="identity-review-panel"><h3>Confirm your personal information</h3><form id="identityForm" class="identity-review-form"><label class="field" id="identityCurpLabel" for="identityCurp">CURP</label><input class="input" id="identityCurp" name="curp" value="MOCK000000HDFXXX00" maxlength="18" autocomplete="off" aria-describedby="identityCurpNote"><small class="field" id="identityCurpNote">Demo only. Do not enter real personal information.</small><label class="field" for="identityFullName">Full Name</label><input class="input" id="identityFullName" name="fullName" value="DEMO USER" readonly aria-readonly="true"><label class="field" for="identityBirthDate">Date of birth</label><input class="input" id="identityBirthDate" name="birthDate" value="1990/01/01" readonly aria-readonly="true"><button class="btn btn-main" type="submit">Confirm details</button><button class="btn btn-soft identity-demo" type="button" data-action="demo-confirm-details">Demo: confirm details</button></form></section>`;
+        applyCurpSettings();
       }
+
+      function applyCurpSettings() {
+        const input = document.getElementById("identityCurp");
+        if (!input) return;
+        let settings = {};
+        try {
+          settings = JSON.parse(localStorage.getItem(kycPublishedKey) || "{}") || {};
+        } catch (error) {
+          console.error("Could not read published KYC settings.", error);
+        }
+        const requireCurp = settings.showCurp !== false && settings.requireCurp !== false;
+        const label = document.getElementById("identityCurpLabel");
+        label.hidden = !requireCurp;
+        document.getElementById("identityCurpNote").hidden = !requireCurp;
+        input.hidden = !requireCurp;
+        input.disabled = !requireCurp;
+        input.required = requireCurp;
+      }
+
+      window.addEventListener("storage", (event) => {
+        if (event.key === kycPublishedKey || event.key === null) applyCurpSettings();
+      });
 
       document.addEventListener("click", (event) => {
         if (
@@ -1735,6 +1759,7 @@
           setMockStatus("review");
           render();
         } else if (action === "demo-confirm-details") {
+          if (!document.getElementById("identityForm").reportValidity()) return;
           setMockStatus("approved");
           render();
         } else if (action === "demo-rejected") {

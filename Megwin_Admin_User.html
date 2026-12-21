@@ -1018,6 +1018,9 @@
         font-size: 12px;
       }
 
+      .status-switch input[data-kyc-setting="requireCurp"] { display:block; position:absolute; width:1px; height:1px; opacity:0; }
+      .status-switch input[data-kyc-setting="requireCurp"]:focus-visible + .status-slider { outline:2px solid var(--blue); outline-offset:3px; }
+
       .setting-list {
         background: #fff;
       }
@@ -1417,6 +1420,7 @@
       const STORE_KYC_PUBLISHED = "aibet_validator_kyc_setting_published_v1";
       const STORE_KYC_PUBLISHED_AT = "aibet_validator_kyc_setting_published_at_v1";
       const validatorKycDefaults = {
+        requireCurp: true,
         kycLogin: true,
         kycRegister: true,
         kycBet: true,
@@ -1465,6 +1469,8 @@
         localStorage.getItem(STORE_KYC_PUBLISHED_AT) || "-";
 
       [validatorKycDraft, validatorKycPublished].forEach((setting) => {
+        if (setting.showCurp === false) setting.requireCurp = false;
+        delete setting.showCurp;
         Object.entries(validatorKycDefaults).forEach(([key, fallback]) => {
           if (setting[key] == null) setting[key] = fallback;
         });
@@ -2225,6 +2231,12 @@
           JSON.stringify(validatorKycPublished);
         const items = [
           {
+            key: "requireCurp",
+            name: "Require CURP",
+            section: "KYC Trigger",
+            description: "Show and require CURP in the frontend. Turn off to hide it.",
+          },
+          {
             key: "kycLogin",
             name: "Login",
             section: "KYC Trigger",
@@ -2324,6 +2336,7 @@
               <div class="setting-list">${renderRows("Validator")}</div>
             </div>
             <div class="publish-footer">
+              <button class="btn light" id="kycOpenFrontendBtn" type="button">Preview Frontend</button>
               <button class="btn light" id="kycResetDraftBtn" type="button">Reset Draft</button>
               <button class="btn" id="kycSavePublishBtn" type="button">Save &amp; Publish</button>
             </div>
@@ -2333,7 +2346,7 @@
       function validatorKycRowHtml(item) {
         const checked = !!validatorKycDraft[item.key];
         const important = item.section !== "Validator";
-        return `<div class="setting-row ${checked ? "is-on" : ""}" data-kyc-row="${item.key}"><div><div class="setting-name">${escapeHtml(item.name)}</div>${validatorKycExtraHtml(item.key, checked)}</div><div class="setting-desc ${important ? "important" : ""}">${escapeHtml(item.description)}</div><div class="setting-switch-wrap"><label class="status-switch"><input type="checkbox" data-kyc-setting="${item.key}" ${checked ? "checked" : ""}><span class="status-slider"></span><span class="setting-switch-label">${checked ? "Enabled" : "Disabled"}</span></label></div></div>`;
+        return `<div class="setting-row ${checked ? "is-on" : ""}" data-kyc-row="${item.key}"><div><div class="setting-name">${escapeHtml(item.name)}</div>${validatorKycExtraHtml(item.key, checked)}</div><div class="setting-desc ${important ? "important" : ""}">${escapeHtml(item.description)}</div><div class="setting-switch-wrap"><label class="status-switch"><input type="checkbox" data-kyc-setting="${item.key}" aria-label="${escapeHtml(item.name)}" ${checked ? "checked" : ""}><span class="status-slider"></span><span class="setting-switch-label">${checked ? "Enabled" : "Disabled"}</span></label></div></div>`;
       }
 
       function validatorKycExtraHtml(key, checked) {
@@ -3406,6 +3419,10 @@
       });
 
       content.addEventListener("click", (event) => {
+        if (event.target.closest("#kycOpenFrontendBtn")) {
+          if (!window.open("Megwin_Front_BestPick.html", "megwinKycPreview")) toast("Please allow pop-ups to open the frontend preview.");
+          return;
+        }
         if (event.target.closest("#kycSavePublishBtn")) {
           publishValidatorKycSetting();
           return;
