@@ -2106,14 +2106,12 @@
                 <label class="toggle"><input type="checkbox" role="switch" data-homepage-display="${esc(item.id)}" aria-label="Homepage Display for ${esc(item.name)}" ${(item.placements || []).includes("home") ? "checked" : ""}><span></span></label>
               </span></td>
               <td><span class="status-control">
-                <label class="toggle" title="${item.enabled ? "Turn off to edit" : "Enable Best Pick"}">
+                <label class="toggle">
                   <input type="checkbox" role="switch" data-status-toggle="${esc(item.id)}" aria-label="${item.enabled ? "Disable" : "Enable"} ${esc(item.name)}" ${item.enabled ? "checked" : ""} disabled>
                   <span></span>
                 </label>
               </span></td>
               <td><div class="row-actions">
-                <button class="icon-button edit-parlay" title="Edit recommendation">Edit</button>
-                <button class="icon-button preview-row" title="Preview">◉</button>
                 <button class="icon-button delete delete-row" title="Delete">×</button>
               </div></td>
             </tr>

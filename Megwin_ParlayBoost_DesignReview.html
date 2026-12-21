@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parlay Boost · 设计评审</title>
+  <style>
+    :root { color-scheme: dark; --bg:#101112; --panel:#1b1c1e; --muted:#adb2b4; --line:#383d3e; --teal:#53d5c6; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:#f4f5f5; font:14px Arial,"Microsoft YaHei",sans-serif; }
+    main { max-width:970px; margin:auto; padding:40px 24px; }
+    h1 { font-size:25px; margin:0 0 8px; }
+    h2 { font-size:17px; margin:0 0 8px; }
+    p { margin:0; line-height:1.65; }
+    .intro { color:var(--muted); }
+    .controls { display:flex; gap:22px; flex-wrap:wrap; align-items:center; margin:26px 0 20px; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:#171819; }
+    .control { display:flex; gap:10px; align-items:center; }
+    select,button,input { font:inherit; color:inherit; }
+    select { padding:7px 10px; border:1px solid #414747; background:#252729; border-radius:5px; }
+    input { accent-color:var(--teal); width:115px; }
+    output { min-width:52px; color:var(--teal); }
+    .comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
+    .example { padding:20px; background:#151617; border-radius:12px; border:1px solid var(--line); min-width:0; }
+    .example.revised { border-color:#487c74; }
+    .example > p { min-height:49px; color:var(--muted); font-size:13px; }
+    .stage { margin:22px auto 0; width:min(100%,var(--card-width)); }
+    .best { display:flex; justify-content:space-between; align-items:center; margin:0 0 11px; }
+    .best strong { font-size:14px; }
+    .tab { border:1px solid #3f8077; border-radius:15px; background:#183d39; color:#d9fffa; padding:5px 8px; font-size:10px; font-weight:bold; }
+    .card { padding:13px 10px 10px; border:1px solid #315d58; background:linear-gradient(145deg,#1b2927,#191a1c 60%); border-radius:9px; }
+    .card-title { margin:0 2px 5px; font-size:16px; white-space:normal; line-height:1.3; }
+    .card-meta { margin:0 2px 15px; color:#a5aeae; font-size:11px; line-height:1.4; }
+    .rows { display:flex; flex-direction:column; gap:5px; }
+    .leg { display:flex; align-items:center; gap:4px; width:100%; min-height:31px; padding:3px 0; border:0; background:transparent; text-align:left; cursor:pointer; border-radius:4px; }
+    .leg:hover,.leg:focus-visible { background:#2b3937; outline:1px solid #507c76; }
+    .sport { flex:0 0 16px; width:16px; font-size:16px; text-align:center; }
+    .leg-text { flex:1; min-width:0; white-space:nowrap; font-size:14px; letter-spacing:0; line-height:1.4; }
+    .leg-text strong { color:#f2f4f4; }
+    .fixture { color:#aeb6b6; }
+    .qualifier { color:#99e6dc; font-weight:700; }
+    .detail-mark { flex:0 0 11px; color:#899b98; font-size:12px; text-align:right; }
+    .leg-text.wrap { white-space:normal; overflow-wrap:anywhere; }
+    .more { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; min-height:31px; border:0; background:transparent; color:var(--teal); font-size:12px; cursor:pointer; }
+    .more:hover { text-decoration:underline; }
+    .price { position:relative; width:100%; min-height:45px; margin-top:25px; border:0; border-radius:6px; background:var(--teal); color:#072b27; font-size:14px; font-weight:700; display:flex; justify-content:center; align-items:center; gap:8px; cursor:pointer; }
+    .price del { font-size:12px; font-weight:400; color:#225c56; }
+    .price .new { font-size:18px; }
+    .boost { position:absolute; top:-11px; right:9px; font-size:10px; background:#12463e; color:#f0fffc; border:1px solid #6edccc; padding:3px 6px; border-radius:4px; }
+    .status { margin-top:8px; color:#a8d5cf; font-size:11px; min-height:14px; text-align:center; }
+    .note { margin-top:20px; padding:14px; background:#232720; border-radius:8px; color:#d4d8c9; font-size:13px; line-height:1.6; }
+    .note strong { display:block; color:#ecdfac; margin-bottom:3px; }
+    .decision { margin-top:20px; padding:16px; border-left:3px solid var(--teal); background:#1b2322; border-radius:0 8px 8px 0; }
+    .decision p { color:#d3dddb; }
+    dialog { color:inherit; width:min(calc(100% - 32px),380px); border:1px solid #4b6460; border-radius:12px; background:#202526; padding:20px; }
+    dialog::backdrop { background:#000b; }
+    dialog h2 { margin-bottom:18px; }
+    dialog dl { display:grid; gap:6px; margin:0 0 20px; }
+    dialog dt { color:#abb5b4; font-size:12px; }
+    dialog dd { margin:0 0 12px; font-size:15px; font-weight:700; line-height:1.5; }
+    .close { width:100%; border:0; background:var(--teal); color:#072b27; padding:10px; border-radius:6px; font-weight:700; cursor:pointer; }
+    @media(max-width:760px) { main { padding:24px 14px; } .comparison { grid-template-columns:1fr; } .example { padding:16px; } .example > p { min-height:0; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Parlay Boost · 单腿信息设计评审</h1>
+    <p class="intro">对照原文档与建议方案。以西语前台、混合玩法推荐为例。</p>
+    <div class="controls">
+      <label class="control">腿数 <select id="count"><option>4</option><option selected>5</option><option>7</option></select></label>
+      <label class="control">卡片宽度 <input id="width" type="range" min="230" max="380" value="320" step="10"><output id="widthLabel">320 px</output></label>
+    </div>
+    <div class="comparison" id="comparison">
+      <section class="example">
+        <h2>文档规则</h2>
+        <p>单腿只显示 Outcome 与对阵。混合玩法时，仅凭 Outcome 无法判断投注条件所属的玩法。</p>
+        <div class="stage" id="original"></div>
+        <div class="note"><strong>内容问题</strong>“Más de 1.5” 可以表示全场进球数，也可以表示上半场进球数。卡头的 “Mercados mixtos” 无法说明每腿的玩法。</div>
+      </section>
+      <section class="example revised">
+        <h2>建议设计</h2>
+        <p>保留原来的紧凑结构，为含歧义的 Outcome 补充短玩法标签，点击每腿可查看完整内容。</p>
+        <div class="stage" id="revised"></div>
+        <div class="note"><strong>解决同名选项歧义</strong>“Goles 1.ª parte” 说明投注的是上半场总进球；“Ambos marcan” 说明 Sí 的真实含义。</div>
+      </section>
+    </div>
+    <div class="decision"><h2>显示优先级</h2><p>完整投注条件与必要玩法标签优先显示。空间不足时先缩字号、再截短队名。仍然放不下时允许该腿换行，点击可核对全名、市场与 Outcome。</p></div>
+  </main>
+  <dialog id="details" lang="es">
+    <form method="dialog">
+      <h2>Detalles de la selección</h2>
+      <dl><dt>Evento</dt><dd id="detailEvent"></dd><dt>Mercado</dt><dd id="detailMarket"></dd><dt>Selección</dt><dd id="detailOutcome"></dd></dl>
+      <button class="close">Cerrar</button>
+    </form>
+  </dialog>
+  <script>
+    // Sample data uses structured team names, market labels and outcome components.
+    const legs = [
+      { icon:"⚽", home:"Chelsea", away:"Arsenal", team:"Chelsea", opponent:"Arsenal", suffix:" & Sí", market:"Resultado del partido y ambos equipos marcan", label:"Resultado + AM" },
+      { icon:"⚽", home:"Pafos FC", away:"Olympiakos Nicosia", outcome:"Más de 1.5", market:"1.ª parte — Total de goles", label:"Goles 1.ª parte" },
+      { icon:"⚽", home:"HamKam", away:"Kongsvinger", outcome:"Sí", market:"Ambos equipos marcan", label:"Ambos marcan" },
+      { icon:"⚽", home:"Omonia Aradippou", away:"Krasava ENY Ypsonas", team:"Omonia Aradippou", opponent:"Krasava ENY Ypsonas", suffix:" & Sí", market:"Resultado del partido y ambos equipos marcan", label:"Resultado + AM" },
+      { icon:"⚽", home:"Brighton & Hove Albion", away:"Wolverhampton Wanderers", outcome:"Más de 2.5", market:"Partido completo — Total de goles", label:"Goles partido" },
+      { icon:"🏀", home:"Denver Nuggets", away:"LA Clippers", team:"Denver Nuggets", opponent:"LA Clippers", suffix:" -7.5", market:"Hándicap de puntos", label:"Hándicap" },
+      { icon:"⚽", home:"Trabzonspor", away:"Kocaelispor", outcome:"Empate", market:"Resultado del partido", label:"Resultado" }
+    ];
+    const expanded = { original:false, revised:false };
+    const selected = { original:false, revised:false };
+    const count = document.getElementById("count");
+    const width = document.getElementById("width");
+    const text = (value) => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const fullOutcome = leg => leg.team ? leg.team + leg.suffix : leg.outcome;
+    function row(leg,index,mode) {
+      const label = mode === "revised" ? leg.label : "";
+      const names = leg.team ? [leg.team,leg.opponent] : [leg.home,leg.away];
+      return `<button class="leg" type="button" data-leg="${index}" data-mode="${mode}" aria-label="${text(leg.market + ': ' + fullOutcome(leg) + ', ' + leg.home + ' v ' + leg.away)}"><span class="sport" aria-hidden="true">${leg.icon}</span><span class="leg-text" data-label="${text(label)}" data-team="${Boolean(leg.team)}" data-names="${text(JSON.stringify(names))}" data-outcome="${text(leg.suffix || leg.outcome)}"></span><span class="detail-mark" aria-hidden="true">›</span></button>`;
+    }
+    function setRowContent(el,names) {
+      const isTeam = el.dataset.team === "true";
+      const qualifier = el.dataset.label ? `<span class="qualifier">${text(el.dataset.label)} · </span>` : "";
+      const outcome = isTeam ? names[0] + el.dataset.outcome : el.dataset.outcome;
+      const fixture = isTeam ? `v ${names[1]}` : `${names[0]} v ${names[1]}`;
+      el.innerHTML = `${qualifier}<strong>${text(outcome)}</strong> <span class="fixture">(${text(fixture)})</span>`;
+    }
+    function fit(el) {
+      const original = JSON.parse(el.dataset.names);
+      const lengths = original.map(name => Array.from(name).length);
+      const names = [...original];
+      el.classList.remove("wrap");
+      setRowContent(el,names);
+      const fits = () => el.scrollWidth <= el.clientWidth;
+      for (let size=14;size>=12;size-=0.5) {
+        el.style.fontSize = `${size}px`;
+        if (fits()) return;
+      }
+      const minimum = original.map(name => Math.min(Array.from(name).length,7));
+      // Keep the selected team readable first; balance the opposing names for non-team outcomes.
+      while (!fits() && lengths.some((length,i) => length > minimum[i])) {
+        const available = lengths.map((length,i) => length-minimum[i]);
+        const index = el.dataset.team === "true" ? (available[1]>0 ? 1 : 0) : (available[0]>available[1] ? 0 : 1);
+        lengths[index]--;
+        names[index] = Array.from(original[index]).slice(0,lengths[index]).join("").trimEnd() + "…";
+        setRowContent(el,names);
+      }
+      if (!fits()) {
+        // A one-line rule cannot guarantee complete meaningful conditions at every width.
+        setRowContent(el,original);
+        el.classList.add("wrap");
+      }
+    }
+    function render(mode) {
+      const total = Number(count.value);
+      const list = legs.slice(0,total);
+      const visible = expanded[mode] || total <= 4 ? list : list.slice(0,3);
+      const more = total > 4 ? `<button class="more" type="button" data-more="${mode}" aria-expanded="${expanded[mode]}">${expanded[mode] ? "⌃ Mostrar menos" : `⌄ Ver ${total-3} selecciones más`}</button>` : "";
+      const prices = {4:["8.00","9.60"],5:["12.00","14.40"],7:["25.00","30.00"]};
+      const [oldOdds,newOdds] = prices[total];
+      document.getElementById(mode).innerHTML = `<div class="best"><strong>Best Picks</strong><span class="tab">PARLAY BOOST</span></div><article class="card" lang="es"><h3 class="card-title">Selecciones destacadas</h3><div class="card-meta">Mercados mixtos · ${total} partidos · ${total} selecciones</div><div class="rows">${visible.map((leg,index)=>row(leg,index,mode)).join("")}${more}</div><button class="price" type="button" data-add="${mode}"><span class="boost">+20% Boost</span><del>${oldOdds}</del><span>→</span><span class="new">${newOdds}</span><span>${selected[mode] ? "✓" : "＋"}</span></button><div class="status" role="status">${selected[mode] ? "Añadido al boleto de demostración" : "Añadir al boleto"}</div></article>`;
+      document.querySelectorAll(`#${mode} .leg-text`).forEach(fit);
+    }
+    function refresh() {
+      document.documentElement.style.setProperty("--card-width",`${width.value}px`);
+      document.getElementById("widthLabel").textContent = `${width.value} px`;
+      render("original");
+      render("revised");
+    }
+    count.addEventListener("change",()=>{ expanded.original=expanded.revised=false; selected.original=selected.revised=false; refresh(); });
+    width.addEventListener("input",refresh);
+    document.getElementById("comparison").addEventListener("click",event=>{
+      const more = event.target.closest("[data-more]");
+      const add = event.target.closest("[data-add]");
+      const row = event.target.closest("[data-leg]");
+      if (more) { expanded[more.dataset.more] = !expanded[more.dataset.more]; render(more.dataset.more); }
+      if (add) { selected[add.dataset.add] = !selected[add.dataset.add]; render(add.dataset.add); }
+      if (row) {
+        const leg = legs[Number(row.dataset.leg)];
+        document.getElementById("detailEvent").textContent = `${leg.home} v ${leg.away}`;
+        document.getElementById("detailMarket").textContent = leg.market;
+        document.getElementById("detailOutcome").textContent = fullOutcome(leg);
+        document.getElementById("details").showModal();
+      }
+    });
+    window.addEventListener("resize",()=>document.querySelectorAll(".leg-text").forEach(fit));
+    refresh();
+  </script>
+</body>
+</html>
