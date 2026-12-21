@@ -60,8 +60,15 @@
     .parlay-groups[hidden] { display:none; }
     .parlay-group { flex:none; padding:10px 0 12px; border:0; border-bottom:2px solid transparent; background:transparent; color:#a4a5a9; font-weight:700; white-space:nowrap; cursor:pointer; }
     .parlay-group.active { border-bottom-color:var(--teal); color:var(--teal); }
+    .picks-carousel { position:relative; min-width:0; }
     .picks { display:grid; grid-auto-columns:max(220px, (100% - 24px) / 4); grid-auto-flow:column; gap:8px; overflow-x:auto; scrollbar-width:none; }
+    .picks.sgp-picks { grid-auto-columns:320px; }
     .picks::-webkit-scrollbar { display:none; }
+    @media (min-width:761px) { .picks-carousel.has-navigation { display:grid; grid-template-columns:36px minmax(0,1fr) 36px; } }
+    .picks-nav { width:36px; border:0; background:#0c0d0e; color:#fff; font-size:30px; cursor:pointer; }
+    .picks-nav:hover:not(:disabled) { background:#292b2e; }
+    .picks-nav:disabled { opacity:.4; cursor:default; }
+    .picks-nav[hidden] { display:none; }
     .pick { min-width:0; padding:8px; border-radius:7px; background:#1b1c1e; }
     .pick-kind { color:#eee; font-size:11px; font-weight:700; padding:2px 2px 10px; }
     .pick-title { min-height:40px; padding:4px 2px; font-weight:700; font-size:12px; }
@@ -92,27 +99,29 @@
     .parlay-card.selected { border-color:var(--teal); }
     .add-pick { width:100%; margin-top:8px; padding:9px; border:0; border-radius:5px; background:#53d5c6; color:#072b27; font-weight:700; cursor:pointer; }
     .parlay-card, .sgp-card { display:flex; flex-direction:column; align-self:end; height:314px; min-height:314px; overflow-wrap:anywhere; }
-    .parlay-card.expanded, .sgp-card.expanded { height:auto; min-height:calc(314px + var(--extra-legs) * 42px); }
+    .parlay-card.expanded { height:auto; min-height:calc(314px + var(--extra-legs) * 42px); }
+    .sgp-card.expanded { height:auto; min-height:314px; }
     .parlay-card .parlay-boost { margin: auto 2px 0; padding-top:8px; }
-    .parlay-card:not(.expanded) .boost-meta > span, .parlay-card:not(.expanded) .parlay-title, .sgp-card:not(.expanded) .sgp-event { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
-    .parlay-card:not(.expanded) .pick-title small, .parlay-card:not(.expanded) .boost-note strong, .parlay-card:not(.expanded) .boost-note-detail, .sgp-card:not(.expanded) .sgp-selection, .sgp-card:not(.expanded) .sgp-leg small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .sgp-card { padding:12px; border-radius:14px; background:#202124; }
+    .parlay-card:not(.expanded) .boost-meta > span, .parlay-card:not(.expanded) .parlay-title { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
+    .parlay-card:not(.expanded) .pick-title small, .parlay-card:not(.expanded) .boost-note strong, .parlay-card:not(.expanded) .boost-note-detail { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .sgp-card { padding:14px 12px 10px; border:1px solid #303033; border-radius:10px; background:#1b1b1d; }
+    .sgp-card:not(.expanded) { aspect-ratio:4 / 3; height:auto; min-height:0; }
+    .picks.sgp-picks.sgp-expanded .sgp-card { align-self:stretch; aspect-ratio:auto; height:var(--sgp-card-height); min-height:0; }
     .sgp-card > * { flex-shrink:0; }
-    .sgp-card .boost-meta { color:var(--teal); font-weight:700; }
+    .sgp-card-title { margin:2px 2px 12px; color:#f0f0f0; font-size:12px; font-weight:800; }
+    .sgp-leg-list { min-height:0; }
+    .sgp-leg { position:relative; margin:0; padding:0 0 10px 24px; color:#c7c7ca; font-size:12px; font-weight:400; line-height:1.45; }
+    .sgp-leg::before { position:absolute; z-index:1; top:4px; left:4px; width:9px; height:9px; border:1px solid #858589; border-radius:50%; background:#1b1b1d; content:""; }
+    .sgp-leg:not(:last-child)::after { position:absolute; top:14px; bottom:0; left:8px; border-left:1px solid #505054; content:""; }
+    .sgp-more-row { position:relative; display:flex; align-items:center; min-height:21px; padding-left:24px; }
+    .sgp-more-row::before { position:absolute; top:-2px; bottom:12px; left:8px; border-left:1px solid #505054; content:""; }
+    .sgp-more-marker { position:absolute; left:1px; display:grid; place-items:center; width:16px; height:16px; border:1px solid #424447; border-radius:50%; background:#171819; color:var(--teal); font-size:11px; }
+    .sgp-more { padding:2px 0; border:0; background:transparent; color:var(--teal); font-size:11px; cursor:pointer; }
+    .sgp-boost-label { margin:auto 2px 8px; padding-top:8px; color:var(--teal); font-size:12px; font-weight:800; }
     .picks.super-picks .pick { display:flex; flex-direction:column; align-self:start; min-width:0; padding:12px; border:0; border-radius:14px; background:#202124; overflow-wrap:anywhere; }
     .picks.super-picks .add-pick { margin-top:auto; }
-    .sgp-event { margin:5px 0 2px; font-size:16px; font-weight:700; }
-    .sgp-subtitle { color:#a0b7b5; font-size:12px; }
-    .sgp-leg { position:relative; margin:4px 0 0; padding-left:16px; font-size:13px; font-weight:700; }
-    .sgp-leg::before { position:absolute; left:0; color:#80aaa5; content:"•"; }
-    .sgp-leg small { display:block; margin-top:3px; color:#a4a8ae; font-size:11px; font-weight:400; }
-    .sgp-odds { display:grid; grid-template-columns:minmax(0,1fr) 24px; align-items:center; gap:4px 8px; margin-top:auto; padding:8px; border:1px solid transparent; border-bottom:2px solid var(--teal); border-radius:6px; background:#151b1b; text-align:left; cursor:pointer; }
-    .sgp-odds:hover, .sgp-odds.selected { border-color:var(--teal); }
-    .sgp-odds-label { grid-column:1 / -1; color:#a8c0bd; font-size:11px; line-height:1.4; }
-    .sgp-prices { display:flex; align-items:baseline; gap:8px; min-width:0; overflow-x:auto; scrollbar-width:thin; white-space:nowrap; }
-    .sgp-odds del { color:#a1a7aa; }
-    .sgp-odds strong { color:var(--teal); font-size:19px; }
-    .sgp-plus { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:#303b3a; color:#b9d1ce; font-size:16px; }
+    .sgp-add-pick { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:auto; }
+    .sgp-add-pick del { opacity:.65; }
     .event-link { color:inherit; text-decoration:none; cursor:pointer; }
     .event-link:hover { color:var(--teal); text-decoration:underline; }
     .event-detail[hidden], #homeView[hidden] { display:none; }
@@ -218,12 +227,39 @@
     .receipt { margin:0 0 9px; padding:10px; border:1px solid #8cc9a5; border-radius:10px; background:#ebfff3; color:#0d5830; font-size:11px; line-height:1.5; }
     .toast { position:fixed; z-index:40; left:50%; bottom:24px; padding:10px 15px; border:1px solid #53d5c6; border-radius:7px; background:#172d2a; color:#eafffc; box-shadow:0 10px 30px #000b; transform:translate(-50%,100px); opacity:0; transition:.2s; pointer-events:none; }
     .toast.show { transform:translate(-50%,0); opacity:1; }
+    .offer-details { position:fixed; inset:auto 0 0; width:100%; max-width:none; height:min(78vh,720px); max-height:90vh; margin:0; padding:0; border:0; border-radius:24px 24px 0 0; background:#171819; color:#f0f0f2; }
+    .offer-details[open] { display:flex; flex-direction:column; }
+    body:has(.offer-details[open]) { overflow:hidden; }
+    .offer-details::backdrop { background:rgba(0,0,0,.75); }
+    .offer-details-handle { width:38px; height:5px; margin:9px auto 0; border-radius:4px; background:#414347; }
+    .offer-details-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 16px; border-bottom:1px solid #303134; }
+    .offer-details-head h2 { font-size:18px; }
+    .offer-details-close { padding:0 4px; border:0; background:transparent; color:#a0a1a5; font-size:28px; cursor:pointer; }
+    .offer-details-body { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:12px 12px 0; }
+    .offer-details-summary, .offer-details-leg { padding:12px; border-radius:5px; background:#252629; }
+    .offer-details-summary strong, .offer-details-summary small { display:block; }
+    .offer-details-summary small, .offer-details-league { margin-top:3px; color:#929397; }
+    .offer-details-count { margin:12px 4px; color:var(--teal); font-weight:700; }
+    .offer-details-leg { margin-bottom:8px; overflow-wrap:anywhere; }
+    .offer-details-leg-head { display:flex; justify-content:space-between; gap:12px; }
+    .offer-details-leg-event { margin:4px 0 8px; }
+    .offer-details-leg-selection { font-weight:700; line-height:1.4; }
+    .offer-details-leg a { display:block; margin-top:10px; color:#a4a5a9; text-align:right; text-decoration:none; }
+    .offer-details-foot { padding:12px 12px max(16px, env(safe-area-inset-bottom)); border-top:1px solid #303134; background:#171819; }
+    .offer-details-add { width:100%; padding:14px; border:0; border-radius:9px; background:#fff; color:#171819; font-size:16px; font-weight:700; cursor:pointer; }
+    .offer-details-add del { margin-right:8px; color:#898a8d; font-weight:400; }
+    .offer-details-help { margin-top:6px; color:#929397; font-size:11px; }
     @media (max-width:1200px) { .layout { grid-template-columns:minmax(0,1fr); } .promo { display:none; } .sidebar { width:64px; padding-inline:6px; } .shell { grid-template-columns:64px minmax(0,1fr); } .side-item { justify-content:center; padding:0; } .side-item .label,.side-count,.side-heading { display:none; } }
     @media (max-width:1100px) { .nav-item:nth-child(n+4) { display:none; } }
     @media (max-width:760px) { .utility { height:25px; padding:0 10px; font-size:10px; } .utility-right { gap:10px; } .header { gap:10px; height:46px; padding:0 10px; } .logo { width:116px; } .nav { display:none; } .header-actions { gap:5px; } .header-icon { width:29px; height:29px; } .login,.join { padding:7px; font-size:10px; } .shell { display:block; } .sidebar { display:none; } .content { padding:10px 10px 30px; } .banners img { width:min(320px,86vw); height:auto; aspect-ratio:320/104; } .sport { flex-basis:72px; min-width:72px; } .empty-live { height:180px; } .empty-live img { width:95px; height:95px; } .picks, .picks.sgp-picks, .picks.parlay-picks, .picks.super-picks { grid-auto-columns:minmax(230px,76%); } .match { grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr)); gap:5px; padding:8px; } .match-time { grid-column:1 / -1; } .match-teams,.match-option { overflow-wrap:anywhere; } .match-option { flex-direction:column; justify-content:center; text-align:center; min-height:47px; font-size:10px; } .games { grid-auto-columns:125px; } .betslip { inset:auto 8px 8px; width:auto; max-height:80vh; border-radius:16px; } .betslip-launch { right:10px; bottom:10px; } .slip-row { grid-template-columns:20px minmax(0,1fr) auto; } .slip-stake { grid-column:2 / -1; margin-top:4px; } .slip-fold-row { grid-template-columns:minmax(0,1fr) auto; } .slip-fold-row .slip-stake { grid-column:auto; margin:0; } .slip-multiple-row { grid-template-columns:minmax(0,1fr) 52px 92px; } }
     @media (max-width:500px) { .header-icon { display:none; } }
     @media (max-width:760px) { .event-markets { grid-template-columns:minmax(0,1fr); } .event-teams { gap:8px; font-size:15px; } }
     @media (max-width:350px) { .header { gap:5px; } .logo { width:94px; } .utility-right span:first-child { display:none; } }
+    @media (max-width:760px) {
+      .picks.sgp-picks { grid-auto-columns:min(320px,85vw); }
+      .sgp-card:not(.expanded) { aspect-ratio:auto; height:314px; min-height:314px; }
+      .picks-nav { display:none; }
+    }
     .picks:has(> .pick-empty) { grid-auto-columns:1fr; }
   </style>
 </head>
@@ -279,7 +315,11 @@
             <div class="section-head"><h2>Best Picks</h2><span class="sync-badge" id="syncStatus">Configuración sincronizada</span></div>
             <div class="tabs picks-tabs" id="pickTabs" role="tablist" aria-label="Best Picks"></div>
             <div class="parlay-groups" id="parlayGroups" role="tablist" aria-label="Grupos de Parlay Boost" hidden></div>
-            <div class="picks" id="picks"></div>
+            <div class="picks-carousel">
+              <button class="picks-nav picks-nav-prev" id="picksPrev" type="button" aria-label="Desplazar selecciones a la izquierda" aria-controls="picks" hidden>‹</button>
+              <div class="picks" id="picks"></div>
+              <button class="picks-nav picks-nav-next" id="picksNext" type="button" aria-label="Desplazar selecciones a la derecha" aria-controls="picks" hidden>›</button>
+            </div>
           </section>
           <section class="section">
             <div class="section-head"><h2>Upcoming</h2><span class="see-all">Datos de ejemplo　 ·　 Ver todo ›</span></div>
@@ -303,6 +343,12 @@
       </div>
     </div>
   </div>
+  <dialog class="offer-details" id="offerDetails" aria-labelledby="offerDetailsTitle">
+    <div class="offer-details-handle" aria-hidden="true"></div>
+    <div class="offer-details-head"><h2 id="offerDetailsTitle"></h2><button class="offer-details-close" id="closeOfferDetails" type="button" aria-label="Cerrar detalles">×</button></div>
+    <div class="offer-details-body" id="offerDetailsBody"></div>
+    <div class="offer-details-foot" id="offerDetailsFoot"></div>
+  </dialog>
   <button class="betslip-launch" id="openBetslip" type="button">Boleto <span id="slipCount">(0)</span></button>
   <aside class="betslip" id="betslip" aria-label="Boleto de apuestas">
     <div class="betslip-head"><span>Mi boleto de apuestas</span><button id="closeBetslip" type="button" aria-label="Cerrar boleto">×</button></div>
@@ -339,10 +385,10 @@
     const PARLAY_BOOST_ODDS_STORAGE_KEY = "megwin_parlay_boost_odds_v1";
     const PARLAY_BOOST_ODDS_PUBLISHED_STORAGE_KEY = "megwin_parlay_boost_odds_published_v1";
     const SYNC_CHANNEL = "megwin-best-pick-sync-v1";
-    const categoryNames = { hot:"HOT LIVE", outright:"OUTRIGHT", props:"PLAYER PROPS", parlay:"PARLAY BOOST" };
+    const categoryNames = { hot:"HOT LIVE", outright:"OUTRIGHT", props:"PLAYER PROPS", sgp:"SGP Boost", parlay:"PARLAY BOOST" };
     const defaultModuleConfig = {
-      order:["hot","outright","props","parlay"],
-      enabled:{ hot:true, outright:true, props:true, parlay:true },
+      order:["hot","outright","props","sgp","parlay"],
+      enabled:{ hot:true, outright:true, props:true, sgp:true, parlay:true },
       lists:{
         hot:[{ id:"hot-1", sport:"Soccer", league:"Premier League", event:"Arsenal vs Tottenham", eventId:"demo-1001", market:"1X2", inactive:false }],
         outright:[{ id:"out-1", sport:"Soccer", league:"Premier League", eventId:"demo-2001", market:"Premier League - Winner", outcome:"Arsenal (@3.50)", inactive:false }],
@@ -355,6 +401,77 @@
       borneo: { event:"Borneo Samarinda vs Persita Tangerang", league:"Liga 1", selection:"Borneo Samarinda to win", market:"Full Time Result", oldOdds:"1.68" },
     };
     const defaultBoostItems = [
+      {
+        id:"bp-103", sort:3, type:"sgp", name:"Madrid Derby · Same Game Parlay",
+        event:"Real Madrid vs Atlético Madrid", groupTitle:"La Liga", cardTitle:"Madrid Derby Special",
+        subtitle:"Same Game Parlay", boost:"20", oldOdds:"6.50", newOdds:"7.80",
+        legs:[
+          { selection:"Real Madrid or Draw", market:"Double Chance", oldOdds:"1.25" },
+          { selection:"Over 2.5 Goals", market:"Total Goals", oldOdds:"1.80" },
+          { selection:"Jude Bellingham to score", market:"Anytime Scorer", oldOdds:"2.90" },
+          { selection:"Both Teams to Score", market:"Goals", oldOdds:"1.70" },
+        ],
+        placements:["home","event"], end:"2027-12-31T23:59", enabled:true,
+      },
+      {
+        id:"bp-111", sort:4, type:"sgp", name:"North London · Matchday Builder",
+        event:"Arsenal vs Tottenham", groupTitle:"Premier League", cardTitle:"North London Builder",
+        subtitle:"Same Game Parlay", boost:"20", oldOdds:"5.20", newOdds:"6.24",
+        legs:[
+          { selection:"Arsenal to win", market:"Full Time Result", oldOdds:"1.85", newOdds:"1.85" },
+          { selection:"Over 2.5 Goals", market:"Total Goals", oldOdds:"1.80", newOdds:"1.80" },
+          { selection:"Both Teams to Score — Yes", market:"Both Teams to Score", oldOdds:"1.55", newOdds:"1.55" },
+        ],
+        placements:["home","event"], end:"2027-12-31T23:59", enabled:true,
+      },
+      {
+        id:"bp-112", sort:5, type:"sgp", name:"Anfield · Goals & Corners",
+        event:"Liverpool vs Chelsea", groupTitle:"Premier League", cardTitle:"Anfield Match Builder",
+        subtitle:"Same Game Parlay", boost:"18", oldOdds:"7.40", newOdds:"8.73",
+        legs:[
+          { selection:"Liverpool or Draw", market:"Double Chance", oldOdds:"1.30", newOdds:"1.30" },
+          { selection:"Over 2.5 Goals", market:"Total Goals", oldOdds:"1.75", newOdds:"1.75" },
+          { selection:"Both Teams to Score — Yes", market:"Both Teams to Score", oldOdds:"1.60", newOdds:"1.60" },
+          { selection:"Over 8.5 Corners", market:"Total Corners", oldOdds:"1.95", newOdds:"1.95" },
+        ],
+        placements:["home","event"], end:"2027-12-31T23:59", enabled:true,
+      },
+      {
+        id:"bp-113", sort:6, type:"sgp", name:"Brighton · First-Half Builder",
+        event:"Brighton vs Ipswich Town", groupTitle:"Premier League", cardTitle:"Brighton Builder",
+        subtitle:"Same Game Parlay", boost:"15", oldOdds:"4.80", newOdds:"5.37",
+        legs:[
+          { selection:"Brighton to win", market:"Full Time Result", oldOdds:"1.90", newOdds:"1.90" },
+          { selection:"Over 1.5 Goals", market:"Total Goals", oldOdds:"1.40", newOdds:"1.40" },
+          { selection:"Brighton over 1.5 shots on target", market:"Team Shots on Target", oldOdds:"1.70", newOdds:"1.70" },
+        ],
+        placements:["home","event"], end:"2027-12-31T23:59", enabled:true,
+      },
+      {
+        id:"bp-114", sort:7, type:"sgp", name:"El Clásico · Match Builder",
+        event:"Real Madrid vs Barcelona", groupTitle:"La Liga", cardTitle:"El Clásico Builder",
+        subtitle:"Same Game Parlay", boost:"20", oldOdds:"6.10", newOdds:"7.32",
+        legs:[
+          { selection:"Real Madrid or Draw", market:"Double Chance", oldOdds:"1.35", newOdds:"1.35" },
+          { selection:"Over 2.5 Goals", market:"Total Goals", oldOdds:"1.70", newOdds:"1.70" },
+          { selection:"Both Teams to Score — Yes", market:"Both Teams to Score", oldOdds:"1.55", newOdds:"1.55" },
+          { selection:"Over 4.5 Cards", market:"Total Cards", oldOdds:"1.90", newOdds:"1.90" },
+          { selection:"Over 8.5 Corners", market:"Total Corners", oldOdds:"1.80", newOdds:"1.80" },
+        ],
+        placements:["home","event"], end:"2027-12-31T23:59", enabled:true,
+      },
+      {
+        id:"bp-115", sort:8, type:"sgp", name:"Milan Derby · Match Builder",
+        event:"Inter vs AC Milan", groupTitle:"Serie A", cardTitle:"Milan Derby Builder",
+        subtitle:"Same Game Parlay", boost:"16", oldOdds:"5.60", newOdds:"6.50",
+        legs:[
+          { selection:"Inter or Draw", market:"Double Chance", oldOdds:"1.35", newOdds:"1.35" },
+          { selection:"Under 3.5 Goals", market:"Total Goals", oldOdds:"1.45", newOdds:"1.45" },
+          { selection:"Both Teams to Score — Yes", market:"Both Teams to Score", oldOdds:"1.75", newOdds:"1.75" },
+          { selection:"Over 3.5 Cards", market:"Total Cards", oldOdds:"1.80", newOdds:"1.80" },
+        ],
+        placements:["home","event"], end:"2027-12-31T23:59", enabled:true,
+      },
       {
         id:"demo-acca-6-leg", sort:1, type:"parlay", name:"Featured Leagues · 6 Leg Acca",
         event:"6 prematch events", groupTitle:"UEFA Champions League", cardTitle:"Six-Match Parlay Boost",
@@ -400,6 +517,7 @@
     ];
     let sourceBoostItems = readStored(BEST_PICK_KEY, defaultBoostItems);
     let boostItems = sourceBoostItems;
+    const mobileLayout = window.matchMedia("(max-width:760px)");
     let activeCategory = null;
     let activeParlayGroup = null;
     const expandedOffers = new Set();
@@ -493,7 +611,7 @@
       return item.bundleLegs?.length || 1;
     }
     function refreshMegwinOdds() {
-      boostItems = sourceBoostItems.filter((item) => item.type === "parlay");
+      boostItems = sourceBoostItems.filter((item) => ["parlay", "sgp"].includes(item.type));
     }
     function selectionId(category, row, index) {
       return `${category}:${row.id || row.eventId || row.name}:${index}`;
@@ -543,7 +661,7 @@
       const recommendations = offers.filter((item) => item.type === "parlay" && offerHasEventLeg(item, event, eventId));
       if (!recommendations.length) return "";
       return `<section class="event-bestpicks" aria-labelledby="eventBestPicksTitle"><div class="event-bestpicks-heading"><h2 id="eventBestPicksTitle">BestPick</h2><small>Recomendaciones Parlay Boost</small></div><div class="picks parlay-picks event-bestpick-cards">${recommendations.map((item) => {
-        const expanded = expandedOffers.has(item.id);
+        const expanded = !mobileLayout.matches && expandedOffers.has(item.id);
         const legs = item.legs || [];
         const shown = expanded ? legs : legs.slice(0, 4);
         const selected = slip.some((pick) => pick.id === `boost:${item.id}`);
@@ -625,8 +743,8 @@
     }
     function categories() {
       const order = [...(moduleConfig.order || [])];
-      ["parlay"].forEach((key) => { if (!order.includes(key)) order.push(key); });
-      return order.filter((key) => (moduleConfig.enabled?.[key] ?? key === "parlay") && categoryNames[key]);
+      ["sgp", "parlay"].forEach((key) => { if (!order.includes(key)) order.push(key); });
+      return order.filter((key) => (moduleConfig.enabled?.[key] ?? ["sgp", "parlay"].includes(key)) && categoryNames[key]);
     }
     function cardSelectionButton(selection, row, category, index) {
       const id = selectionId(category, row, index);
@@ -634,10 +752,37 @@
     }
     function offerExpandButton(item, expanded) {
       const count = (item.legs || []).length;
-      return count > 4 ? `<button class="card-more" type="button" data-expand-offer="${esc(item.id)}" aria-expanded="${expanded}" aria-label="${esc(`${expanded ? "Close" : "View all"} ${count} selections for ${item.event}`)}">${expanded ? "Close" : `View All (${count})`}</button>` : "";
+      return count > 4 ? `<button class="card-more" type="button" data-expand-offer="${esc(item.id)}" aria-haspopup="${mobileLayout.matches ? "dialog" : "false"}" aria-expanded="${expanded}" aria-label="${esc(`${expanded ? "Close" : "View all"} ${count} selections for ${item.event}`)}">${expanded ? "Close" : `View All (${count})`}</button>` : "";
+    }
+    function openOfferDetails(item, placement) {
+      const dialog = document.getElementById("offerDetails");
+      const title = item.type === "sgp" ? "SGP Boost" : "Parlay Boost";
+      const legs = item.legs || [];
+      const selected = slip.some((pick) => pick.id === `boost:${item.id}`);
+      document.getElementById("offerDetailsTitle").textContent = title;
+      document.getElementById("offerDetailsBody").innerHTML = `<div class="offer-details-summary"><strong>${esc(item.cardTitle || item.name)}</strong><small>${esc(item.subtitle || title)}</small></div><div class="offer-details-count">Parlay de ${legs.length} selecciones</div>${legs.map((leg) => {
+        const event = leg.event || item.event;
+        const league = leg.league || item.groupTitle;
+        return `<div class="offer-details-leg"><div class="offer-details-leg-head"><span class="offer-details-league">${esc(league || "")}</span><strong>${esc(decimalToAmerican(leg.oldOdds))}</strong></div><div class="offer-details-leg-event">${esc(event)}</div><div class="offer-details-leg-selection">${esc(leg.market || "")}${leg.market ? " · " : ""}${esc(leg.selection || leg.label)}</div>${event ? `<a href="${esc(eventHref(event, leg.eventId || (item.type === "sgp" ? offerEventId(item) : ""), league))}">Detalles del evento ›</a>` : ""}</div>`;
+      }).join("")}`;
+      document.getElementById("offerDetailsBody").scrollTop = 0;
+      document.getElementById("offerDetailsFoot").innerHTML = `<button class="offer-details-add" type="button" data-placement="${esc(placement)}" data-offer-id="${esc(item.id)}" data-pick-id="boost:${esc(item.id)}" data-pick-label="${esc(item.cardTitle || item.name)}" data-pick-event="${esc(item.event)}" data-pick-market="${esc(item.subtitle || item.type)}" data-pick-odd="${esc(item.newOdds)}"><del>${esc(item.oldOdds)}</del> › &nbsp;${esc(item.newOdds)}${selected ? " ✓" : ""}</button><div class="offer-details-help">${selected ? "Quitar selección del boleto" : `Añade la selección de ${esc(title)} al boleto`}</div>`;
+      dialog.showModal();
+      document.getElementById("offerDetailsBody").scrollTop = 0;
     }
     function toggleOfferExpansion(toggle, root) {
       const id = toggle.dataset.expandOffer;
+      if (mobileLayout.matches) {
+        const placement = root.id === "eventDetail" ? "event" : "home";
+        const item = activeBoostItems(placement).find((offer) => offer.id === id);
+        if (!item) {
+          notify("Esta selección ya no está disponible.");
+          renderPicks();
+          return;
+        }
+        openOfferDetails(item, placement);
+        return;
+      }
       const cardList = root.id === "eventDetail" ? root.querySelector(".event-bestpick-cards") : root;
       const scrollLeft = cardList?.scrollLeft || 0;
       if (expandedOffers.has(id)) expandedOffers.delete(id);
@@ -648,10 +793,22 @@
       updatedList.scrollLeft = scrollLeft;
       [...updatedList.querySelectorAll("[data-expand-offer]")].find((button) => button.dataset.expandOffer === id)?.focus({ preventScroll:true });
     }
+    function updatePicksNavigation() {
+      const picks = document.getElementById("picks");
+      const previous = document.getElementById("picksPrev");
+      const next = document.getElementById("picksNext");
+      const maxScroll = picks.scrollWidth - picks.clientWidth;
+      const visible = activeCategory === "sgp" && picks.scrollWidth > picks.parentElement.clientWidth + 1;
+      previous.hidden = !visible;
+      next.hidden = !visible;
+      picks.parentElement.classList.toggle("has-navigation", visible);
+      previous.disabled = picks.scrollLeft <= 1;
+      next.disabled = picks.scrollLeft >= maxScroll - 1;
+    }
     function renderPicks() {
       clearTimeout(boostExpiryTimer);
       renderEventDetail();
-      const expandableIds = new Set(boostItems.filter((item) => (item.legs?.length || 0) > 4).map((item) => item.id));
+      const expandableIds = new Set(boostItems.filter((item) => (item.legs?.length || 0) > 3).map((item) => item.id));
       for (const id of expandedOffers) if (!expandableIds.has(id)) expandedOffers.delete(id);
       const now = Date.now();
       const nextExpiry = boostItems.filter((item) => (item.parlayBuilder || item.superBuilder || item.type === "sgp") && item.enabled)
@@ -665,6 +822,9 @@
       if (!available.length) {
         document.getElementById("pickTabs").innerHTML = "";
         document.getElementById("picks").innerHTML = '<div class="pick-empty">No hay Best Picks publicados por el administrador.</div>';
+        document.getElementById("picksPrev").hidden = true;
+        document.getElementById("picksNext").hidden = true;
+        document.getElementById("picks").parentElement.classList.remove("has-navigation");
         return;
       }
       if (!available.includes(activeCategory)) activeCategory = available[0];
@@ -672,6 +832,8 @@
       picks.classList.toggle("sgp-picks", activeCategory === "sgp");
       picks.classList.toggle("parlay-picks", activeCategory === "parlay");
       picks.classList.toggle("super-picks", activeCategory === "super");
+      picks.classList.remove("sgp-expanded");
+      picks.style.removeProperty("--sgp-card-height");
       document.getElementById("pickTabs").innerHTML = available.map((key) => `<button class="tab ${key === activeCategory ? "active" : ""}" type="button" role="tab" data-pick-tab="${key}" aria-selected="${key === activeCategory}">${categoryNames[key]}</button>`).join("");
       if (["parlay", "super", "sgp"].includes(activeCategory)) {
         const type = activeCategory;
@@ -688,7 +850,7 @@
         }
         document.getElementById("picks").innerHTML = items.length ? items.map((item) => {
           if (item.type === "parlay") {
-            const expanded = expandedOffers.has(item.id);
+            const expanded = !mobileLayout.matches && expandedOffers.has(item.id);
             const legs = item.legs || [];
             const shown = expanded ? legs : legs.slice(0, 4);
             const selected = slip.some((pick) => pick.id === `boost:${item.id}`);
@@ -696,10 +858,14 @@
           }
           if (item.type === "sgp") {
             const legs = item.legs || [];
-            const expanded = expandedOffers.has(item.id);
-            const shown = expanded ? legs : legs.slice(0, 4);
+            const expanded = !mobileLayout.matches && expandedOffers.has(item.id);
+            const shown = expanded ? legs : legs.slice(0, 3);
             const selected = slip.some((pick) => pick.id === `boost:${item.id}`);
-            return `<article class="pick sgp-card ${expanded ? "expanded" : ""}" style="--extra-legs:${Math.max(1, legs.length - 4)}"><div class="boost-meta"><span>SGP BOOST</span>${offerExpandButton(item, expanded)}</div><div class="sgp-event">${eventLink(item.event, offerEventId(item), item.groupTitle)}</div><div class="sgp-subtitle">Same Game Parlay · ${legs.length} legs</div>${shown.map((leg) => `<div class="sgp-leg"><span class="sgp-selection">${esc(leg.selection || leg.label)}</span><small>${esc(leg.market || "")}</small></div>`).join("")}<button class="sgp-odds ${selected ? "selected" : ""}" type="button" data-offer-id="${esc(item.id)}" data-pick-id="boost:${esc(item.id)}" data-pick-label="${esc(item.cardTitle || item.name)}" data-pick-event="${esc(item.event)}" data-pick-market="Same Game Parlay" data-pick-odd="${esc(item.newOdds)}" aria-label="${esc(`Add SGP Boost: ${item.event}, ${item.oldOdds} to ${item.newOdds}`)}"><span class="sgp-odds-label">Boosted SGP odds</span><span class="sgp-prices"><del>${esc(item.oldOdds)}</del><strong>${esc(item.newOdds)}</strong></span><span class="sgp-plus" aria-hidden="true">${selected ? "✓" : "+"}</span></button></article>`;
+            const more = legs.length - shown.length;
+            const expandButton = legs.length > 3
+              ? `<div class="sgp-more-row"><span class="sgp-more-marker" aria-hidden="true">⌄</span><button class="sgp-more" type="button" data-expand-offer="${esc(item.id)}" aria-haspopup="${mobileLayout.matches ? "dialog" : "false"}" aria-expanded="${expanded}">${expanded ? "View fewer legs" : `View ${more} more legs`}</button></div>`
+              : "";
+            return `<article class="pick sgp-card ${expanded ? "expanded" : ""}"><div class="sgp-card-title">BET BUILDER</div><div class="sgp-leg-list">${shown.map((leg) => `<div class="sgp-leg">${esc(leg.market ? `${leg.market}: ` : "")}${esc(leg.selection || leg.label)}</div>`).join("")}${expandButton}</div><div class="sgp-boost-label">BET BOOST »</div><button class="add-pick sgp-add-pick" type="button" data-offer-id="${esc(item.id)}" data-pick-id="boost:${esc(item.id)}" data-pick-label="${esc(item.cardTitle || item.name)}" data-pick-event="${esc(item.event)}" data-pick-market="Same Game Parlay" data-pick-odd="${esc(item.newOdds)}" aria-label="${esc(`Add SGP Boost: ${item.event}, ${item.oldOdds} to ${item.newOdds}`)}"><del>${esc(item.oldOdds)}</del><span aria-hidden="true">»</span><strong>${esc(item.newOdds)}</strong><span>· ${selected ? "✓" : "Añadir al boleto"}</span></button></article>`;
           }
           if (item.type === "super" && item.mode === "full") {
             const resultMarket = item.market === "Full Time Result" || item.marketType === "1X2";
@@ -715,10 +881,17 @@
             : item.legs.map((leg, index) => `<button class="price-row ${slip.some((pick) => pick.id === `boost:${item.id}:${index}`) ? "selected" : ""}" type="button" data-pick-id="boost:${esc(item.id)}:${index}" data-pick-label="${esc(leg.selection || leg.label)}" data-pick-event="${esc(item.event)}" data-pick-market="${esc(leg.market || item.subtitle)}" data-pick-odd="${leg.newOdds || leg.oldOdds}"><span>${esc(leg.selection || leg.label)}</span><span class="price">${decimalToAmerican(leg.newOdds || leg.oldOdds)}</span></button>`).join("");
           return `<article class="pick boost-card"><div class="boost-meta"><span>${esc(item.groupTitle)}</span><span>${esc(item.boost)}% boost</span></div><div class="pick-title">${esc(item.cardTitle)}<small>${esc(item.event)} · ${esc(item.subtitle)}</small></div>${item.type !== "super" ? item.legs.map((leg) => `<div class="boost-note">• ${esc(leg.selection || leg.label)} · ${esc(leg.market || "")}${leg.event ? ` · ${esc(leg.event)}` : ""}</div>`).join("") : ""}${options}</article>`;
         }).join("") : '<div class="pick-empty">Este módulo no tiene selecciones publicadas.</div>';
+        if (type === "sgp" && !mobileLayout.matches && items.some((item) => expandedOffers.has(item.id))) {
+          const cardHeights = [...picks.querySelectorAll(".sgp-card")].map((card) => card.getBoundingClientRect().height);
+          const maxHeight = Math.ceil(Math.max(...cardHeights));
+          picks.style.setProperty("--sgp-card-height", `${maxHeight}px`);
+          picks.classList.add("sgp-expanded");
+        }
       } else {
         const rows = moduleConfig.lists?.[activeCategory] || [];
         document.getElementById("picks").innerHTML = rows.length ? rows.map((row) => `<article class="pick"><div class="pick-kind">${activeCategory === "outright" ? "🏆 Ganador absoluto" : activeCategory === "props" ? "👤 Player Props" : "⚽ HOT LIVE"}${row.inactive ? '<span class="pick-badge">INACTIVO</span>' : ""}</div><div class="pick-title">${row.event ? eventLink(row.event, row.eventId, row.league) : esc(row.league)}<small>${esc(row.league || "")} · ${esc(row.market)}</small></div>${categorySelections(row, activeCategory).map((selection, index) => cardSelectionButton(selection, row, activeCategory, index)).join("")}</article>`).join("") : '<div class="pick-empty">Este módulo no tiene selecciones publicadas.</div>';
       }
+      updatePicksNavigation();
     }
     function addPick(button) {
       const id = button.dataset.pickId;
@@ -810,12 +983,56 @@
       document.getElementById("openBetslip").classList.add("hidden");
       renderSlip();
     }
+    const picksScroller = document.getElementById("picks");
+    function scrollPicks(direction) {
+      const card = picksScroller.querySelector(".sgp-card");
+      if (!card) return;
+      const gap = parseFloat(getComputedStyle(picksScroller).columnGap) || 0;
+      picksScroller.scrollBy({
+        left: direction * (card.getBoundingClientRect().width + gap),
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
+    }
+    document.getElementById("picksPrev").addEventListener("click", () => scrollPicks(-1));
+    document.getElementById("picksNext").addEventListener("click", () => scrollPicks(1));
+    picksScroller.addEventListener("scroll", updatePicksNavigation);
+    new ResizeObserver(updatePicksNavigation).observe(picksScroller);
+    const offerDetails = document.getElementById("offerDetails");
+    document.getElementById("closeOfferDetails").addEventListener("click", () => offerDetails.close());
+    offerDetails.addEventListener("click", (event) => {
+      if (event.target === offerDetails) {
+        const bounds = offerDetails.getBoundingClientRect();
+        if (event.clientY < bounds.top || event.clientY > bounds.bottom || event.clientX < bounds.left || event.clientX > bounds.right) offerDetails.close();
+        return;
+      }
+      if (event.target.closest(".offer-details-leg a")) {
+        offerDetails.close();
+        return;
+      }
+      const button = event.target.closest("[data-pick-id]");
+      if (!button) return;
+      const item = activeBoostItems(button.dataset.placement).find((offer) => offer.id === button.dataset.offerId);
+      offerDetails.close();
+      if (!item || Number(item.newOdds) !== Number(button.dataset.pickOdd)) {
+        notify("Esta selección ya no está disponible. Actualiza la selección.");
+        renderPicks();
+        return;
+      }
+      addPick(button);
+    });
+    mobileLayout.addEventListener("change", () => {
+      if (offerDetails.open) offerDetails.close();
+      const scrollLeft = picksScroller.scrollLeft;
+      renderPicks();
+      picksScroller.scrollLeft = scrollLeft;
+    });
     document.getElementById("pickTabs").addEventListener("click", (event) => {
       const button = event.target.closest("[data-pick-tab]");
       if (!button) return;
       activeCategory = button.dataset.pickTab;
       renderPicks();
       document.getElementById("picks").scrollLeft = 0;
+      updatePicksNavigation();
     });
     document.getElementById("parlayGroups").addEventListener("click", (event) => {
       const button = event.target.closest("[data-parlay-group]");
