@@ -715,6 +715,8 @@
       .management-form-modal .modal-actions { padding: 10px 18px; margin: 0; border-top: 1px solid var(--line); }
       .whitelist-options { display: grid; gap: 8px; max-height: 45vh; overflow-y: auto; margin: 12px 0; }
       .whitelist-options .check-option { justify-content: flex-start; font-size: 13px; }
+      .whitelist-market-group { display:grid; gap:6px; min-width:0; margin:0; padding:0; border:0; }
+      .whitelist-market-group legend { padding:0 0 6px; color:#1d2939; font-size:13px; font-weight:600; }
       .whitelist-event-summary { padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; }
       .whitelist-event-summary small { display: block; margin-top: 4px; color: #98a2b3; }
       .whitelist-event-summary ul { margin: 8px 0 0; padding-left: 18px; color: #475467; }
@@ -972,11 +974,18 @@
           </div>
         </section>
         <section class="card sport-mgmt-panel" id="parlayWhitelistPanel" hidden>
+          <div class="sport-mgmt-toolbar">
+            <div class="filter-field">
+              <label for="whitelistSportFilter">Sport</label>
+              <select class="select" id="whitelistSportFilter"><option value="">All</option></select>
+            </div>
+            <button class="button primary" id="searchWhitelist" type="button">Search</button>
+          </div>
           <div class="table-tools">
             <div><span class="result-label" id="parlayWhitelistResult">Showing 0 records</span> <span class="result-label" id="parlayWhitelistPublishStatus"></span> <span class="result-label" id="parlayWhitelistVersionDisplay"></span></div>
             <div class="sport-mgmt-toolbar-actions">
               <button class="button primary" id="addParlayWhitelist" type="button">＋ Add</button>
-              <button class="button" id="setWhitelistOutcomeDefault" type="button">Set Outcome Default</button>
+              <button class="button" id="setWhitelistOutcomeDefault" type="button">Set Market Default</button>
               <button class="button primary" id="publishParlayWhitelist" type="button">Save &amp; Publish</button>
             </div>
           </div>
@@ -993,6 +1002,10 @@
               </thead>
               <tbody id="parlayWhitelistBody"></tbody>
             </table>
+          </div>
+          <div class="table-footer">
+            <span id="whitelistPageInfo" aria-live="polite"></span>
+            <div><button class="button" id="whitelistPreviousPage" type="button">Previous</button> <button class="button" id="whitelistNextPage" type="button">Next</button></div>
           </div>
         </section>
         <section class="card sport-mgmt-panel" id="whitelistEventsPanel" hidden>
@@ -1074,6 +1087,10 @@
         <div class="modal-head"><h3 id="whitelistOutcomeTitle">Outcomes</h3><button class="modal-close" id="whitelistOutcomeClose" type="button" aria-label="Close">×</button></div>
         <form class="management-modal-form" id="whitelistOutcomeForm">
           <p class="result-label" id="whitelistOutcomeHelp"></p>
+          <div class="form-error" id="whitelistOutcomeError" role="alert"></div>
+          <div class="form-grid" id="whitelistMarketFilters" hidden>
+            <div class="field full"><label for="whitelistMarketSport">Sport</label><select class="select" id="whitelistMarketSport"></select></div>
+          </div>
           <div class="whitelist-options" id="whitelistOutcomeOptions"></div>
           <div class="modal-actions"><button class="button" id="whitelistOutcomeCancel" type="button">Cancel</button><button class="button primary" id="whitelistOutcomeSave" type="submit">Save Draft</button></div>
         </form>
@@ -1499,6 +1516,11 @@
       function whitelistLeagueId(name) {
         return demoLeagueIds[name] || `league-demo-${encodeURIComponent(name.toLowerCase())}`;
       }
+      const whitelistDemoSports = [
+        "Soccer", "Basketball", "Tennis", "Rugby Union", "American Football",
+        "Volleyball", "Beach Volley", "Futsal", "Table Tennis", "Baseball",
+        "Ice Hockey", "Snooker", "Cricket", "Mma",
+      ];
       const whitelistOutcomeTypes = [
         { key: "home", market: "Full Time Result", label: "Home to win" },
         { key: "draw", market: "Full Time Result", label: "Draw" },
@@ -1543,6 +1565,9 @@
       let parlayGroupSearchQuery = "";
       let parlayGroups;
       let parlayWhitelistItems = [];
+      let whitelistSportFilter = "";
+      let whitelistPage = 1;
+      const whitelistPageSize = 10;
       let parlayWhitelistVersion = 1;
       let publishedParlayWhitelistItems = [];
       let publishedWhitelistDefaultOutcomes = [];
@@ -1551,6 +1576,7 @@
       let editingWhitelistEventsId = null;
       let whitelistOutcomeMode = null;
       let whitelistOutcomeEventId = null;
+      let whitelistMarketDraft = new Set();
       let selectedWhitelistLeagueIds = new Set();
       let parlayBoostOddsRules = [];
       let parlayBoostMinimumOdds = null;
@@ -1610,6 +1636,8 @@
           const isLeagueRecord = Array.isArray(row.eventIds);
           const id = String(row.leagueId || (isLeagueRecord && row.id) || whitelistLeagueId(league));
           const existing = leagues.get(id) || { id, league, enabled: row.enabled !== false, eventIds: [], excludedEventIds: [], outcomeOverrides: {}, legacySelections: [] };
+          const sport = String(row.sport || candidate?.sport || "").trim();
+          if (sport && !existing.sport) existing.sport = sport;
           const events = Array.isArray(row.eventIds) ? row.eventIds.map(String) : candidate ? [candidate.eventId] : [];
           existing.eventIds = [...new Set([...existing.eventIds, ...events])];
           const excluded = Array.isArray(row.excludedEventIds) ? row.excludedEventIds.map(String) : [];
@@ -2380,15 +2408,31 @@
           <td><div class="row-actions"><button class="icon-button" type="button" data-edit-parlay-group="${esc(group.id)}">Edit</button><button class="icon-button delete" type="button" data-delete-parlay-group="${esc(group.id)}">Delete</button></div></td>
         </tr>`).join("");
       }
+      function whitelistLeagueSport(row) {
+        return row.sport || prematchPool.find((entry) => entry.league === row.league)?.sport || "";
+      }
       function renderParlayWhitelistTable() {
         const body = document.getElementById("parlayWhitelistBody");
-        document.getElementById("parlayWhitelistResult").textContent = `Showing ${parlayWhitelistItems.length} records`;
+        const sportSelect = document.getElementById("whitelistSportFilter");
+        const selectedSport = sportSelect.value;
+        const sports = [...new Set([...prematchPool.map((entry) => entry.sport), ...parlayWhitelistItems.map(whitelistLeagueSport), selectedSport, whitelistSportFilter].filter(Boolean))].sort();
+        sportSelect.innerHTML = '<option value="">All</option>' + sports.map((sport) => `<option value="${esc(sport)}">${esc(sport)}</option>`).join("");
+        sportSelect.value = selectedSport;
+        const filtered = parlayWhitelistItems.filter((row) => !whitelistSportFilter || whitelistLeagueSport(row) === whitelistSportFilter);
+        const pageCount = Math.max(1, Math.ceil(filtered.length / whitelistPageSize));
+        whitelistPage = Math.min(Math.max(1, whitelistPage), pageCount);
+        const start = (whitelistPage - 1) * whitelistPageSize;
+        const rows = filtered.slice(start, start + whitelistPageSize);
+        document.getElementById("parlayWhitelistResult").textContent = `Showing ${rows.length} of ${filtered.length} records`;
+        document.getElementById("whitelistPageInfo").textContent = `Page ${whitelistPage} of ${pageCount} · ${filtered.length} records`;
+        document.getElementById("whitelistPreviousPage").disabled = whitelistPage === 1;
+        document.getElementById("whitelistNextPage").disabled = whitelistPage === pageCount;
         renderParlayWhitelistPublishStatus();
-        if (!parlayWhitelistItems.length) {
-          body.innerHTML = '<tr><td class="empty-row" colspan="5">No leagues yet. Add leagues to the WhiteList.</td></tr>';
+        if (!rows.length) {
+          body.innerHTML = `<tr><td class="empty-row" colspan="5">${parlayWhitelistItems.length ? "No leagues match the selected sport." : "No leagues yet. Add leagues to the WhiteList."}</td></tr>`;
           return;
         }
-        body.innerHTML = parlayWhitelistItems.map((row) => `<tr>
+        body.innerHTML = rows.map((row) => `<tr>
           <td>${esc(row.id)}</td>
           <td>${esc(row.league)}</td>
           <td>v${getParlayWhitelistDisplayVersion().toFixed(1)}</td>
@@ -2400,6 +2444,19 @@
           </div></td>
         </tr>`).join("");
       }
+      document.getElementById("searchWhitelist").addEventListener("click", () => {
+        whitelistSportFilter = document.getElementById("whitelistSportFilter").value;
+        whitelistPage = 1;
+        renderParlayWhitelistTable();
+      });
+      document.getElementById("whitelistPreviousPage").addEventListener("click", () => {
+        whitelistPage--;
+        renderParlayWhitelistTable();
+      });
+      document.getElementById("whitelistNextPage").addEventListener("click", () => {
+        whitelistPage++;
+        renderParlayWhitelistTable();
+      });
       function renderParlayBoostOddsTable() {
         const body = document.getElementById("parlayBoostOddsBody");
         renderParlayBoostOddsPublishStatus();
@@ -3520,16 +3577,55 @@
       document.getElementById("whitelistEventsModal").addEventListener("click", (event) => {
         if (event.target.id === "whitelistEventsModal") closeWhitelistEventsModal();
       });
+      function renderWhitelistMarketOptions() {
+        document.getElementById("whitelistOutcomeError").classList.remove("show");
+        const sport = document.getElementById("whitelistMarketSport").value;
+        const options = document.getElementById("whitelistOutcomeOptions");
+        const markets = [...new Set(prematchPool.filter((entry) =>
+          entry.sport === sport
+        ).map((entry) => entry.market))].filter((market) =>
+          whitelistOutcomeTypes.some((type) => type.market === market)
+        );
+        options.innerHTML = !sport ? '<p class="empty-row">Select a sport to view markets.</p>' : markets.length
+          ? markets.map((market) => {
+            const title = sport === "Soccer" && market === "Full Time Result" ? "1X2 (#1)" : market;
+            const outcomes = whitelistOutcomeTypes.filter((type) => type.market === market).map((type) => {
+              const label = market === "Full Time Result" && type.key === "home" ? "{$competitor1}" :
+                market === "Full Time Result" && type.key === "away" ? "{$competitor2}" : type.label;
+              return `<label class="check-option"><input type="checkbox" name="whitelistOutcome" data-whitelist-default-outcome value="${esc(type.key)}" ${whitelistMarketDraft.has(type.key) ? "checked" : ""}> ${esc(label)}</label>`;
+            }).join("");
+            return `<fieldset class="whitelist-market-group"><legend>${esc(title)}</legend>${outcomes}</fieldset>`;
+          }).join("")
+          : '<p class="empty-row">No configurable markets for this sport.</p>';
+      }
+      document.getElementById("whitelistMarketSport").addEventListener("change", renderWhitelistMarketOptions);
+      document.getElementById("whitelistOutcomeOptions").addEventListener("change", (event) => {
+        const input = event.target.closest("[data-whitelist-default-outcome]");
+        if (!input || whitelistOutcomeMode !== "default") return;
+        if (input.checked) whitelistMarketDraft.add(input.value);
+        else whitelistMarketDraft.delete(input.value);
+      });
       function openWhitelistOutcomeModal(mode, row = null, eventId = null) {
         whitelistOutcomeMode = mode;
         whitelistOutcomeEventId = eventId;
         const selected = mode === "default" ? whitelistDefaultOutcomes : whitelistEventOutcomes(row, eventId);
         const candidates = mode === "default" ? [] : whitelistEventCandidates(row, eventId);
-        document.getElementById("whitelistOutcomeTitle").textContent = mode === "default" ? "Set Outcome Default" : mode === "view" ? "View Outcome" : "Edit Outcome";
+        document.getElementById("whitelistOutcomeError").classList.remove("show");
+        document.getElementById("whitelistMarketFilters").hidden = mode !== "default";
+        document.getElementById("whitelistOutcomeTitle").textContent = mode === "default" ? "Set Market Default" : mode === "view" ? "View Outcome" : "Edit Outcome";
         document.getElementById("whitelistOutcomeHelp").textContent = mode === "default"
-          ? "Changes are saved as a draft. Click Save & Publish on the WhiteList page to apply them; publishing replaces event-specific settings."
+          ? "Choose a sport and select outcomes by market. The defaults apply globally; saving replaces event-specific draft settings. Publish on the WhiteList page to apply."
           : "Draft only: selected outcomes become available for this event after Save & Publish.";
-        document.getElementById("whitelistOutcomeOptions").innerHTML = whitelistOutcomeTypes.map((outcome) => {
+        if (mode === "default") {
+          whitelistMarketDraft = new Set(whitelistDefaultOutcomes);
+          const sportSelect = document.getElementById("whitelistMarketSport");
+          const sports = [...new Set([...whitelistDemoSports, ...prematchPool.map((entry) => entry.sport)])];
+          sportSelect.innerHTML = '<option value="">Select sport</option>' + sports.map((sport) =>
+            `<option value="${esc(sport)}">${esc(sport)}</option>`
+          ).join("");
+          sportSelect.value = "Soccer";
+          renderWhitelistMarketOptions();
+        } else document.getElementById("whitelistOutcomeOptions").innerHTML = whitelistOutcomeTypes.map((outcome) => {
           const candidate = candidates.find((entry) => entry.id === `${eventId}-${outcome.key}`);
           const label = mode === "default" ? outcome.label : candidate?.outcome;
           if (!label) return "";
@@ -3554,8 +3650,20 @@
         event.preventDefault();
         const selected = [...document.querySelectorAll('#whitelistOutcomeOptions input[name="whitelistOutcome"]:checked')].map((input) => input.value);
         if (whitelistOutcomeMode === "default") {
-          if (!confirm("Update the WhiteList draft with these default outcomes? Event-specific draft settings will be replaced. Click Save & Publish to apply the change.")) return;
-          whitelistDefaultOutcomes = selected;
+          if (!document.getElementById("whitelistMarketSport").value) {
+            const error = document.getElementById("whitelistOutcomeError");
+            error.textContent = "Select a sport.";
+            error.classList.add("show");
+            return;
+          }
+          if (!document.querySelector("#whitelistOutcomeOptions [data-whitelist-default-outcome]")) {
+            const error = document.getElementById("whitelistOutcomeError");
+            error.textContent = "Select a sport with configurable markets.";
+            error.classList.add("show");
+            return;
+          }
+          if (!confirm("Update the global market defaults? Event-specific draft settings will be replaced. Click Save & Publish to apply the change.")) return;
+          whitelistDefaultOutcomes = whitelistOutcomeTypes.filter((type) => whitelistMarketDraft.has(type.key)).map((type) => type.key);
           parlayWhitelistItems.forEach((row) => { row.outcomeOverrides = {}; });
         } else if (whitelistOutcomeMode === "edit") {
           const row = parlayWhitelistItems.find((entry) => entry.id === editingWhitelistEventsId);
