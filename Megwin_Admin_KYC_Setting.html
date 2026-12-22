@@ -829,6 +829,18 @@
 
         .setting-extra { display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; }
         .setting-extra[hidden] { display:none !important; }
+        .setting-suboption {
+            display:grid;
+            grid-template-columns:minmax(220px, 1.2fr) minmax(300px, 2fr) 130px;
+            align-items:center;
+            gap:12px;
+            margin:0;
+            padding:12px 20px 12px 44px;
+            border-bottom:1px solid #edf0f4;
+            background:#fafcff;
+        }
+        .setting-suboption .setting-name { font-size:13px; }
+        .setting-suboption .setting-desc { margin:0; }
         .setting-extra-label { color:#475467; font-size:12px; font-weight:800; white-space:nowrap; }
         .setting-number { width:120px; height:34px; border:1px solid #d6deeb; border-radius:6px; padding:0 10px; background:#fff; font-size:13px; }
         .setting-number.small { width:82px; }
@@ -872,6 +884,11 @@
             .setting-row {
                 grid-template-columns: 1fr;
                 gap: 10px;
+            }
+            .setting-suboption {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                padding-left:20px;
             }
 
             .setting-switch-wrap {
@@ -1247,6 +1264,7 @@
             Object.entries(validatorKycDefaults).forEach(([key, fallback]) => {
                 if (setting[key] == null) setting[key] = fallback;
             });
+            if (setting.kycRegister === false) setting.requireCurp = false;
         });
         saveState(STORE_KYC_DRAFT, validatorKycDraft);
         saveState(STORE_KYC_PUBLISHED, validatorKycPublished);
@@ -1629,7 +1647,6 @@
         function validatorKycSettingHtml() {
             const hasDraftChange = JSON.stringify(validatorKycDraft) !== JSON.stringify(validatorKycPublished);
             const items = [
-                { key:'requireCurp', name:'Require CURP', section:'KYC Trigger', description:'Show and require CURP in the frontend. Turn off to hide it.' },
                 { key:'kycLogin', name:'Login', section:'KYC Trigger', description:'Show the KYC prompt and require the user to enter the KYC flow.' },
                 { key:'kycRegister', name:'Registration', section:'KYC Trigger', description:'Collect user information; users under 18 cannot complete registration.' },
                 { key:'kycBet', name:'Betting', section:'KYC Trigger', description:'Show the KYC prompt and require the user to enter the KYC flow.' },
@@ -1664,10 +1681,16 @@
         function validatorKycRowHtml(item) {
             const checked = !!validatorKycDraft[item.key];
             const important = item.section !== 'Validator';
-            return `<div class="setting-row ${checked ? 'is-on' : ''}" data-kyc-row="${item.key}"><div><div class="setting-name">${escapeHtml(item.name)}</div>${validatorKycExtraHtml(item.key, checked)}</div><div class="setting-desc ${important ? 'important' : ''}">${escapeHtml(item.description)}</div><div class="setting-switch-wrap"><label class="status-switch"><input type="checkbox" data-kyc-setting="${item.key}" aria-label="${escapeHtml(item.name)}" ${checked ? 'checked' : ''}><span class="status-slider"></span><span class="setting-switch-label">${checked ? 'Enabled' : 'Disabled'}</span></label></div></div>`;
+            const extra = item.key === 'kycRegister' ? validatorKycExtraHtml(item.key, checked) : validatorKycExtraHtml(item.key, checked);
+            const mainRow = `<div class="setting-row ${checked ? 'is-on' : ''}" data-kyc-row="${item.key}"><div><div class="setting-name">${escapeHtml(item.name)}</div>${item.key === 'kycRegister' ? '' : extra}</div><div class="setting-desc ${important ? 'important' : ''}">${escapeHtml(item.description)}</div><div class="setting-switch-wrap"><label class="status-switch"><input type="checkbox" data-kyc-setting="${item.key}" aria-label="${escapeHtml(item.name)}" ${checked ? 'checked' : ''}><span class="status-slider"></span><span class="setting-switch-label">${checked ? 'Enabled' : 'Disabled'}</span></label></div></div>`;
+            return item.key === 'kycRegister' ? mainRow + extra : mainRow;
         }
 
         function validatorKycExtraHtml(key, checked) {
+            if (key === 'kycRegister') {
+                const curpChecked = checked && !!validatorKycDraft.requireCurp;
+                return `<div class="setting-suboption" data-kyc-extra="kycRegister"><div><div class="setting-name">Require CURP</div></div><div class="setting-desc important">Show and require CURP in the registration second step. Turn off to hide and stop validating it.</div><div class="setting-switch-wrap"><label class="status-switch"><input type="checkbox" data-kyc-setting="requireCurp" aria-label="Require CURP" ${curpChecked ? 'checked' : ''} ${checked ? '' : 'disabled'}><span class="status-slider"></span><span class="setting-switch-label">${curpChecked ? 'Enabled' : 'Disabled'}</span></label></div></div>`;
+            }
             const prefix = key.startsWith('kyc') ? 'kyc' : '';
             const base = prefix ? key.slice(prefix.length) : key;
             const lowerBase = base.charAt(0).toLowerCase() + base.slice(1);
@@ -1684,6 +1707,12 @@
         }
 
         function updateKycDraftSetting(key, enabled) {
+            if (key === 'requireCurp' && !validatorKycDraft.kycRegister) {
+                enabled = false;
+            }
+            if (key === 'kycRegister' && !enabled) {
+                validatorKycDraft.requireCurp = false;
+            }
             validatorKycDraft[key] = enabled;
             saveState(STORE_KYC_DRAFT, validatorKycDraft);
 
@@ -1692,8 +1721,25 @@
                 row.classList.toggle('is-on', enabled);
                 const label = row.querySelector('.setting-switch-label');
                 if (label) label.textContent = enabled ? 'Enabled' : 'Disabled';
-                row.querySelectorAll(`[data-kyc-extra="${key}"]`).forEach(extra => { extra.hidden = !enabled; });
             }
+            const suboption = document.querySelector(`[data-kyc-setting="${key}"]`)?.closest('.setting-suboption');
+            if (suboption) {
+                suboption.classList.toggle('is-on', enabled);
+                const label = suboption.querySelector('.setting-switch-label');
+                if (label) label.textContent = enabled ? 'Enabled' : 'Disabled';
+            }
+            if (key === 'kycRegister') {
+                const curpInput = document.querySelector('[data-kyc-setting="requireCurp"]');
+                if (curpInput) {
+                    curpInput.disabled = !enabled;
+                    curpInput.checked = enabled && !!validatorKycDraft.requireCurp;
+                    const curpLabel = curpInput.closest('.setting-suboption')?.querySelector('.setting-switch-label');
+                    if (curpLabel) curpLabel.textContent = curpInput.checked ? 'Enabled' : 'Disabled';
+                }
+            }
+            document.querySelectorAll(`[data-kyc-extra="${key}"]`).forEach(extra => {
+                if (key !== 'kycRegister') extra.hidden = !enabled;
+            });
 
             markKycDraftChanged();
         }

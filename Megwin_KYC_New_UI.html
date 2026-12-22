@@ -1716,13 +1716,17 @@
         } catch (error) {
           console.error("Could not read published KYC settings.", error);
         }
-        const requireCurp = settings.showCurp !== false && settings.requireCurp !== false;
+        const requireCurp =
+          settings.kycRegister !== false &&
+          settings.showCurp !== false &&
+          settings.requireCurp !== false;
         const label = document.getElementById("identityCurpLabel");
         label.hidden = !requireCurp;
         document.getElementById("identityCurpNote").hidden = !requireCurp;
         input.hidden = !requireCurp;
         input.disabled = !requireCurp;
         input.required = requireCurp;
+        if (!requireCurp) input.value = "";
       }
 
       window.addEventListener("storage", (event) => {

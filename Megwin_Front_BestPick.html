@@ -468,7 +468,10 @@
       } catch (error) {
         console.error("Could not read published KYC settings.", error);
       }
-      const required = settings.showCurp !== false && settings.requireCurp !== false;
+      const required =
+        settings.kycRegister !== false &&
+        settings.showCurp !== false &&
+        settings.requireCurp !== false;
       document.getElementById("authCurpGroup").hidden = !required;
       authCurp.disabled = !required;
       authCurp.required = required;
