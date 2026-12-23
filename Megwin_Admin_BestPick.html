@@ -1084,7 +1084,7 @@
     </div>
     <div class="modal-backdrop" id="whitelistOutcomeModal">
       <div class="modal management-form-modal" role="dialog" aria-modal="true" aria-labelledby="whitelistOutcomeTitle">
-        <div class="modal-head"><h3 id="whitelistOutcomeTitle">Outcomes</h3><button class="modal-close" id="whitelistOutcomeClose" type="button" aria-label="Close">×</button></div>
+        <div class="modal-head"><h3 id="whitelistOutcomeTitle">Market</h3><button class="modal-close" id="whitelistOutcomeClose" type="button" aria-label="Close">×</button></div>
         <form class="management-modal-form" id="whitelistOutcomeForm">
           <p class="result-label" id="whitelistOutcomeHelp"></p>
           <div class="form-error" id="whitelistOutcomeError" role="alert"></div>
@@ -2500,7 +2500,7 @@
         document.getElementById("sportManagementSubtitle").textContent = isParlayGroup
           ? "Maintain parlay groups used by Best Picks."
           : isWhitelist
-            ? "Enabled leagues include their events and selected outcomes in Parlay Boost."
+            ? "Enabled leagues include their events and selected market options in Parlay Boost."
             : isWhitelistEvents
               ? "New events in this league are added automatically. Removed events can be added back."
             : "Maintain odds rules for Parlay Boost.";
@@ -3500,10 +3500,10 @@
           const selected = whitelistEventOutcomes(row, event.id);
           const outcomes = candidates.filter((candidate) => selected.includes(candidate.id.slice(candidate.eventId.length + 1)));
           const content = !candidates.length
-            ? "<p>Outcome data unavailable.</p>"
+            ? "<p>Market data unavailable.</p>"
             : outcomes.length
               ? `<ul>${outcomes.map((outcome) => `<li>${esc(outcome.market)} · ${esc(outcome.outcome)}</li>`).join("")}</ul>`
-              : "<p>No outcomes selected.</p>";
+              : "<p>No market options selected.</p>";
           return `<section class="whitelist-event-summary"><strong>${esc(event.event)}</strong><small>${esc(event.id)} · ${esc(formatDate(event.kickoff))}</small>${content}</section>`;
         }).join("") : '<p class="empty-row">No events in this league.</p>';
         document.getElementById("whitelistViewEventsModal").classList.add("open");
@@ -3524,8 +3524,8 @@
           return `<tr>
             <td>${esc(event.id)}</td><td>${esc(event.event)}</td><td>${esc(formatDate(event.kickoff))}</td>
             <td><div class="row-actions">
-              <button class="icon-button" type="button" data-edit-event-outcome="${esc(event.id)}" ${available ? "" : "disabled"}>Edit Outcome</button>
-              <button class="icon-button" type="button" data-view-event-outcome="${esc(event.id)}" ${available ? "" : "disabled"}>View Outcome</button>
+              <button class="icon-button" type="button" data-edit-event-outcome="${esc(event.id)}" ${available ? "" : "disabled"}>Edit Market</button>
+              <button class="icon-button" type="button" data-view-event-outcome="${esc(event.id)}" ${available ? "" : "disabled"}>View Market</button>
               <button class="icon-button delete" type="button" data-delete-whitelist-event="${esc(event.id)}">Delete</button>
             </div></td>
           </tr>`;
@@ -3612,10 +3612,10 @@
         const candidates = mode === "default" ? [] : whitelistEventCandidates(row, eventId);
         document.getElementById("whitelistOutcomeError").classList.remove("show");
         document.getElementById("whitelistMarketFilters").hidden = mode !== "default";
-        document.getElementById("whitelistOutcomeTitle").textContent = mode === "default" ? "Set Market Default" : mode === "view" ? "View Outcome" : "Edit Outcome";
+        document.getElementById("whitelistOutcomeTitle").textContent = mode === "default" ? "Set Market Default" : mode === "view" ? "View Market" : "Edit Market";
         document.getElementById("whitelistOutcomeHelp").textContent = mode === "default"
-          ? "Choose a sport and select outcomes by market. The defaults apply globally; saving replaces event-specific draft settings. Publish on the WhiteList page to apply."
-          : "Draft only: selected outcomes become available for this event after Save & Publish.";
+          ? "Choose a sport and select options by market. The defaults apply globally; saving replaces event-specific draft settings. Publish on the WhiteList page to apply."
+          : "Draft only: selected market options become available for this event after Save & Publish.";
         if (mode === "default") {
           whitelistMarketDraft = new Set(whitelistDefaultOutcomes);
           const sportSelect = document.getElementById("whitelistMarketSport");
@@ -3677,7 +3677,7 @@
         }
         saveParlayWhitelist();
         closeWhitelistOutcomeModal();
-        notify("WhiteList outcome draft saved. Click Save & Publish to apply it.");
+        notify("WhiteList market draft saved. Click Save & Publish to apply it.");
       });
       document.getElementById("whitelistEventsBody").addEventListener("click", (event) => {
         const edit = event.target.closest("[data-edit-event-outcome]");
@@ -3688,7 +3688,7 @@
         if (!id || !row) return;
         if (edit || view) {
           openWhitelistOutcomeModal(edit ? "edit" : "view", row, id);
-        } else if (confirm("Remove this event from the WhiteList? Its outcome settings will be removed.")) {
+        } else if (confirm("Remove this event from the WhiteList? Its market settings will be removed.")) {
           row.excludedEventIds = [...new Set([...row.excludedEventIds, id])];
           delete row.outcomeOverrides[id];
           saveParlayWhitelist();
