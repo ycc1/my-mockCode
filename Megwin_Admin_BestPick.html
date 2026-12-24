@@ -1091,7 +1091,8 @@
         <div class="modal-head"><h3 id="whitelistLeagueTitle">Add Leagues</h3><button class="modal-close" id="whitelistLeagueClose" type="button" aria-label="Close">×</button></div>
         <form class="management-modal-form" id="whitelistLeagueForm">
           <div class="form-error" id="whitelistLeagueError" role="alert"></div>
-          <p class="result-label">Select one or more leagues. League IDs are sample data.</p>
+          <p class="result-label">Select one or more leagues from the available sample data.</p>
+          <div class="field"><label for="whitelistLeagueFormSport">Sport</label><select class="select" id="whitelistLeagueFormSport"></select></div>
           <input class="input" id="whitelistLeagueSearch" type="search" placeholder="Search league or ID" aria-label="Search leagues">
           <div class="whitelist-options" id="whitelistLeagueOptions"></div>
           <div class="modal-actions"><button class="button" id="whitelistLeagueCancel" type="button">Cancel</button><button class="button primary" type="submit">Save</button></div>
@@ -3830,13 +3831,29 @@
       document.getElementById("candidateClose").addEventListener("click", closeCandidate);
       document.getElementById("candidateCancel").addEventListener("click", closeCandidate);
       function whitelistLeagueOptions() {
-        const leagues = new Map(Object.entries(demoLeagueIds).map(([league, id]) => [id, { id, league }]));
-        parlayWhitelistItems.forEach((row) => leagues.set(row.id, { id: row.id, league: row.league }));
+        const leagues = new Map();
+        const leagueKey = (sport, league) => JSON.stringify([sport, league.toLowerCase()]);
+        Object.entries(demoLeagueIds).forEach(([league, id]) => {
+          const sport = whitelistLeagueSport({ league });
+          leagues.set(leagueKey(sport, league), { id, league, sport });
+        });
+        [...prematchPool, ...candidatePool].forEach(({ league, sport }) => {
+          if (!league || !sport) return;
+          const key = leagueKey(sport, league);
+          if (!leagues.has(key)) leagues.set(key, { id: whitelistLeagueId(league), league, sport });
+        });
+        parlayWhitelistItems.forEach((row) => {
+          const sport = whitelistLeagueSport(row) || candidatePool.find((item) => item.league === row.league)?.sport || "";
+          leagues.set(leagueKey(sport, row.league), { id: row.id, league: row.league, sport });
+        });
         return [...leagues.values()];
       }
       function renderWhitelistLeagueOptions() {
         const query = document.getElementById("whitelistLeagueSearch").value.trim().toLowerCase();
-        const options = whitelistLeagueOptions().filter((row) => `${row.id} ${row.league}`.toLowerCase().includes(query));
+        const sport = document.getElementById("whitelistLeagueFormSport").value;
+        const options = whitelistLeagueOptions().filter((row) =>
+          (!sport || row.sport === sport) && `${row.id} ${row.league}`.toLowerCase().includes(query)
+        );
         document.getElementById("whitelistLeagueOptions").innerHTML = options.length ? options.map((row) => {
           const exists = parlayWhitelistItems.some((entry) => entry.id === row.id);
           return `<label class="check-option"><input type="checkbox" data-whitelist-league="${esc(row.id)}" ${selectedWhitelistLeagueIds.has(row.id) ? "checked" : ""} ${exists ? "disabled" : ""}> ${esc(row.league)} (${esc(row.id)})${exists ? " · Already added" : ""}</label>`;
@@ -3847,6 +3864,10 @@
         document.getElementById("whitelistLeagueTitle").textContent = "Add Leagues";
         document.getElementById("whitelistLeagueError").classList.remove("show");
         document.getElementById("whitelistLeagueSearch").value = "";
+        const sportSelect = document.getElementById("whitelistLeagueFormSport");
+        const sports = [...new Set([...whitelistMarketCatalogSports, ...whitelistLeagueOptions().map((row) => row.sport), whitelistSportFilter].filter(Boolean))].sort();
+        sportSelect.innerHTML = '<option value="">All</option>' + sports.map((sport) => `<option value="${esc(sport)}">${esc(sport)}</option>`).join("");
+        sportSelect.value = whitelistSportFilter;
         renderWhitelistLeagueOptions();
         document.getElementById("whitelistLeagueModal").classList.add("open");
         document.getElementById("whitelistLeagueSearch").focus();
@@ -3856,6 +3877,7 @@
       }
       document.getElementById("addParlayWhitelist").addEventListener("click", () => openWhitelistLeagueModal());
       document.getElementById("publishParlayWhitelist").addEventListener("click", publishParlayWhitelist);
+      document.getElementById("whitelistLeagueFormSport").addEventListener("change", renderWhitelistLeagueOptions);
       document.getElementById("whitelistLeagueSearch").addEventListener("input", renderWhitelistLeagueOptions);
       document.getElementById("whitelistLeagueOptions").addEventListener("change", (event) => {
         const input = event.target.closest("[data-whitelist-league]");
