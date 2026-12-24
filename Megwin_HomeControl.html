@@ -3366,6 +3366,7 @@
           <div class="modal-field"><label for="tagsFormGameImageExtension">Game Image Extension</label><select id="tagsFormGameImageExtension" name="gameImageExtension">${tagGameImageExtensions.map((extension) => `<option value="${extension}" ${extension === (value.gameImageExtension || "jpg") ? "selected" : ""}>${extension}</option>`).join("")}</select><span class="form-note">Game images only; Tags icon upload is configured separately.</span></div>
           <div class="modal-field"><label for="tagsFormReadSize">Read Size</label><input id="tagsFormReadSize" name="readSize" type="number" min="10" max="100" step="1" required value="${escapeHtml(value.readSize ?? 10)}"></div>
           <div class="modal-field" id="tagsStatisticsField"><label for="tagsFormStatisticsDays">Statistics time (days)</label><input id="tagsFormStatisticsDays" name="statisticsDays" type="number" min="1" step="1" value="${escapeHtml(value.statisticsDays ?? "")}"></div>
+          <div class="modal-field" id="tagsBigWinThresholdField"><label for="tagsFormBigWinThreshold">Big Win Threshold</label><input id="tagsFormBigWinThreshold" name="bigWinThreshold" type="number" min="0" step="any" value="${escapeHtml(value.bigWinThreshold ?? "")}"></div>
           <div class="modal-field"><label for="tagsFormShowName">Game Tags Name display</label><select id="tagsFormShowName" name="showGameTagName"><option value="true" ${value.showGameTagName !== false ? "selected" : ""}>On</option><option value="false" ${value.showGameTagName === false ? "selected" : ""}>Off</option></select></div>
           <div class="modal-field"><label for="tagsFormCountry">Country</label><input id="tagsFormCountry" value="Global2" readonly></div>
           <div class="modal-field"><label for="tagsFormStatus">Status</label><select id="tagsFormStatus" name="status"><option ${value.status === "Active" ? "selected" : ""}>Active</option><option ${value.status !== "Active" ? "selected" : ""}>Disabled</option></select></div>
@@ -3386,6 +3387,12 @@
         const visible = tagStatisticsLayouts.has(content.querySelector("#tagsFormLayout").value);
         content.querySelector("#tagsStatisticsField").hidden = !visible;
         content.querySelector("#tagsFormStatisticsDays").disabled = !visible;
+        const isCasinoActivity = content.querySelector("#tagsFormLayout").value === "Casino Activity";
+        const thresholdField = content.querySelector("#tagsBigWinThresholdField");
+        const thresholdInput = content.querySelector("#tagsFormBigWinThreshold");
+        thresholdField.hidden = !isCasinoActivity;
+        thresholdInput.disabled = !isCasinoActivity;
+        thresholdInput.required = isCasinoActivity;
       }
 
       function saveTagsForm(form) {
@@ -3397,6 +3404,7 @@
         const readSize = Number(fields.get("readSize"));
         const sort = Number(fields.get("sort"));
         const rawDays = String(fields.get("statisticsDays") || "").trim();
+        const rawBigWinThreshold = String(fields.get("bigWinThreshold") || "").trim();
         if (!name) { toast("Please enter Tags Name"); return; }
         if (!tagIcon && !id) { toast("Please upload Tags Icon"); return; }
         if (!lobby) { toast("Please select Lobby"); return; }
@@ -3404,13 +3412,15 @@
         if (!tagGameImageExtensions.includes(fields.get("gameImageExtension"))) { toast("Please select a valid game image extension"); return; }
         if (!Number.isInteger(readSize) || readSize < 10 || readSize > 100 || !Number.isInteger(sort) || sort < 0) { toast("Check Read Size and Sort"); return; }
         if (rawDays && (!Number.isInteger(Number(rawDays)) || Number(rawDays) < 1)) { toast("Statistics time must be a positive whole number"); return; }
+        if (layout === "Casino Activity" && (!rawBigWinThreshold || !Number.isFinite(Number(rawBigWinThreshold)) || Number(rawBigWinThreshold) < 0)) { toast("Enter a valid Big Win threshold"); return; }
         if (tagRows.some((row) => String(row.id) !== id && [row, row.pendingChanges].some((value) =>
           value && String(value.lobbyId) === String(lobby.id) && value.name?.toLowerCase() === name.toLowerCase()
         ))) { toast("Tags Name already exists in this Lobby"); return; }
         const values = { name, lobbyId: lobby.id, lobbyName: lobby.name, country: lobby.country, currency: lobby.currency, layout,
           pcSize: fields.get("pcSize"), h5Size: fields.get("h5Size"), gameImageExtension: fields.get("gameImageExtension"), readSize, sort, status: fields.get("status"),
           icon: tagIcon, description: String(fields.get("description")).trim(), showGameTagName: fields.get("showGameTagName") === "true",
-          statisticsDays: tagStatisticsLayouts.has(layout) && rawDays ? Number(rawDays) : "" };
+          statisticsDays: tagStatisticsLayouts.has(layout) && rawDays ? Number(rawDays) : "",
+          bigWinThreshold: layout === "Casino Activity" ? Number(rawBigWinThreshold) : "" };
         if (id) {
           const row = tagRows.find((item) => String(item.id) === id);
           if (!row) { toast("Tags data not found"); return; }
