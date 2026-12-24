@@ -981,6 +981,10 @@
           <div><span class="result-label" id="parlayWhitelistPublishStatus"></span> <span class="result-label" id="parlayWhitelistVersionDisplay"></span></div>
           <button class="button primary" id="publishParlayWhitelist" type="button">Save &amp; Publish</button>
         </div>
+        <div class="table-tools sport-mgmt-panel" id="whitelistMarketPublishTools" hidden>
+          <span class="result-label" id="whitelistMarketPublishStatus"></span>
+          <button class="button primary" id="publishWhitelistMarkets" type="button">Save &amp; Publish</button>
+        </div>
         <section class="card sport-mgmt-panel" id="parlayWhitelistPanel" role="tabpanel" aria-labelledby="whitelistLeagueTab" hidden>
           <div class="sport-mgmt-toolbar">
             <div class="filter-field">
@@ -1616,6 +1620,61 @@
       function getWhitelistMarketCatalog() {
         return [...whitelistMarketCatalogDefaults, ...whitelistMarketState.custom]
           .filter((item) => !whitelistMarketState.deleted.includes(item.id));
+      }
+      const WHITELIST_MARKET_PUBLISHED_STORAGE_KEY = "megwin_parlay_boost_market_published_v1";
+      let publishedWhitelistMarkets = null;
+      let whitelistMarketPublicationError = false;
+      function getWhitelistMarketPublication() {
+        return getWhitelistMarketCatalog().map(({ id, sport, market }) => ({ id, sport, market }))
+          .sort((a, b) => a.id.localeCompare(b.id));
+      }
+      try {
+        if (whitelistMarketLoadError) throw new Error("Market draft could not be loaded.");
+        const stored = localStorage.getItem(WHITELIST_MARKET_PUBLISHED_STORAGE_KEY);
+        if (stored === null) {
+          // Existing browser-local markets predate the separate publish action.
+          publishedWhitelistMarkets = getWhitelistMarketPublication();
+          localStorage.setItem(WHITELIST_MARKET_PUBLISHED_STORAGE_KEY, JSON.stringify(publishedWhitelistMarkets));
+        } else {
+          const parsed = JSON.parse(stored);
+          if (!Array.isArray(parsed) || parsed.some((item) =>
+            !item || typeof item.id !== "string" || typeof item.sport !== "string" || typeof item.market !== "string"
+          ) || new Set(parsed.map((item) => item.id)).size !== parsed.length) throw new Error("Invalid published markets.");
+          publishedWhitelistMarkets = parsed.map(({ id, sport, market }) => ({ id, sport, market }))
+            .sort((a, b) => a.id.localeCompare(b.id));
+        }
+      } catch (error) {
+        whitelistMarketPublicationError = true;
+        console.error("Could not load published WhiteList markets.", error);
+      }
+      function renderWhitelistMarketPublishStatus() {
+        const error = whitelistMarketLoadError || whitelistMarketPublicationError;
+        const changed = !error && JSON.stringify(getWhitelistMarketPublication()) !== JSON.stringify(publishedWhitelistMarkets);
+        document.getElementById("whitelistMarketPublishStatus").textContent = error
+          ? "Unable to load Market publication; publishing is disabled."
+          : changed ? "Market draft changes not published" : "Market published";
+        document.getElementById("publishWhitelistMarkets").disabled = error;
+      }
+      function publishWhitelistMarkets() {
+        if (whitelistMarketLoadError || whitelistMarketPublicationError) {
+          notify("Could not load Market publication. Publishing is disabled.");
+          return;
+        }
+        const markets = getWhitelistMarketPublication();
+        if (JSON.stringify(markets) === JSON.stringify(publishedWhitelistMarkets)) {
+          notify("There are no Market changes to publish.");
+          return;
+        }
+        try {
+          localStorage.setItem(WHITELIST_MARKET_PUBLISHED_STORAGE_KEY, JSON.stringify(markets));
+        } catch (error) {
+          console.error("Could not publish WhiteList markets.", error);
+          notify("Could not publish Market changes in this browser.");
+          return;
+        }
+        publishedWhitelistMarkets = markets;
+        renderWhitelistMarketPublishStatus();
+        notify("Markets saved and published in this browser.");
       }
       function saveWhitelistMarketState(nextState) {
         if (whitelistMarketLoadError) {
@@ -2578,6 +2637,7 @@
         ).map((type) => type.market))];
       }
       function renderParlayWhitelistMarketTable() {
+        renderWhitelistMarketPublishStatus();
         const body = document.getElementById("parlayWhitelistMarketBody");
         const whitelistMarketCatalog = getWhitelistMarketCatalog();
         const sportSelect = document.getElementById("whitelistMarketSportFilter");
@@ -2696,6 +2756,7 @@
       }
       document.getElementById("whitelistMarketTab").addEventListener("click", () => openSportManagement("whitelist-market"));
       document.getElementById("whitelistLeagueTab").addEventListener("click", () => openSportManagement("whitelist"));
+      document.getElementById("publishWhitelistMarkets").addEventListener("click", publishWhitelistMarkets);
       document.getElementById("searchWhitelistMarket").addEventListener("click", () => {
         whitelistMarketSportFilter = document.getElementById("whitelistMarketSportFilter").value;
         whitelistMarketPage = 1;
@@ -2835,6 +2896,7 @@
         document.getElementById("parlayWhitelistMarketPanel").hidden = !isWhitelistMarket;
         document.getElementById("whitelistTabs").hidden = !isWhitelistPage;
         document.getElementById("whitelistSharedTools").hidden = !isWhitelist;
+        document.getElementById("whitelistMarketPublishTools").hidden = !isWhitelistMarket;
         document.getElementById("whitelistLeagueTab").classList.toggle("primary", isWhitelist);
         document.getElementById("whitelistLeagueTab").setAttribute("aria-selected", String(isWhitelist));
         document.getElementById("whitelistMarketTab").classList.toggle("primary", isWhitelistMarket);
