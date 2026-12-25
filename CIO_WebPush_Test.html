@@ -40,7 +40,7 @@
       </select>
     </label>
     <label>JavaScript Source Write Key（公开密钥）
-      <input id="writeKey" type="text" autocomplete="off" spellcheck="false" required placeholder="在 Customer.io 的 JavaScript Source 中查找">
+      <input id="writeKey" type="text" autocomplete="off" spellcheck="false" required placeholder="在 Customer.io 的 JavaScript Source 中查找" value="pk_us_yDQHt33MACzMseuasdVJg4xRdR2nsmVD_0L6agr">
     </label>
     <label>会员标识类型
       <select id="identityType">
@@ -59,7 +59,7 @@
     <button id="subscribe" type="button" disabled>开启通知</button>
     <button id="unsubscribe" class="secondary" type="button" disabled>取消订阅</button>
   </div>
-  <div id="status" role="status" aria-live="polite">请先选择区域并填写 JavaScript Source Write Key。</div>
+  <div id="status" role="status" aria-live="polite">请先选择区域并确认 JavaScript Source Write Key 和会员 ID。</div>
   <p class="hint">连接时会向 Customer.io 发送会员标识；SDK 可能在浏览器保存身份。已有订阅可能被关联到测试会员。订阅成功不等于消息已送达，请到会员的 Devices 页面确认，再使用「Send a test to a person」。</p>
   <p class="hint">iPhone / iPad 需先将网站加入主屏幕，再从主屏幕打开。浏览器若已阻止通知，请在网站权限设置中重新允许。</p>
 </main>
