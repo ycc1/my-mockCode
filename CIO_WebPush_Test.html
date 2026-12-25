@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer.io Web Push 测试</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17233c; background: #f3f6fb; }
+    body { margin: 0; padding: 32px 16px; }
+    main { max-width: 680px; margin: auto; padding: 28px; background: white; border: 1px solid #dfe6f2; border-radius: 16px; box-shadow: 0 8px 28px #17233c0d; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p, li { line-height: 1.6; }
+    .hint { color: #53647b; font-size: 14px; }
+    .warning { background: #fff7e6; border: 1px solid #f4d395; padding: 12px; border-radius: 8px; }
+    form { display: grid; gap: 16px; margin: 24px 0; }
+    label { display: grid; gap: 6px; font-weight: 600; }
+    input, select, button { font: inherit; }
+    input, select { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #b9c7d9; border-radius: 8px; background: white; }
+    button { padding: 10px 16px; border: 1px solid #1d5cd4; border-radius: 8px; background: #1d5cd4; color: white; cursor: pointer; }
+    button.secondary { background: white; color: #1d5cd4; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    #status { min-height: 24px; margin-top: 20px; padding: 12px; border-radius: 8px; background: #edf3fd; overflow-wrap: anywhere; }
+    #status.error { background: #fff0ef; color: #992a20; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Customer.io Web Push 测试</h1>
+  <p class="hint">连接测试会员后，点击「开启通知」并允许浏览器通知，再到 Customer.io 向该会员发送测试。</p>
+  <p class="hint warning">请使用 GitHub Pages 的 HTTPS 地址或 localhost 打开，并把 <code>cio-webpush-sw.js</code> 与本页放在同一目录。此页面不会发送测试消息。测试会员 ID 已写入页面，公开发布时其他人也能看到。</p>
+
+  <form id="connectForm">
+    <label>Customer.io 数据中心
+      <select id="region" required>
+        <option value="">请选择工作区所在区域</option>
+        <option value="us">US</option>
+        <option value="eu">EU</option>
+      </select>
+    </label>
+    <label>JavaScript Source Write Key（公开密钥）
+      <input id="writeKey" type="text" autocomplete="off" spellcheck="false" required placeholder="在 Customer.io 的 JavaScript Source 中查找">
+    </label>
+    <label>会员标识类型
+      <select id="identityType">
+        <option value="user">Member ID / User ID</option>
+        <option value="cio">Customer.io 的 cio_id</option>
+      </select>
+    </label>
+    <label>会员 ID
+      <input id="memberId" type="text" autocomplete="off" spellcheck="false" required placeholder="请输入测试会员 ID" value="461395477661749248">
+    </label>
+    <p class="hint">Write Key 不是截图里的 VAPID 公钥。请勿输入 <code>sk_</code> 开头的私钥。使用 cio_id 时选择对应类型，页面会加上 Customer.io 的 <code>cio_</code> 前缀。</p>
+    <div><button id="connect" type="submit">连接测试会员</button></div>
+  </form>
+
+  <div class="actions">
+    <button id="subscribe" type="button" disabled>开启通知</button>
+    <button id="unsubscribe" class="secondary" type="button" disabled>取消订阅</button>
+  </div>
+  <div id="status" role="status" aria-live="polite">请先选择区域并填写 JavaScript Source Write Key。</div>
+  <p class="hint">连接时会向 Customer.io 发送会员标识；SDK 可能在浏览器保存身份。已有订阅可能被关联到测试会员。订阅成功不等于消息已送达，请到会员的 Devices 页面确认，再使用「Send a test to a person」。</p>
+  <p class="hint">iPhone / iPad 需先将网站加入主屏幕，再从主屏幕打开。浏览器若已阻止通知，请在网站权限设置中重新允许。</p>
+</main>
+<script>
+(() => {
+  const publicKey = "BD-RIiTFQGJ0iX0GMUak3AnwrCfkT9s2IWh8BlJPmqgirPN6aoQq93pypiPygWqF3ZgdTGZTHEC5ThCzagKMPd8";
+  const form = document.getElementById("connectForm");
+  const status = document.getElementById("status");
+  const connect = document.getElementById("connect");
+  const subscribe = document.getElementById("subscribe");
+  const unsubscribe = document.getElementById("unsubscribe");
+  let analytics = null;
+  let started = false;
+
+  function showStatus(message, isError = false) {
+    status.textContent = message;
+    status.classList.toggle("error", isError);
+  }
+
+  function loadScript(src, attributes = {}) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const timeout = setTimeout(() => reject(new Error("Customer.io 脚本加载超时，请检查网络或广告拦截器。")), 15000);
+      script.async = true;
+      Object.entries(attributes).forEach(([name, value]) => script.setAttribute(name, value));
+      script.onload = () => { clearTimeout(timeout); resolve(); };
+      script.onerror = () => { clearTimeout(timeout); reject(new Error("Customer.io 脚本加载失败，请检查区域、Write Key 或网络。")); };
+      script.src = src;
+      document.head.appendChild(script);
+    });
+  }
+
+  function createAnalyticsQueue(writeKey) {
+    const queue = [];
+    queue.invoked = true;
+    queue._writeKey = writeKey;
+    queue._loadOptions = {};
+    queue.SNIPPET_VERSION = "4.15.3";
+    queue.methods = ["trackSubmit", "trackClick", "trackLink", "trackForm", "pageview", "identify", "reset", "group", "track", "ready", "alias", "debug", "page", "once", "off", "on", "addSourceMiddleware", "addIntegrationMiddleware", "setAnonymousId", "addDestinationMiddleware", "setUserJwt"];
+    queue.methods.forEach((method) => {
+      queue[method] = (...args) => { queue.push([method, ...args]); return queue; };
+    });
+    window.cioanalytics = queue;
+    return queue;
+  }
+
+  function waitUntilReady(queue) {
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error("Customer.io SDK 初始化超时，请检查 Write Key、区域或网络。")), 15000);
+      queue.ready(() => { clearTimeout(timeout); resolve(window.cioanalytics); });
+    });
+  }
+
+  async function refreshSubscription() {
+    const active = Boolean(await analytics.webPush.subscription());
+    subscribe.disabled = active;
+    unsubscribe.disabled = !active;
+    showStatus(active
+      ? "浏览器已有订阅。请在 Customer.io 会员的 Devices 中确认设备，再向该会员发送测试。"
+      : "会员已识别。点击「开启通知」，并在浏览器提示时允许通知。");
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (started) return;
+    if (!window.isSecureContext || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      showStatus("当前环境不支持 Web Push。请使用 HTTPS 或 localhost，以及支持通知的浏览器。", true);
+      return;
+    }
+    const writeKey = document.getElementById("writeKey").value.trim();
+    const memberId = document.getElementById("memberId").value.trim();
+    const region = document.getElementById("region").value;
+    const type = document.getElementById("identityType").value;
+    if (!writeKey || !memberId || !["us", "eu"].includes(region)) {
+      showStatus("请填写区域、Write Key 和会员 ID。", true);
+      return;
+    }
+    if (/^sk_/i.test(writeKey) || !/^[\w:-]+$/.test(writeKey) || writeKey === publicKey) {
+      showStatus("请输入 JavaScript Source 的公开 Write Key，不要输入私钥或 VAPID 公钥。", true);
+      return;
+    }
+    if (type === "cio" && !/^(?:cio_)?\d+$/.test(memberId)) {
+      showStatus("cio_id 应为数字；也可包含 cio_ 前缀。", true);
+      return;
+    }
+    const userId = type === "cio" && !memberId.startsWith("cio_") ? `cio_${memberId}` : memberId;
+    const host = region === "eu" ? "https://cdp-eu.customer.io" : "https://cdp.customer.io";
+    started = true;
+    connect.disabled = true;
+    showStatus("正在连接 Customer.io…");
+    try {
+      const queue = createAnalyticsQueue(writeKey);
+      const ready = waitUntilReady(queue);
+      const [, , initializedAnalytics] = await Promise.all([
+        loadScript(`${host}/v1/analytics-js/snippet/${encodeURIComponent(writeKey)}/analytics.min.js`, { "data-global-customerio-analytics-key": "cioanalytics" }),
+        loadScript(`${host}/v1/analytics-js/webPushPlugin.js`),
+        ready
+      ]);
+      analytics = initializedAnalytics;
+      if (!analytics || !window.CustomerIOWebPush || typeof analytics.register !== "function") {
+        throw new Error("Customer.io SDK 或 Web Push 插件不可用。");
+      }
+      const currentId = analytics.user().id();
+      if (currentId && currentId !== userId) {
+        throw new Error("此浏览器已有其他 Customer.io 用户。请先在原网站退订并退出，再重新测试，避免把设备转给其他会员。");
+      }
+      const workerUrl = new URL("cio-webpush-sw.js", window.location.href).pathname;
+      const registration = await navigator.serviceWorker.getRegistration(workerUrl);
+      const worker = registration && (registration.active || registration.waiting || registration.installing);
+      if (!currentId && worker && new URL(worker.scriptURL).pathname === workerUrl &&
+          await registration.pushManager.getSubscription() &&
+          !confirm("此浏览器已有推送订阅，连接后可能关联到当前测试会员。确定继续吗？")) {
+        throw new Error("已取消连接。");
+      }
+      await analytics.register(window.CustomerIOWebPush.WebPushPlugin({ vapidPublicKey: publicKey, serviceWorkerUrl: workerUrl }));
+      await analytics.identify(userId);
+      if (analytics.user().id() !== userId) throw new Error("会员识别未完成，请检查 JavaScript Source 配置。");
+      form.querySelectorAll("input, select").forEach((input) => { input.disabled = true; });
+      await refreshSubscription();
+    } catch (error) {
+      console.error("Customer.io Web Push 初始化失败。", error);
+      showStatus(`${error.message || "连接失败。"} 请刷新页面后重试。`, true);
+    }
+  });
+
+  subscribe.addEventListener("click", () => {
+    subscribe.disabled = true;
+    showStatus("正在请求通知权限并注册设备…");
+    analytics.webPush.subscribe().then(refreshSubscription).catch((error) => {
+      subscribe.disabled = false;
+      console.error("Customer.io Web Push 订阅失败。", error);
+      showStatus(Notification.permission === "denied"
+        ? "通知已被浏览器阻止，请在网站权限设置中允许后重试。"
+        : `订阅失败：${error.message || "请检查网络和 Customer.io 配置。"}`, true);
+    });
+  });
+
+  unsubscribe.addEventListener("click", async () => {
+    unsubscribe.disabled = true;
+    try {
+      await analytics.webPush.unsubscribe();
+      await refreshSubscription();
+      showStatus("已取消订阅。浏览器通知权限不会自动撤销。");
+    } catch (error) {
+      unsubscribe.disabled = false;
+      console.error("Customer.io Web Push 取消订阅失败。", error);
+      showStatus(`取消订阅失败：${error.message || "请重试。"}`, true);
+    }
+  });
+})();
+</script>
+</body>
+</html>
