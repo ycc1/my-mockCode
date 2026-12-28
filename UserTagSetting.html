@@ -131,6 +131,10 @@
     .btn.primary { border-color: var(--blue); background: var(--blue); color: #fff; }
     .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
     .panel-head h2 { margin: 0; font-size: 16px; }
+    .group-toolbar, .pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .group-toolbar { justify-content: flex-end; margin-top: 12px; }
+    .page-button { min-width: 34px; padding: 0 9px; }
+    .page-button:disabled { color: #b7c0cc; cursor: default; }
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; text-align: left; }
     th, td { padding: 12px; border-bottom: 1px solid #edf0f4; white-space: nowrap; }
@@ -238,6 +242,8 @@
       { user: "demo03@example.com", kyc: "Jordan Sample", status: "Enabled", groupId: 8, vip: "VIP 0", affiliate: "-", balance: 80, regTime: "2026-12-01 09:00:00", ip: "192.0.2.30", device: "Web", deposit: 100, withdrawal: 0, stake: 50, payout: 30, sport: "Sport", client: "Active Users" }
     ];
     let groupSearch = "";
+    let groupPage = 1;
+    const groupPageSize = 10;
     let nextGroupId = groups.length + 1;
     let editingGroupId = null;
     let groupViewId = null;
@@ -254,17 +260,35 @@
       return `<option${value === selected ? " selected" : ""}>${escapeHtml(value)}</option>`;
     }
     function renderGroups() {
-      const visible = groups.filter((group) => group.name.toLowerCase().includes(groupSearch.toLowerCase()));
+      const filtered = groups.filter((group) => group.name.toLowerCase().includes(groupSearch.toLowerCase()));
+      const pageCount = Math.max(1, Math.ceil(filtered.length / groupPageSize));
+      groupPage = Math.min(Math.max(1, groupPage), pageCount);
+      const visible = filtered.slice((groupPage - 1) * groupPageSize, groupPage * groupPageSize);
+      const pages = [...new Set([1, pageCount, ...Array.from({ length: 5 }, (_, index) => groupPage + index - 2)])]
+        .filter((page) => page >= 1 && page <= pageCount).sort((a, b) => a - b);
+      const pageButtons = pages.map((page, index) => {
+        const gap = index && page - pages[index - 1] > 1 ? '<span aria-hidden="true">…</span>' : "";
+        return `${gap}<button class="btn page-button${page === groupPage ? " primary" : ""}" type="button" data-action="group-page" data-page="${page}" aria-label="Page ${page}"${page === groupPage ? ' aria-current="page"' : ""}>${page}</button>`;
+      }).join("");
       pageContent.innerHTML = `
         <form class="panel" id="groupSearchForm">
           <div class="filters"><div class="field" style="max-width:260px"><label for="groupSearch">Group Name</label><input id="groupSearch" name="groupSearch" placeholder="Please enter" value="${escapeHtml(groupSearch)}"></div></div>
           <div class="actions"><button class="btn primary" type="submit">Search</button><button class="btn" type="button" data-action="reset-groups">Reset</button></div>
         </form>
         <section class="panel">
-          <div class="panel-head"><h2>UserGroup Setting</h2><button class="btn primary" type="button" data-action="add-group">+ Add</button></div>
+          <div class="panel-head"><h2>UserGroup Setting</h2></div>
           <div class="table-wrap"><table><thead><tr><th>Id</th><th>Group Name</th><th>Status</th><th>Action</th></tr></thead><tbody>
             ${visible.map((group) => `<tr><td>${group.id}</td><td>${escapeHtml(group.name)}</td><td><span class="badge${group.status === "Disabled" ? " off" : ""}">${escapeHtml(group.status)}</span></td><td><button class="link-button" type="button" data-action="edit-group" data-id="${group.id}">Edit</button><button class="link-button" type="button" data-action="view-users" data-id="${group.id}">ViewUser</button><button class="link-button danger" type="button" data-action="delete-group" data-id="${group.id}">Del</button></td></tr>`).join("") || '<tr><td class="table-empty" colspan="4">No data available</td></tr>'}
           </tbody></table></div>
+          <div class="group-toolbar">
+            <nav class="pagination" aria-label="UserGroup pages">
+              <span class="summary">${filtered.length} records</span>
+              <button class="btn page-button" type="button" data-action="group-page" data-page="${groupPage - 1}" aria-label="Previous page"${groupPage === 1 ? " disabled" : ""}>‹</button>
+              ${pageButtons}
+              <button class="btn page-button" type="button" data-action="group-page" data-page="${groupPage + 1}" aria-label="Next page"${groupPage === pageCount ? " disabled" : ""}>›</button>
+            </nav>
+            <button class="btn primary" type="button" data-action="add-group">+ Add</button>
+          </div>
           <p class="note">Mock data only. Changes last until the page is refreshed.</p>
         </section>`;
     }
@@ -340,6 +364,7 @@
       event.preventDefault();
       if (event.target.id === "groupSearchForm") {
         groupSearch = new FormData(event.target).get("groupSearch").trim();
+        groupPage = 1;
         renderGroups();
       } else if (event.target.id === "userSearchForm") {
         userFilter = Object.fromEntries(new FormData(event.target).entries());
@@ -351,7 +376,8 @@
       if (!button) return;
       const action = button.dataset.action;
       const id = Number(button.dataset.id);
-      if (action === "reset-groups") { groupSearch = ""; renderGroups(); }
+      if (action === "reset-groups") { groupSearch = ""; groupPage = 1; renderGroups(); }
+      if (action === "group-page") { groupPage = Number(button.dataset.page); renderGroups(); }
       if (action === "add-group" || action === "edit-group") {
         const group = groups.find((item) => item.id === id);
         editingGroupId = group ? group.id : null;

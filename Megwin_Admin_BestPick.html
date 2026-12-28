@@ -934,6 +934,14 @@
             </table>
           </div>
           <button class="button candidate-add" id="createParlayBtn" type="button">＋ Create Parlay Recommendation</button>
+          <div class="table-footer" id="sgpPagination" hidden>
+            <span id="sgpPageInfo"></span>
+            <nav class="pagination-controls" aria-label="SGP Boost pages">
+              <button class="button" id="sgpPreviousPage" type="button" aria-label="Previous SGP Boost page">‹</button>
+              <span class="pagination-pages" id="sgpPageNumbers"></span>
+              <button class="button" id="sgpNextPage" type="button" aria-label="Next SGP Boost page">›</button>
+            </nav>
+          </div>
           <div class="table-footer">
             <span>Best Pick content is managed for Sport Homepage.</span>
             <span id="lastSaved">Last saved —</span>
@@ -1746,6 +1754,8 @@
       normalizeParlayPlacements(items);
       let activeType = "all";
       let sgpAppliedFilters = { query: "", status: "all", placement: "all", sport: "", league: "", event: "" };
+      let sgpPage = 1;
+      const sgpPageSize = 10;
       const selectedSgpIds = new Set();
       const expandedSgpIds = new Set();
       let modalItem = null;
@@ -2242,6 +2252,9 @@
           return matchesType && matchesStatus && matchesPlacement && matchesParlayGroup && matchesHierarchy && (!query || haystack.includes(query));
         });
       }
+      function getSgpPageItems(filtered) {
+        return filtered.slice((sgpPage - 1) * sgpPageSize, sgpPage * sgpPageSize);
+      }
       function renderParlayGroupFilterOptions() {
         const filter = document.getElementById("parlayGroupFilter");
         const selectedValues = new Set([...filter.selectedOptions].map((option) => option.value));
@@ -2309,12 +2322,24 @@
           ? '<tr><th class="sgp-select-cell"><input id="selectAllSgpItems" type="checkbox" aria-label="Select all visible SGP Boost items"></th><th style="width:38px"></th><th style="width:50px">#</th><th>Event</th><th>SGP Prematch</th><th>Homepage Display</th><th>Status</th><th style="width:150px">Actions</th></tr>'
           : '<tr><th style="width:38px"></th><th style="width:50px">Sort</th><th>Name / Event</th><th>Type</th><th>Recommendation</th><th>Placement</th><th>Boost</th><th>Schedule</th><th>Status</th><th style="width:150px">Actions</th></tr>';
         const createParlayButton = document.getElementById("createParlayBtn");
-        createParlayButton.hidden = !["all", "parlay", "sgp"].includes(activeType);
+        createParlayButton.hidden = !["all", "parlay"].includes(activeType);
         createParlayButton.textContent = activeType === "sgp" ? "＋ Create SGP Boost" : activeType === "parlay" ? "＋ Create Parlay Boost" : "＋ Create Parlay Recommendation";
         renderParlayGroupFilterOptions();
         const filtered = getFilteredItems();
+        const pageCount = Math.max(1, Math.ceil(filtered.length / sgpPageSize));
+        if (isSgp) sgpPage = Math.min(Math.max(1, sgpPage), pageCount);
+        const displayed = isSgp ? getSgpPageItems(filtered) : filtered;
+        const pagination = document.getElementById("sgpPagination");
+        pagination.hidden = !isSgp;
+        if (isSgp) {
+          document.getElementById("sgpPageInfo").textContent = `Page ${sgpPage} of ${pageCount} · ${filtered.length} records`;
+          document.getElementById("sgpPreviousPage").disabled = sgpPage === 1;
+          document.getElementById("sgpNextPage").disabled = sgpPage === pageCount;
+          document.getElementById("sgpPageNumbers").innerHTML =
+            whitelistPageNumberButtons(sgpPage, pageCount, "data-sgp-page", "SGP Boost");
+        }
         const recommendationOrder = [...items].filter((item) => item.type === (activeType === "sgp" ? "sgp" : "parlay")).sort((a, b) => a.sort - b.sort);
-        document.getElementById("resultLabel").textContent = `Showing ${filtered.length} of ${recommendationOrder.length} records`;
+        document.getElementById("resultLabel").textContent = `Showing ${displayed.length} of ${recommendationOrder.length} records`;
         const body = document.getElementById("tableBody");
         if (!isSgp) {
           selectedSgpIds.clear();
@@ -2325,11 +2350,12 @@
           if (!isSgp || !visibleSgpIds.has(id)) selectedSgpIds.delete(id);
         });
         const selectedItems = filtered.filter((item) => selectedSgpIds.has(item.id));
+        const selectedOnPage = displayed.filter((item) => selectedSgpIds.has(item.id));
         const selectAll = document.getElementById("selectAllSgpItems");
         if (selectAll) {
-          selectAll.checked = filtered.length > 0 && selectedItems.length === filtered.length;
-          selectAll.indeterminate = selectedItems.length > 0 && selectedItems.length < filtered.length;
-          selectAll.disabled = filtered.length === 0;
+          selectAll.checked = displayed.length > 0 && selectedOnPage.length === displayed.length;
+          selectAll.indeterminate = selectedOnPage.length > 0 && selectedOnPage.length < displayed.length;
+          selectAll.disabled = displayed.length === 0;
         }
         const bulkControls = document.getElementById("sgpBulkControls");
         const bulkSwitch = document.getElementById("bulkHomepageDisplaySwitch");
@@ -2343,7 +2369,7 @@
           body.innerHTML = `<tr><td class="empty-row" colspan="${isSgp ? 8 : 10}">No Best Picks found. Adjust your filters or add an offer from the candidate pool.</td></tr>`;
           return;
         }
-        body.innerHTML = filtered.map((item) => {
+        body.innerHTML = displayed.map((item) => {
           if (item.type === "sgp") {
             const legCount = item.legs.length;
             const matchCount = new Set(item.legs.map((leg) => leg.eventId || leg.event || item.event)).size;
@@ -4276,7 +4302,7 @@
       document.getElementById("tableHead").addEventListener("change", (event) => {
         const selectAll = event.target.closest("#selectAllSgpItems");
         if (!selectAll) return;
-        getFilteredItems().forEach((item) => {
+        getSgpPageItems(getFilteredItems()).forEach((item) => {
           if (selectAll.checked) selectedSgpIds.add(item.id);
           else selectedSgpIds.delete(item.id);
         });
@@ -4284,6 +4310,20 @@
       });
       document.getElementById("clearSgpSelection").addEventListener("click", () => {
         selectedSgpIds.clear();
+        renderList();
+      });
+      document.getElementById("sgpPreviousPage").addEventListener("click", () => {
+        sgpPage = Math.max(1, sgpPage - 1);
+        renderList();
+      });
+      document.getElementById("sgpNextPage").addEventListener("click", () => {
+        sgpPage += 1;
+        renderList();
+      });
+      document.getElementById("sgpPageNumbers").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-sgp-page]");
+        if (!button) return;
+        sgpPage = Number(button.dataset.sgpPage);
         renderList();
       });
       document.getElementById("bulkHomepageDisplaySwitch").addEventListener("change", (event) => {
@@ -4415,6 +4455,7 @@
       document.getElementById("resetFilters").addEventListener("click", () => {
         if (activeType === "sgp") {
           sgpAppliedFilters = readSgpFilters();
+          sgpPage = 1;
           renderList();
           return;
         }
