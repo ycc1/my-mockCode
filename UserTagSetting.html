@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MEGWIN Admin - UserGroup Setting</title>
+  <style>
+    :root {
+      --blue: #2d7fd8;
+      --blue-dark: #256ec0;
+      --blue-soft: #eef6ff;
+      --border: #e4e9f1;
+      --text: #1d2939;
+      --muted: #8a97aa;
+      --canvas: #f3f6fc;
+      --header-height: 52px;
+      --sidebar-width: 260px;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--canvas);
+      font: 14px Arial, "Microsoft JhengHei", sans-serif;
+    }
+    button { font: inherit; cursor: pointer; }
+    .topbar {
+      position: fixed;
+      inset: 0 0 auto;
+      height: var(--header-height);
+      display: flex;
+      align-items: center;
+      color: white;
+      background: var(--blue);
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: var(--sidebar-width);
+      flex: 0 0 var(--sidebar-width);
+      padding: 0 14px;
+      transition: width .2s, flex-basis .2s;
+    }
+    .menu-toggle {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 4px;
+      color: white;
+      background: transparent;
+      font-size: 19px;
+    }
+    .menu-toggle:hover { background: #ffffff20; }
+    .logo { font-size: 23px; font-weight: 900; font-style: italic; letter-spacing: -1px; }
+    .logo span { color: #ff6a7c; }
+    .tabs { display: flex; align-self: stretch; min-width: 0; overflow-x: auto; }
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: none;
+      padding: 0 14px;
+      border: 0;
+      color: white;
+      background: transparent;
+      white-space: nowrap;
+    }
+    .tab.active { background: var(--blue-dark); }
+    .tab-close { opacity: .8; }
+    .top-spacer { flex: 1; }
+    .top-info { display: flex; align-items: center; gap: 10px; padding: 0 14px; white-space: nowrap; font-size: 12px; }
+    .avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #1d5ca7; }
+    .sidebar {
+      position: fixed;
+      top: var(--header-height);
+      bottom: 0;
+      left: 0;
+      width: var(--sidebar-width);
+      overflow-y: auto;
+      border-right: 1px solid var(--border);
+      background: #fff;
+      transition: width .2s;
+      z-index: 15;
+    }
+    .menu-section { border-bottom: 1px solid #eef0f4; }
+    .menu-heading, .menu-child {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      border: 0;
+      color: inherit;
+      background: #fff;
+      text-align: left;
+    }
+    .menu-heading { min-height: 48px; gap: 10px; padding: 0 16px 0 13px; font-weight: 500; }
+    .menu-heading:hover, .menu-child:hover { background: #f7fbff; }
+    .menu-section.open > .menu-heading { color: var(--blue); }
+    .menu-icon { flex: 0 0 22px; color: var(--blue); font-size: 20px; text-align: center; }
+    .menu-label, .child-label { flex: 1; }
+    .chevron { color: #7b8491; transition: transform .2s; }
+    [aria-expanded="true"] > .chevron { transform: rotate(180deg); }
+    .submenu { padding: 4px 0 8px; }
+    .menu-child { min-height: 40px; gap: 10px; padding: 8px 16px 8px 39px; line-height: 1.35; }
+    .menu-child.active { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+    .dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: #c4c9d0; }
+    .menu-child.active .dot { background: var(--blue); }
+    .nested .menu-child { padding-left: 60px; }
+    .workspace {
+      min-height: 100vh;
+      margin-left: var(--sidebar-width);
+      padding: calc(var(--header-height) + 22px) 20px 30px;
+      transition: margin-left .2s;
+    }
+    .page-title { margin: 0 0 20px; color: #1d2939; font-size: 21px; font-weight: 600; }
+    .card { min-height: 170px; padding: 22px; border: 1px solid var(--border); border-radius: 7px; background: #fff; box-shadow: 0 2px 6px #10182808; }
+    .card h2 { margin: 0; font-size: 16px; font-weight: 600; }
+    .card p { margin: 9px 0 0; color: var(--muted); line-height: 1.5; }
+    .empty { margin-top: 40px; color: #a4adba; text-align: center; }
+    .panel { margin-bottom: 16px; padding: 18px; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+    .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 7px; min-width: 150px; flex: 1 1 150px; }
+    .field label { color: #566578; font-size: 13px; }
+    input, select { width: 100%; height: 36px; padding: 0 10px; border: 1px solid #dce2eb; border-radius: 4px; background: #fff; color: #344054; font: inherit; }
+    input:focus, select:focus { outline: 1px solid var(--blue); border-color: var(--blue); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+    .btn { min-height: 34px; padding: 0 14px; border: 1px solid #d9e0e9; border-radius: 4px; background: #fff; color: #526174; }
+    .btn:hover { border-color: var(--blue); color: var(--blue); }
+    .btn.primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .panel-head h2 { margin: 0; font-size: 16px; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 12px; border-bottom: 1px solid #edf0f4; white-space: nowrap; }
+    th { background: #f7f9fc; color: #5d6c7f; font-size: 13px; font-weight: 600; }
+    td { color: #344054; font-size: 13px; }
+    .table-empty { padding: 38px; color: #a4adba; text-align: center; }
+    .link-button { padding: 0; border: 0; background: none; color: var(--blue); }
+    .link-button + .link-button { margin-left: 12px; }
+    .danger { color: #e65d64; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; background: #eaf8f0; color: #32a06a; }
+    .badge.off { background: #f1f3f6; color: #8895a4; }
+    .note { margin: 12px 0 0; color: #8a97aa; font-size: 12px; }
+    .summary { color: #637286; font-size: 13px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    .tag-row .btn { min-height: 28px; padding: 0 9px; font-size: 12px; }
+    .tag-row .selected { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+    dialog { width: min(440px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 7px; color: var(--text); box-shadow: 0 12px 40px #10182840; }
+    dialog::backdrop { background: #10182880; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+    .dialog-head h2 { margin: 0; font-size: 17px; }
+    .dialog-close { border: 0; background: transparent; color: #8a97aa; font-size: 22px; }
+    .dialog-body { display: grid; gap: 18px; padding: 20px; }
+    .dialog-footer { display: flex; justify-content: end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border); }
+    .overlay { display: none; }
+    body.collapsed .brand, body.collapsed .sidebar { width: 56px; }
+    body.collapsed .brand { flex-basis: 56px; }
+    body.collapsed .logo, body.collapsed .menu-label, body.collapsed .menu-heading .chevron, body.collapsed .submenu { display: none; }
+    body.collapsed .menu-heading { justify-content: center; padding: 0; }
+    body.collapsed .workspace { margin-left: 56px; }
+    @media (max-width: 760px) {
+      .brand { width: auto; flex-basis: auto; }
+      .top-info .clock, .top-info .username { display: none; }
+      .sidebar { transform: translateX(-100%); transition: transform .2s; }
+      .workspace, body.collapsed .workspace { margin-left: 0; }
+      body.mobile-open .sidebar { transform: translateX(0); }
+      body.mobile-open .overlay { display: block; position: fixed; inset: var(--header-height) 0 0; background: #10182866; z-index: 14; }
+      body.collapsed .brand { width: auto; flex-basis: auto; }
+      body.collapsed .logo { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle menu">☰</button>
+      <div class="logo">MEG<span>W</span>IN</div>
+    </div>
+    <div class="tabs" aria-label="Open pages">
+      <button class="tab" type="button" data-page="Home">Home <span class="tab-close">×</span></button>
+      <button class="tab active" id="currentTab" type="button"><span>User Tag Setting</span><span class="tab-close">×</span></button>
+    </div>
+    <div class="top-spacer"></div>
+    <div class="top-info"><span>MXN</span><span class="clock" id="clock"></span><span class="username">Admin</span><span class="avatar" aria-hidden="true">●</span></div>
+  </header>
+  <aside class="sidebar" id="sidebar" aria-label="Function menu"><nav id="menu"></nav></aside>
+  <div class="overlay" id="overlay"></div>
+  <main class="workspace">
+    <h1 class="page-title" id="pageTitle">UserGroup Setting</h1>
+    <div id="pageContent"></div>
+  </main>
+  <dialog id="groupDialog" aria-labelledby="dialogTitle">
+    <form id="groupForm">
+      <div class="dialog-head"><h2 id="dialogTitle">Add UserGroup</h2><button class="dialog-close" type="button" data-action="close-dialog" aria-label="Close">×</button></div>
+      <div class="dialog-body">
+        <div class="field"><label for="groupName">GroupName <span class="danger">*</span></label><input id="groupName" name="groupName" required maxlength="100" placeholder="Please enter"></div>
+        <div class="field"><label for="groupStatus">Status</label><select id="groupStatus" name="status"><option>Enabled</option><option>Disabled</option></select></div>
+      </div>
+      <div class="dialog-footer"><button class="btn" type="button" data-action="close-dialog">Cancel</button><button class="btn primary" type="submit">Save</button></div>
+    </form>
+  </dialog>
+  <script>
+    const menuData = [
+      { title: "User Management", icon: "◎", children: ["User List", "BlackList", "S-E Review", "User Delete"] },
+      { title: "Record Query", icon: "▦", children: ["Sports Tickets", "Casino Tickets"] },
+      { title: "Fund Management", icon: "▣", children: ["Withdrawals", "Deposits", "Sub Deposit", "Balance History", "Fund Adjustment", "Payment Channel Management"] },
+      { title: "Message Management", icon: "▱", children: ["Email Send List", "Email Suppression List", "Message"] },
+      { title: "Reporting", icon: "▤", children: ["Reporting Generator", "Reporting Summary", "Promo Report", "Event Report", "Promo Cost Report", "Liability Report", "Jackpot Report", "VIP Report"] },
+      { title: "Promotion", icon: "✾", children: ["Promo-Mgt", "Daily Loss Cashback", "Odds Boost"] },
+      { title: "Leaderboard", icon: "♙", children: ["Casino Weekly", "Casino Monthly", "Sports Weekly", "Sports Monthly"] },
+      { title: "World Cup", icon: "◉", children: [] },
+      { title: "Casino Management", icon: "▣", children: ["HomePage", "Merchant", "Lobby", "Tags", "GameList"] },
+      { title: "Content", icon: "▤", children: [
+        "Sport HomePage",
+        { title: "Sport Config", children: ["Parlay group", "Parlay Boost WhiteList", "Parlay Boost Odds"] },
+        { title: "Casino HomePage", children: ["Homepage Configuration", "Broadcast Receiver", "Casino Main Menu", "Float Menu"] }
+      ] },
+      { title: "System Management", icon: "☷", children: ["PWA Promotion Controls", "Login Record", "Roles", "Account", "Menu Management", "Validator and KYC Setting", "UserGroup Setting", { title: "KYC", children: [] }] },
+      { title: "Finance Management", icon: "▣", children: ["Merchant", "PayCode"] },
+      { title: "Anti-Fraud Management", icon: "◇", children: [] }
+    ];
+    const menu = document.getElementById("menu");
+    const pageTitle = document.getElementById("pageTitle");
+    const pageContent = document.getElementById("pageContent");
+    const currentTab = document.getElementById("currentTab");
+    const groupDialog = document.getElementById("groupDialog");
+    const groupForm = document.getElementById("groupForm");
+    const groups = [
+      "Bonus Abuser", "Financial Fraud", "Match-Fixing", "Arbitrage", "Sharp", "Info Latency",
+      "Suspicious", "New/Regular", "Good", "Very Good", "Excellent", "Test",
+      "Loyal Players", "Weekend Players"
+    ].map((name, index) => ({ id: index + 1, name, status: "Enabled" }));
+    const users = [
+      { user: "demo01@example.com", kyc: "Alex Sample", status: "Enabled", groupId: 8, vip: "VIP 1", affiliate: "-", balance: 1200, regTime: "2026-10-12 10:30:00", ip: "192.0.2.10", device: "Android", deposit: 2000, withdrawal: 300, stake: 1500, payout: 1100, sport: "Sport", client: "Active Users" },
+      { user: "demo02@example.com", kyc: "Taylor Sample", status: "Enabled", groupId: 9, vip: "VIP 2", affiliate: "-", balance: 650, regTime: "2026-11-02 14:15:00", ip: "192.0.2.20", device: "iOS", deposit: 900, withdrawal: 100, stake: 600, payout: 400, sport: "Casino", client: "Active Users" },
+      { user: "demo03@example.com", kyc: "Jordan Sample", status: "Enabled", groupId: 8, vip: "VIP 0", affiliate: "-", balance: 80, regTime: "2026-12-01 09:00:00", ip: "192.0.2.30", device: "Web", deposit: 100, withdrawal: 0, stake: 50, payout: 30, sport: "Sport", client: "Active Users" }
+    ];
+    let groupSearch = "";
+    let nextGroupId = groups.length + 1;
+    let editingGroupId = null;
+    let groupViewId = null;
+    let userFilter = {};
+    let activeClassification = "";
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    }
+    function groupName(id) {
+      return groups.find((group) => group.id === id)?.name || "—";
+    }
+    function option(value, selected) {
+      return `<option${value === selected ? " selected" : ""}>${escapeHtml(value)}</option>`;
+    }
+    function renderGroups() {
+      const visible = groups.filter((group) => group.name.toLowerCase().includes(groupSearch.toLowerCase()));
+      pageContent.innerHTML = `
+        <form class="panel" id="groupSearchForm">
+          <div class="filters"><div class="field" style="max-width:260px"><label for="groupSearch">Group Name</label><input id="groupSearch" name="groupSearch" placeholder="Please enter" value="${escapeHtml(groupSearch)}"></div></div>
+          <div class="actions"><button class="btn primary" type="submit">Search</button><button class="btn" type="button" data-action="reset-groups">Reset</button></div>
+        </form>
+        <section class="panel">
+          <div class="panel-head"><h2>UserGroup Setting</h2><button class="btn primary" type="button" data-action="add-group">+ Add</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Id</th><th>Group Name</th><th>Status</th><th>Action</th></tr></thead><tbody>
+            ${visible.map((group) => `<tr><td>${group.id}</td><td>${escapeHtml(group.name)}</td><td><span class="badge${group.status === "Disabled" ? " off" : ""}">${escapeHtml(group.status)}</span></td><td><button class="link-button" type="button" data-action="edit-group" data-id="${group.id}">Edit</button><button class="link-button" type="button" data-action="view-users" data-id="${group.id}">ViewUser</button><button class="link-button danger" type="button" data-action="delete-group" data-id="${group.id}">Del</button></td></tr>`).join("") || '<tr><td class="table-empty" colspan="4">No data available</td></tr>'}
+          </tbody></table></div>
+          <p class="note">Mock data only. Changes last until the page is refreshed.</p>
+        </section>`;
+    }
+    function filteredUsers() {
+      return users.filter((user) => {
+        const from = userFilter.from ? userFilter.from.replace("T", " ") : "";
+        const to = userFilter.to ? userFilter.to.replace("T", " ") : "";
+        return (groupViewId === null || user.groupId === groupViewId)
+          && (!activeClassification || String(user.groupId) === activeClassification)
+          && (!userFilter.classification || String(user.groupId) === userFilter.classification)
+          && (!userFilter.email || user.user.toLowerCase().includes(userFilter.email.toLowerCase()))
+          && (!userFilter.ip || user.ip.includes(userFilter.ip))
+          && (!userFilter.status || user.status === userFilter.status)
+          && (!userFilter.sport || user.sport === userFilter.sport)
+          && (!userFilter.client || user.client === userFilter.client)
+          && (!from || user.betTime >= from)
+          && (!to || user.betTime <= to);
+      });
+    }
+    const demoBetTime = new Date();
+    const pad = (number) => String(number).padStart(2, "0");
+    const today = `${demoBetTime.getFullYear()}-${pad(demoBetTime.getMonth() + 1)}-${pad(demoBetTime.getDate())}`;
+    users.forEach((user) => { user.betTime = `${today} 12:00:00`; });
+    function renderUsers() {
+      const rows = filteredUsers();
+      const money = (value) => Number(value).toFixed(2);
+      pageContent.innerHTML = `
+        <form class="panel" id="userSearchForm">
+          <div class="filters">
+            <div class="field"><label for="from">Bet Time From</label><input type="datetime-local" id="from" name="from" value="${escapeHtml(userFilter.from || "")}"></div>
+            <div class="field"><label for="to">Bet Time To</label><input type="datetime-local" id="to" name="to" value="${escapeHtml(userFilter.to || "")}"></div>
+            <div class="field"><label for="sport">Sports/Casino</label><select id="sport" name="sport"><option value="">All</option>${["Sport", "Casino"].map((item) => option(item, userFilter.sport)).join("")}</select></div>
+            <div class="field"><label for="client">Client</label><select id="client" name="client"><option value="">All</option>${option("Active Users", userFilter.client)}</select></div>
+            <div class="field"><label for="classification">User Group</label><select id="classification" name="classification"><option value="">All</option>${groups.map((group) => `<option value="${group.id}"${String(group.id) === userFilter.classification ? " selected" : ""}>${escapeHtml(group.name)}</option>`).join("")}</select></div>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" placeholder="Email" value="${escapeHtml(userFilter.email || "")}"></div>
+            <div class="field"><label for="ip">Register IP</label><input id="ip" name="ip" placeholder="Register IP" value="${escapeHtml(userFilter.ip || "")}"></div>
+            <div class="field"><label for="status">Status</label><select id="status" name="status"><option value="">All</option>${["Enabled", "Disabled"].map((item) => option(item, userFilter.status)).join("")}</select></div>
+          </div>
+          <div class="actions"><select aria-label="Time type" style="width:125px"><option>Bet Time</option></select><button class="btn primary" type="submit">Search</button><button class="btn" type="button" data-action="reset-users">Reset</button><button class="btn" type="button" data-action="download-users">Download</button><button class="btn" type="button" data-action="total-users">Total</button><span class="summary" id="userTotals">Total User: ${rows.length}　 Total Balance: ${money(rows.reduce((sum, user) => sum + user.balance, 0))}</span></div>
+          ${groupViewId !== null ? `<div class="actions"><span class="summary">UserGroup: <strong>${escapeHtml(groupName(groupViewId))}</strong></span><button class="link-button" type="button" data-action="clear-group-view">Clear</button></div>` : ""}
+          <div class="tag-row">${groups.map((group) => `<button class="btn${String(group.id) === activeClassification ? " selected" : ""}" type="button" data-action="classification" data-value="${group.id}">${escapeHtml(group.name)}</button>`).join("")}</div>
+        </form>
+        <section class="panel">
+          <div class="panel-head"><h2>User List</h2><span class="summary">Demo data</span></div>
+          <div class="table-wrap"><table><thead><tr><th>User</th><th>KYC Name</th><th>Status</th><th>User Group</th><th>UserGroup</th><th>VIP</th><th>Affiliate</th><th>Balance</th><th>Reg Time</th><th>Register IP<br>Register Device</th><th>Dep Amount</th><th>Wtd Amount</th><th>Stake</th><th>Payout</th><th>Customer Profit</th><th>RTP</th></tr></thead><tbody>
+            ${rows.map((user) => `<tr><td>${escapeHtml(user.user)}</td><td>${escapeHtml(user.kyc)}</td><td>${escapeHtml(user.status)}</td><td>${escapeHtml(groupName(user.groupId))}</td><td>${escapeHtml(groupName(user.groupId))}</td><td>${escapeHtml(user.vip)}</td><td>${escapeHtml(user.affiliate)}</td><td>${money(user.balance)}</td><td>${escapeHtml(user.regTime)}</td><td>${escapeHtml(user.ip)}<br>${escapeHtml(user.device)}</td><td>${money(user.deposit)}</td><td>${money(user.withdrawal)}</td><td>${money(user.stake)}</td><td>${money(user.payout)}</td><td>${money(user.payout - user.stake)}</td><td>${user.stake ? (user.payout / user.stake * 100).toFixed(2) : "0.00"}%</td></tr>`).join("") || '<tr><td class="table-empty" colspan="16">No data available</td></tr>'}
+          </tbody></table></div>
+          <p class="note">Mock data only. These users are examples, not real members.</p>
+        </section>`;
+    }
+
+    function renderChildren(children, nested = false) {
+      return `<div class="${nested ? "nested" : "submenu"}" hidden>${children.map((child) => {
+        const item = typeof child === "string" ? { title: child } : child;
+        const hasChildren = Array.isArray(item.children) && item.children.length > 0;
+        return `<button type="button" class="menu-child" ${hasChildren ? 'aria-expanded="false"' : `data-page="${item.title}"`}><span class="dot"></span><span class="child-label">${item.title}</span>${hasChildren ? '<span class="chevron">⌄</span>' : ""}</button>${hasChildren ? renderChildren(item.children, true) : ""}`;
+      }).join("")}</div>`;
+    }
+    menu.innerHTML = menuData.map((item) => `<section class="menu-section"><button class="menu-heading" type="button" aria-expanded="false"><span class="menu-icon" aria-hidden="true">${item.icon}</span><span class="menu-label">${item.title}</span><span class="chevron">⌄</span></button>${renderChildren(item.children)}</section>`).join("");
+
+    function showPage(name) {
+      pageTitle.textContent = name;
+      currentTab.firstElementChild.textContent = name;
+      if (name === "UserGroup Setting") renderGroups();
+      else if (name === "User List") renderUsers();
+      else pageContent.innerHTML = `<section class="card"><h2>${escapeHtml(name)}</h2><p>Mock page</p><div class="empty">No data</div></section>`;
+      menu.querySelectorAll(".menu-child.active").forEach((item) => item.classList.remove("active"));
+      const selected = [...menu.querySelectorAll("[data-page]")].find((item) => item.dataset.page === name);
+      if (selected) selected.classList.add("active");
+      document.body.classList.remove("mobile-open");
+    }
+    pageContent.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (event.target.id === "groupSearchForm") {
+        groupSearch = new FormData(event.target).get("groupSearch").trim();
+        renderGroups();
+      } else if (event.target.id === "userSearchForm") {
+        userFilter = Object.fromEntries(new FormData(event.target).entries());
+        renderUsers();
+      }
+    });
+    pageContent.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      const action = button.dataset.action;
+      const id = Number(button.dataset.id);
+      if (action === "reset-groups") { groupSearch = ""; renderGroups(); }
+      if (action === "add-group" || action === "edit-group") {
+        const group = groups.find((item) => item.id === id);
+        editingGroupId = group ? group.id : null;
+        groupForm.reset();
+        groupForm.elements.groupName.setCustomValidity("");
+        document.getElementById("dialogTitle").textContent = group ? "Edit UserGroup" : "Add UserGroup";
+        groupForm.elements.groupName.value = group ? group.name : "";
+        groupForm.elements.status.value = group ? group.status : "Enabled";
+        groupDialog.showModal();
+      }
+      if (action === "delete-group") {
+        const index = groups.findIndex((group) => group.id === id);
+        if (index !== -1 && window.confirm(`Delete "${groups[index].name}" from this mock?`)) {
+          groups.splice(index, 1);
+          users.forEach((user) => { if (user.groupId === id) user.groupId = null; });
+          if (groupViewId === id) groupViewId = null;
+          if (activeClassification === String(id)) activeClassification = "";
+          if (userFilter.classification === String(id)) userFilter.classification = "";
+          renderGroups();
+        }
+      }
+      if (action === "view-users") { groupViewId = id; userFilter = {}; activeClassification = ""; showPage("User List"); }
+      if (action === "clear-group-view") { groupViewId = null; renderUsers(); }
+      if (action === "reset-users") { groupViewId = null; userFilter = {}; activeClassification = ""; renderUsers(); }
+      if (action === "classification") { activeClassification = activeClassification === button.dataset.value ? "" : button.dataset.value; renderUsers(); }
+      if (action === "total-users") { const total = document.getElementById("userTotals"); total.hidden = !total.hidden; }
+      if (action === "download-users") {
+        const rows = [["User", "KYC Name", "Status", "User Group", "UserGroup", "VIP", "Affiliate", "Balance", "Reg Time", "Register IP", "Register Device", "Dep Amount", "Wtd Amount", "Stake", "Payout", "Customer Profit", "RTP"], ...filteredUsers().map((user) => [user.user, user.kyc, user.status, groupName(user.groupId), groupName(user.groupId), user.vip, user.affiliate, user.balance.toFixed(2), user.regTime, user.ip, user.device, user.deposit.toFixed(2), user.withdrawal.toFixed(2), user.stake.toFixed(2), user.payout.toFixed(2), (user.payout - user.stake).toFixed(2), `${user.stake ? (user.payout / user.stake * 100).toFixed(2) : "0.00"}%`])];
+        const csv = rows.map((row) => row.map((cell) => {
+          const value = String(cell).replace(/^[\t\r\n ]*[=+\-@]/, (prefix) => "'" + prefix);
+          return `"${value.replace(/"/g, '""')}"`;
+        }).join(",")).join("\r\n");
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a"); link.href = url; link.download = "demo-users.csv"; link.click(); URL.revokeObjectURL(url);
+      }
+    });
+    groupDialog.addEventListener("click", (event) => { if (event.target.closest('[data-action="close-dialog"]')) groupDialog.close(); });
+    groupForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = groupForm.elements.groupName.value.trim();
+      if (!name) { groupForm.elements.groupName.setCustomValidity("Please enter a group name."); groupForm.elements.groupName.reportValidity(); return; }
+      const group = groups.find((item) => item.id === editingGroupId);
+      if (group) { group.name = name; group.status = groupForm.elements.status.value; }
+      else groups.push({ id: nextGroupId++, name, status: groupForm.elements.status.value });
+      groupDialog.close();
+      renderGroups();
+    });
+    groupForm.elements.groupName.addEventListener("input", () => groupForm.elements.groupName.setCustomValidity(""));
+    menu.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.page) {
+        showPage(button.dataset.page);
+        return;
+      }
+      const submenu = button.nextElementSibling;
+      if (!submenu) return;
+      const expanded = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded", String(!expanded));
+      submenu.hidden = expanded;
+      if (button.classList.contains("menu-heading")) button.parentElement.classList.toggle("open", !expanded);
+      if (document.body.classList.contains("collapsed")) document.body.classList.remove("collapsed");
+    });
+    document.querySelectorAll(".tabs [data-page]").forEach((tab) => tab.addEventListener("click", () => showPage(tab.dataset.page)));
+    document.getElementById("menuToggle").addEventListener("click", () => {
+      if (window.matchMedia("(max-width: 760px)").matches) {
+        document.body.classList.remove("collapsed");
+        document.body.classList.toggle("mobile-open");
+      } else {
+        document.body.classList.toggle("collapsed");
+      }
+    });
+    document.getElementById("overlay").addEventListener("click", () => document.body.classList.remove("mobile-open"));
+    function updateClock() {
+      document.getElementById("clock").textContent = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date()) + " (+08:00)";
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+    const systemHeading = [...menu.querySelectorAll(".menu-heading")].find((item) => item.textContent.includes("System Management"));
+    systemHeading.click();
+    showPage("UserGroup Setting");
+  </script>
+</body>
+</html>

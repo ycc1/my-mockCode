@@ -310,6 +310,10 @@
       .filter-field.parlay-group { min-width: 240px; }
       #parlayGroupFilterField[hidden] { display: none; }
       .filter-field.search { flex: 1; min-width: 200px; }
+      .filters.sgp-filters #placementFilterField { order: 1; }
+      .filters.sgp-filters #statusFilterField { order: 2; }
+      .filters.sgp-filters .filter-field.search { order: 3; }
+      .filters.sgp-filters #resetFilters { order: 4; border-color: var(--blue); background: var(--blue); }
       .filter-field label, .field label {
         color: #344054;
         font-size: 12px;
@@ -847,12 +851,24 @@
         </div>
 
         <section class="card">
-          <div class="filters">
+          <div class="filters" id="bestPicksFilters">
+            <div class="filter-field" id="sgpSportFilterField" hidden>
+              <label for="sgpSportFilter">Sport</label>
+              <select class="select" id="sgpSportFilter"><option value="">All sports</option></select>
+            </div>
+            <div class="filter-field" id="sgpLeagueFilterField" hidden>
+              <label for="sgpLeagueFilter">League</label>
+              <select class="select" id="sgpLeagueFilter" disabled><option value="">All leagues</option></select>
+            </div>
+            <div class="filter-field" id="sgpEventFilterField" hidden>
+              <label for="sgpEventFilter">Event</label>
+              <select class="select" id="sgpEventFilter" disabled><option value="">All events</option></select>
+            </div>
             <div class="filter-field search">
-              <label for="searchInput">Search</label>
+              <label for="searchInput" id="searchLabel">Search</label>
               <div class="search-wrap"><input class="input" id="searchInput" placeholder="Search name, event or recommendation..." /></div>
             </div>
-            <div class="filter-field">
+            <div class="filter-field" id="statusFilterField">
               <label for="statusFilter">Status</label>
               <select class="select" id="statusFilter">
                 <option value="all">All statuses</option>
@@ -860,7 +876,7 @@
                 <option value="paused">Paused</option>
               </select>
             </div>
-            <div class="filter-field">
+            <div class="filter-field" id="placementFilterField">
               <label for="placementFilter">Placement</label>
               <select class="select" id="placementFilter">
                 <option value="all">All placements</option>
@@ -1341,7 +1357,7 @@
           end: "2026-11-30T23:59", enabled: true, note: "",
         },
         {
-          id: "bp-103", sort: 3, type: "sgp", name: "Madrid Derby · Same Game Parlay",
+          id: "bp-103", sort: 3, type: "sgp", sport: "Soccer", name: "Madrid Derby · Same Game Parlay",
           event: "Real Madrid vs Atlético Madrid", groupTitle: "La Liga",
           cardTitle: "Double Chance", subtitle: "Same Game Parlay",
           boost: "20", oldOdds: "6.50", newOdds: "7.80",
@@ -1434,7 +1450,7 @@
           end: "2099-12-31T23:59", enabled: true, note: "Eight selections across prematch events; shares two event legs with other groups.",
         },
         {
-          id: "bp-111", sort: 4, type: "sgp", name: "North London · Matchday Builder",
+          id: "bp-111", sort: 4, type: "sgp", sport: "Soccer", name: "North London · Matchday Builder",
           event: "Arsenal vs Tottenham", groupTitle: "Premier League",
           cardTitle: "Full Time Result", subtitle: "Same Game Parlay",
           boost: "20", oldOdds: "5.20", newOdds: "6.24",
@@ -1443,7 +1459,7 @@
           end: "2099-12-31T23:59", enabled: true, note: "Three selections from one event.",
         },
         {
-          id: "bp-112", sort: 5, type: "sgp", name: "Anfield · Goals & Corners",
+          id: "bp-112", sort: 5, type: "sgp", sport: "Soccer", name: "Anfield · Goals & Corners",
           event: "Liverpool vs Chelsea", groupTitle: "Premier League",
           cardTitle: "Double Chance", subtitle: "Same Game Parlay",
           boost: "18", oldOdds: "7.40", newOdds: "8.73",
@@ -1452,7 +1468,7 @@
           end: "2099-12-31T23:59", enabled: true, note: "Four selections from one event.",
         },
         {
-          id: "bp-113", sort: 6, type: "sgp", name: "Brighton · First-Half Builder",
+          id: "bp-113", sort: 6, type: "sgp", sport: "Soccer", name: "Brighton · First-Half Builder",
           event: "Brighton vs Ipswich Town", groupTitle: "Premier League",
           cardTitle: "Full Time Result", subtitle: "Same Game Parlay",
           boost: "15", oldOdds: "4.80", newOdds: "5.37",
@@ -1461,7 +1477,7 @@
           end: "2099-12-31T23:59", enabled: true, note: "Three selections from one event.",
         },
         {
-          id: "bp-114", sort: 7, type: "sgp", name: "El Clásico · Match Builder",
+          id: "bp-114", sort: 7, type: "sgp", sport: "Soccer", name: "El Clásico · Match Builder",
           event: "Real Madrid vs Barcelona", groupTitle: "La Liga",
           cardTitle: "Double Chance", subtitle: "Same Game Parlay",
           boost: "20", oldOdds: "6.10", newOdds: "7.32",
@@ -1729,6 +1745,7 @@
       }
       normalizeParlayPlacements(items);
       let activeType = "all";
+      let sgpAppliedFilters = { query: "", status: "all", placement: "all", sport: "", league: "", event: "" };
       const selectedSgpIds = new Set();
       const expandedSgpIds = new Set();
       let modalItem = null;
@@ -2169,18 +2186,60 @@
         if (item.superBuilder) return `Factor ${item.boostFactor ?? 1}`;
         return item.type === "super" ? `${item.boost || "0"}% boost` : `${item.boost || "0"}% boost`;
       }
+      function sgpEventInfo(item) {
+        const leg = item.legs?.[0] || {};
+        const candidate = prematchPool.find((entry) => leg.candidateId && entry.id === leg.candidateId)
+          || prematchPool.find((entry) => leg.eventId && entry.eventId === leg.eventId)
+          || prematchPool.find((entry) => entry.event === (item.event || leg.event)
+            && (!item.league && !item.groupTitle || entry.league === (item.league || item.groupTitle)));
+        const sample = initialItems.find((entry) => entry.type === "sgp" && entry.event === (item.event || leg.event)
+          && (!item.league && !item.groupTitle || entry.groupTitle === (item.league || item.groupTitle)));
+        return {
+          sport: item.sport || leg.sport || candidate?.sport || sample?.sport || "",
+          league: item.league || leg.league || candidate?.league || item.groupTitle || sample?.groupTitle || "",
+          event: item.event || leg.event || candidate?.event || "",
+        };
+      }
+      function renderSgpFilters() {
+        const sport = document.getElementById("sgpSportFilter");
+        const league = document.getElementById("sgpLeagueFilter");
+        const event = document.getElementById("sgpEventFilter");
+        const events = items.filter((item) => item.type === "sgp").map(sgpEventInfo);
+        function setOptions(select, label, values) {
+          const previous = select.value;
+          const unique = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+          select.innerHTML = `<option value="">${label}</option>` + unique.map((value) => `<option value="${esc(value)}">${esc(value)}</option>`).join("");
+          select.value = unique.includes(previous) ? previous : "";
+        }
+        setOptions(sport, "All sports", events.map((item) => item.sport));
+        setOptions(league, "All leagues", events.filter((item) => sport.value && item.sport === sport.value).map((item) => item.league));
+        setOptions(event, "All events", events.filter((item) => sport.value && league.value && item.sport === sport.value && item.league === league.value).map((item) => item.event));
+        league.disabled = !sport.value;
+        event.disabled = !league.value;
+      }
+      function readSgpFilters() {
+        return {
+          query: document.getElementById("searchInput").value.trim().toLowerCase(),
+          status: document.getElementById("statusFilter").value,
+          placement: document.getElementById("placementFilter").value,
+          sport: document.getElementById("sgpSportFilter").value,
+          league: document.getElementById("sgpLeagueFilter").value,
+          event: document.getElementById("sgpEventFilter").value,
+        };
+      }
       function getFilteredItems() {
-        const query = document.getElementById("searchInput").value.trim().toLowerCase();
-        const status = document.getElementById("statusFilter").value;
-        const placement = document.getElementById("placementFilter").value;
+        const { query, status, placement, sport, league, event } = activeType === "sgp" ? sgpAppliedFilters : readSgpFilters();
         const selectedParlayGroups = [...document.getElementById("parlayGroupFilter").selectedOptions].map((option) => option.value);
         return [...items].sort((a, b) => a.sort - b.sort).filter((item) => {
           const matchesType = item.type === (activeType === "sgp" ? "sgp" : "parlay");
           const matchesStatus = status === "all" || (status === "enabled" ? item.enabled : !item.enabled);
           const matchesPlacement = placement === "all" || item.placements.includes(placement);
           const matchesParlayGroup = activeType === "sgp" || !selectedParlayGroups.length || selectedParlayGroups.includes(item.groupTitle || "");
-          const haystack = `${item.name} ${item.event} ${item.cardTitle} ${item.type === "sgp" ? "" : item.groupTitle || ""}`.toLowerCase();
-          return matchesType && matchesStatus && matchesPlacement && matchesParlayGroup && (!query || haystack.includes(query));
+          const info = activeType === "sgp" ? sgpEventInfo(item) : null;
+          const matchesHierarchy = !info || ((!sport || info.sport === sport) && (!league || info.league === league) && (!event || info.event === event));
+          const searchableLegs = item.type === "sgp" ? (item.legs || []).flatMap((leg) => [leg.event, leg.market, leg.selection, leg.outcome]) : [];
+          const haystack = [item.name, item.event, item.cardTitle, item.type === "sgp" ? "" : item.groupTitle, ...searchableLegs].filter(Boolean).join(" ").toLowerCase();
+          return matchesType && matchesStatus && matchesPlacement && matchesParlayGroup && matchesHierarchy && (!query || haystack.includes(query));
         });
       }
       function renderParlayGroupFilterOptions() {
@@ -2235,7 +2294,13 @@
         const isSgp = activeType === "sgp";
         const table = document.getElementById("bestPickItemsTable");
         table.classList.toggle("legacy-table", isSgp);
+        document.getElementById("bestPicksFilters").classList.toggle("sgp-filters", isSgp);
         document.getElementById("parlayGroupFilterField").hidden = isSgp;
+        ["sgpSportFilterField", "sgpLeagueFilterField", "sgpEventFilterField"].forEach((id) => { document.getElementById(id).hidden = !isSgp; });
+        document.getElementById("searchLabel").textContent = isSgp ? "Name" : "Search";
+        document.getElementById("searchInput").placeholder = isSgp ? "Search event, market or outcome..." : "Search name, event or recommendation...";
+        document.getElementById("resetFilters").textContent = isSgp ? "Search" : "Reset";
+        if (isSgp) renderSgpFilters();
         document.getElementById("bestPicksListTitle").textContent = isSgp ? "Best Picks-SGP Boost" : activeType === "parlay" ? "Best Picks - Parlay Boost" : "Best Picks";
         document.getElementById("bestPicksListSubtitle").textContent = isSgp
           ? "Manage Same Game Parlay Boost recommendations."
@@ -3366,6 +3431,7 @@
       function openParlayEditor(item = null) {
         editingParlayId = item ? item.id : null;
         editingParlayType = item?.type || (activeType === "sgp" ? "sgp" : "parlay");
+        const savedSgpEvent = item?.type === "sgp" ? sgpEventInfo(item) : null;
         sgpBoostFactor = item?.boostFactor ?? 1;
         sgpPrices = item?.type === "sgp"
           ? Object.fromEntries(item.legs.map((leg, index) => [leg.candidateId || `saved-${item.id}-${index}`, leg.newOdds]))
@@ -3377,7 +3443,8 @@
             id: leg.candidateId || `saved-${item.id}-${index}`,
             eventId: leg.eventId || `saved-event-${item.id}-${leg.event || item.event || index}`,
             event: leg.event || item.event || "Saved event",
-            league: item.groupTitle || "Saved group",
+            sport: leg.sport || savedSgpEvent?.sport || "",
+            league: leg.league || savedSgpEvent?.league || item.groupTitle || "",
             market: leg.market || "",
             outcome: leg.selection || "Selection",
             oldOdds: leg.oldOdds,
@@ -3466,9 +3533,10 @@
         const item = {
           ...(previous || {}), id, sort: previous?.sort || items.length + 1, type: editingParlayType,
           parlayBuilder: !sgp, sgpBuilder: sgp, boostFactor: sgp ? sgpBoostFactor : undefined,
+          ...(sgp ? { sport: parlayLegs[0].sport || "", league: parlayLegs[0].league || "" } : {}),
           name, cardTitle: name, groupTitle: sgp ? "" : group, subtitle, boost: String(prices.boost), oldOdds: prices.original, newOdds: prices.boosted,
           event: sgp ? parlayLegs[0].event : `${eventCount} prematch events`,
-          legs: parlayLegs.map((leg) => ({ candidateId: leg.id, event: leg.event, eventId: leg.eventId, kickoff: leg.kickoff, selection: leg.outcome, market: leg.market, oldOdds: leg.oldOdds, newOdds: sgp ? formatDecimalOdds(Number(sgpLegPrice(leg))) : leg.oldOdds })),
+          legs: parlayLegs.map((leg) => ({ candidateId: leg.id, event: leg.event, eventId: leg.eventId, ...(sgp ? { sport: leg.sport || "", league: leg.league || "" } : {}), kickoff: leg.kickoff, selection: leg.outcome, market: leg.market, oldOdds: leg.oldOdds, newOdds: sgp ? formatDecimalOdds(Number(sgpLegPrice(leg))) : leg.oldOdds })),
           placements, start: previous?.start || "", end: parlayLegs.map((leg) => leg.kickoff).sort()[0],
           enabled,
         };
@@ -3517,7 +3585,12 @@
         if (!select) return;
         const key = select.dataset.selectSubmodule;
         if (["parlay", "sgp"].includes(key)) {
+          const enteringSgp = key === "sgp" && activeType !== "sgp";
           activeType = key;
+          if (enteringSgp) {
+            renderSgpFilters();
+            sgpAppliedFilters = readSgpFilters();
+          }
           showBoostSettings();
           renderList();
         } else {
@@ -4282,8 +4355,24 @@
         draggedItemId = null;
       });
       ["searchInput", "statusFilter", "placementFilter", "parlayGroupFilter"].forEach((id) => {
-        document.getElementById(id).addEventListener("input", renderList);
-        document.getElementById(id).addEventListener("change", renderList);
+        const update = () => { if (activeType !== "sgp") renderList(); };
+        document.getElementById(id).addEventListener("input", update);
+        document.getElementById(id).addEventListener("change", update);
+      });
+      document.getElementById("searchInput").addEventListener("keydown", (event) => {
+        if (activeType === "sgp" && event.key === "Enter") {
+          event.preventDefault();
+          document.getElementById("resetFilters").click();
+        }
+      });
+      document.getElementById("sgpSportFilter").addEventListener("change", () => {
+        document.getElementById("sgpLeagueFilter").value = "";
+        document.getElementById("sgpEventFilter").value = "";
+        renderSgpFilters();
+      });
+      document.getElementById("sgpLeagueFilter").addEventListener("change", () => {
+        document.getElementById("sgpEventFilter").value = "";
+        renderSgpFilters();
       });
       document.getElementById("parlayGroupTrigger").addEventListener("click", () => {
         const open = !document.getElementById("parlayGroupMulti").classList.contains("open");
@@ -4324,9 +4413,15 @@
         if (!wrapper.contains(event.target)) setParlayGroupDropdownOpen(false);
       });
       document.getElementById("resetFilters").addEventListener("click", () => {
+        if (activeType === "sgp") {
+          sgpAppliedFilters = readSgpFilters();
+          renderList();
+          return;
+        }
         document.getElementById("searchInput").value = "";
         document.getElementById("statusFilter").value = "all";
         document.getElementById("placementFilter").value = "all";
+        ["sgpSportFilter", "sgpLeagueFilter", "sgpEventFilter"].forEach((id) => { document.getElementById(id).value = ""; });
         [...document.getElementById("parlayGroupFilter").options].forEach((option) => { option.selected = false; });
         parlayGroupSearchQuery = "";
         document.getElementById("parlayGroupSearch").value = "";
