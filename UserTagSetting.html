@@ -186,6 +186,10 @@
     .dialog-close { border: 0; background: transparent; color: #8a97aa; font-size: 22px; }
     .dialog-body { display: grid; gap: 18px; padding: 20px; }
     .dialog-footer { display: flex; justify-content: end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border); }
+    .users-dialog { width: min(760px, calc(100% - 32px)); }
+    .user-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+    .user-info-field { display: grid; gap: 6px; }
+    .user-info-field span { color: #667085; font-size: 13px; }
     .overlay { display: none; }
     body.collapsed .brand, body.collapsed .sidebar { width: 56px; }
     body.collapsed .brand { flex-basis: 56px; }
@@ -239,6 +243,13 @@
       <div class="dialog-footer"><button class="btn" type="button" data-action="close-dialog">Cancel</button><button class="btn primary" type="submit">Save</button></div>
     </form>
   </dialog>
+  <dialog id="usersDialog" class="users-dialog" aria-labelledby="usersDialogTitle">
+    <div class="dialog-head"><h2 id="usersDialogTitle">View User</h2><button class="dialog-close" type="button" data-action="close-users-dialog" aria-label="Close">×</button></div>
+    <div class="dialog-body">
+      <div class="table-wrap"><table><thead><tr><th>Id</th><th>User</th><th>Email</th><th>Phone</th></tr></thead><tbody id="groupUsers"></tbody></table></div>
+    </div>
+    <div class="dialog-footer"><button class="btn" type="button" data-action="close-users-dialog">Close</button></div>
+  </dialog>
   <script>
     const menuData = [
       { title: "User Management", icon: "◎", children: ["User List", "BlackList", "S-E Review", "User Delete"] },
@@ -265,15 +276,16 @@
     const currentTab = document.getElementById("currentTab");
     const groupDialog = document.getElementById("groupDialog");
     const groupForm = document.getElementById("groupForm");
+    const usersDialog = document.getElementById("usersDialog");
     const groups = [
       "Bonus Abuser", "Financial Fraud", "Match-Fixing", "Arbitrage", "Sharp", "Info Latency",
       "Suspicious", "New/Regular", "Good", "Very Good", "Excellent", "Test",
       "Loyal Players", "Weekend Players"
     ].map((name, index) => ({ id: index + 1, name, status: "Enabled" }));
     const users = [
-      { user: "demo01@example.com", kyc: "Alex Sample", status: "Enabled", groupId: 8, vip: "VIP 1", affiliate: "-", balance: 1200, regTime: "2026-10-12 10:30:00", ip: "192.0.2.10", device: "Android", deposit: 2000, withdrawal: 300, stake: 1500, payout: 1100, sport: "Sport", client: "Active Users" },
-      { user: "demo02@example.com", kyc: "Taylor Sample", status: "Enabled", groupId: 9, vip: "VIP 2", affiliate: "-", balance: 650, regTime: "2026-11-02 14:15:00", ip: "192.0.2.20", device: "iOS", deposit: 900, withdrawal: 100, stake: 600, payout: 400, sport: "Casino", client: "Active Users" },
-      { user: "demo03@example.com", kyc: "Jordan Sample", status: "Enabled", groupId: 8, vip: "VIP 0", affiliate: "-", balance: 80, regTime: "2026-12-01 09:00:00", ip: "192.0.2.30", device: "Web", deposit: 100, withdrawal: 0, stake: 50, payout: 30, sport: "Sport", client: "Active Users" }
+      { id: "USR-000001", username: "demo_user_01", user: "demo01@example.com", phone: "+52 000 000 0101", kyc: "Alex Sample", status: "Enabled", groupId: 8, vip: "VIP 1", affiliate: "-", balance: 1200, regTime: "2026-10-12 10:30:00", ip: "192.0.2.10", device: "Android", deposit: 2000, withdrawal: 300, stake: 1500, payout: 1100, sport: "Sport", client: "Active Users" },
+      { id: "USR-000002", username: "demo_user_02", user: "demo02@example.com", phone: "+52 000 000 0102", kyc: "Taylor Sample", status: "Enabled", groupId: 9, vip: "VIP 2", affiliate: "-", balance: 650, regTime: "2026-11-02 14:15:00", ip: "192.0.2.20", device: "iOS", deposit: 900, withdrawal: 100, stake: 600, payout: 400, sport: "Casino", client: "Active Users" },
+      { id: "USR-000003", username: "demo_user_03", user: "demo03@example.com", phone: "+52 000 000 0103", kyc: "Jordan Sample", status: "Enabled", groupId: 8, vip: "VIP 0", affiliate: "-", balance: 80, regTime: "2026-12-01 09:00:00", ip: "192.0.2.30", device: "Web", deposit: 100, withdrawal: 0, stake: 50, payout: 30, sport: "Sport", client: "Active Users" }
     ];
     let groupSearch = "";
     let groupPage = 1;
@@ -283,6 +295,7 @@
     let groupViewId = null;
     let userFilter = {};
     let activeClassification = "";
+    let selectedUserId = null;
 
     function escapeHtml(value) {
       return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -312,7 +325,7 @@
         <section class="panel">
           <div class="panel-head"><h2>UserGroup Setting</h2><button class="btn primary" type="button" data-action="add-group">+ Add</button></div>
           <div class="table-wrap"><table><thead><tr><th>Id</th><th>Group Name</th><th>Status</th><th>Action</th></tr></thead><tbody>
-            ${visible.map((group) => `<tr><td>${group.id}</td><td>${escapeHtml(group.name)}</td><td><label class="status-switch"><input type="checkbox" role="switch" data-group-status="${group.id}" aria-label="Status for ${escapeHtml(group.name)}"${group.status === "Enabled" ? " checked" : ""}><span class="status-slider"></span></label></td><td><button class="link-button" type="button" data-action="edit-group" data-id="${group.id}">Edit</button><button class="link-button" type="button" data-action="view-users" data-id="${group.id}">ViewUser</button><button class="link-button danger" type="button" data-action="delete-group" data-id="${group.id}">Del</button></td></tr>`).join("") || '<tr><td class="table-empty" colspan="4">No data available</td></tr>'}
+            ${visible.map((group) => `<tr><td>${group.id}</td><td>${escapeHtml(group.name)}</td><td><label class="status-switch"><input type="checkbox" role="switch" data-group-status="${group.id}" aria-label="Status for ${escapeHtml(group.name)}"${group.status === "Enabled" ? " checked" : ""}><span class="status-slider"></span></label></td><td><button class="link-button" type="button" data-action="edit-group" data-id="${group.id}">Edit</button><button class="link-button" type="button" data-action="view-users" data-id="${group.id}">ViewUser</button></td></tr>`).join("") || '<tr><td class="table-empty" colspan="4">No data available</td></tr>'}
           </tbody></table></div>
           <div class="group-toolbar">
             <nav class="pagination" aria-label="UserGroup pages">
@@ -373,6 +386,38 @@
         </section>`;
     }
 
+    function openGroupUsers(id) {
+      const group = groups.find((item) => item.id === id);
+      if (!group) return;
+      document.getElementById("usersDialogTitle").textContent = `View User · ${group.name}`;
+      document.getElementById("groupUsers").innerHTML = users.filter((user) => user.groupId === id)
+        .map((user) => `<tr><td>${escapeHtml(user.id)}</td><td><button class="link-button" type="button" data-action="open-user-info" data-id="${escapeHtml(user.id)}">${escapeHtml(user.username)}</button></td><td>${escapeHtml(user.user)}</td><td>${escapeHtml(user.phone)}</td></tr>`).join("")
+        || '<tr><td class="table-empty" colspan="4">No data available</td></tr>';
+      usersDialog.showModal();
+    }
+
+    function renderUserInfo() {
+      const user = users.find((item) => item.id === selectedUserId);
+      if (!user) {
+        pageContent.innerHTML = '<section class="card"><h2>User Info</h2><p>User not found.</p></section>';
+        return;
+      }
+      const fields = [
+        ["Id", user.id], ["User Name", user.username], ["E-mail", user.user], ["Telephone", user.phone],
+        ["KYC Name", user.kyc], ["State", user.status], ["User Group", groupName(user.groupId)],
+        ["VIP Level", user.vip], ["Registration Time", user.regTime], ["Registration IP", user.ip],
+        ["Register Device", user.device]
+      ];
+      pageContent.innerHTML = `
+        <div class="actions" style="margin:0 0 16px"><button class="link-button" type="button" data-action="back-to-groups">UserGroup Setting</button><span> / User Info</span></div>
+        <section class="panel">
+          <div class="panel-head"><h2>${escapeHtml(user.user)}</h2><span class="badge">${escapeHtml(user.status)}</span></div>
+          <h3>Basic Info</h3>
+          <div class="user-info-grid">${fields.map(([label, value]) => `<div class="user-info-field"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div>
+          <p class="note">Mock data only. This user is an example, not a real member.</p>
+        </section>`;
+    }
+
     function renderChildren(children, nested = false) {
       return `<div class="${nested ? "nested" : "submenu"}" hidden>${children.map((child) => {
         const item = typeof child === "string" ? { title: child } : child;
@@ -387,6 +432,7 @@
       currentTab.firstElementChild.textContent = name;
       if (name === "UserGroup Setting") renderGroups();
       else if (name === "User List") renderUsers();
+      else if (name === "User Info") renderUserInfo();
       else pageContent.innerHTML = `<section class="card"><h2>${escapeHtml(name)}</h2><p>Mock page</p><div class="empty">No data</div></section>`;
       menu.querySelectorAll(".menu-child.active").forEach((item) => item.classList.remove("active"));
       const selected = [...menu.querySelectorAll("[data-page]")].find((item) => item.dataset.page === name);
@@ -428,18 +474,8 @@
         groupForm.elements.status.checked = (group ? group.status : "Enabled") === "Enabled";
         groupDialog.showModal();
       }
-      if (action === "delete-group") {
-        const index = groups.findIndex((group) => group.id === id);
-        if (index !== -1 && window.confirm(`Delete "${groups[index].name}" from this mock?`)) {
-          groups.splice(index, 1);
-          users.forEach((user) => { if (user.groupId === id) user.groupId = null; });
-          if (groupViewId === id) groupViewId = null;
-          if (activeClassification === String(id)) activeClassification = "";
-          if (userFilter.classification === String(id)) userFilter.classification = "";
-          renderGroups();
-        }
-      }
-      if (action === "view-users") { groupViewId = id; userFilter = {}; activeClassification = ""; showPage("User List"); }
+      if (action === "view-users") openGroupUsers(id);
+      if (action === "back-to-groups") showPage("UserGroup Setting");
       if (action === "clear-group-view") { groupViewId = null; renderUsers(); }
       if (action === "reset-users") { groupViewId = null; userFilter = {}; activeClassification = ""; renderUsers(); }
       if (action === "classification") { activeClassification = activeClassification === button.dataset.value ? "" : button.dataset.value; renderUsers(); }
@@ -452,6 +488,16 @@
         }).join(",")).join("\r\n");
         const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
         const link = document.createElement("a"); link.href = url; link.download = "demo-users.csv"; link.click(); URL.revokeObjectURL(url);
+      }
+    });
+    usersDialog.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      if (button.dataset.action === "close-users-dialog") usersDialog.close();
+      if (button.dataset.action === "open-user-info") {
+        selectedUserId = button.dataset.id;
+        usersDialog.close();
+        showPage("User Info");
       }
     });
     groupDialog.addEventListener("click", (event) => { if (event.target.closest('[data-action="close-dialog"]')) groupDialog.close(); });
