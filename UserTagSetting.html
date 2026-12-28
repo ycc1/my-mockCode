@@ -146,6 +146,34 @@
     .danger { color: #e65d64; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; background: #eaf8f0; color: #32a06a; }
     .badge.off { background: #f1f3f6; color: #8895a4; }
+    .status-switch { display: inline-flex; align-items: center; gap: 8px; width: auto; cursor: pointer; }
+    .status-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .status-switch .status-slider {
+      position: relative;
+      width: 38px;
+      height: 20px;
+      flex: 0 0 38px;
+      border-radius: 20px;
+      background: #b9c2cf;
+      transition: background .2s;
+    }
+    .status-switch .status-slider::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px #10182833;
+      transition: transform .2s;
+    }
+    .status-switch input:checked + .status-slider { background: var(--blue); }
+    .status-switch input:checked + .status-slider::after { transform: translateX(18px); }
+    .status-switch input:focus-visible + .status-slider { outline: 2px solid #8bbbe9; outline-offset: 2px; }
+    .status-switch-text { min-width: 52px; color: #667085; font-size: 13px; }
+    .status-switch input:checked ~ .status-switch-text { color: #297bc2; }
     .note { margin: 12px 0 0; color: #8a97aa; font-size: 12px; }
     .summary { color: #637286; font-size: 13px; }
     .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
@@ -200,7 +228,14 @@
       <div class="dialog-head"><h2 id="dialogTitle">Add UserGroup</h2><button class="dialog-close" type="button" data-action="close-dialog" aria-label="Close">×</button></div>
       <div class="dialog-body">
         <div class="field"><label for="groupName">GroupName <span class="danger">*</span></label><input id="groupName" name="groupName" required maxlength="100" placeholder="Please enter"></div>
-        <div class="field"><label for="groupStatus">Status</label><select id="groupStatus" name="status"><option>Enabled</option><option>Disabled</option></select></div>
+        <div class="field">
+          <label>Status</label>
+          <label class="status-switch" for="groupStatus">
+            <input id="groupStatus" name="status" type="checkbox" checked>
+            <span class="status-slider"></span>
+            <span class="status-switch-text" id="groupStatusText">Enabled</span>
+          </label>
+        </div>
       </div>
       <div class="dialog-footer"><button class="btn" type="button" data-action="close-dialog">Cancel</button><button class="btn primary" type="submit">Save</button></div>
     </form>
@@ -276,9 +311,9 @@
           <div class="actions"><button class="btn primary" type="submit">Search</button><button class="btn" type="button" data-action="reset-groups">Reset</button></div>
         </form>
         <section class="panel">
-          <div class="panel-head"><h2>UserGroup Setting</h2></div>
+          <div class="panel-head"><h2>UserGroup Setting</h2><button class="btn primary" type="button" data-action="add-group">+ Add</button></div>
           <div class="table-wrap"><table><thead><tr><th>Id</th><th>Group Name</th><th>Status</th><th>Action</th></tr></thead><tbody>
-            ${visible.map((group) => `<tr><td>${group.id}</td><td>${escapeHtml(group.name)}</td><td><span class="badge${group.status === "Disabled" ? " off" : ""}">${escapeHtml(group.status)}</span></td><td><button class="link-button" type="button" data-action="edit-group" data-id="${group.id}">Edit</button><button class="link-button" type="button" data-action="view-users" data-id="${group.id}">ViewUser</button><button class="link-button danger" type="button" data-action="delete-group" data-id="${group.id}">Del</button></td></tr>`).join("") || '<tr><td class="table-empty" colspan="4">No data available</td></tr>'}
+            ${visible.map((group) => `<tr><td>${group.id}</td><td>${escapeHtml(group.name)}</td><td><label class="status-switch"><input type="checkbox" role="switch" data-group-status="${group.id}" aria-label="Status for ${escapeHtml(group.name)}"${group.status === "Enabled" ? " checked" : ""}><span class="status-slider"></span><span class="status-switch-text">${group.status === "Enabled" ? "Enabled" : "Disabled"}</span></label></td><td><button class="link-button" type="button" data-action="edit-group" data-id="${group.id}">Edit</button><button class="link-button" type="button" data-action="view-users" data-id="${group.id}">ViewUser</button><button class="link-button danger" type="button" data-action="delete-group" data-id="${group.id}">Del</button></td></tr>`).join("") || '<tr><td class="table-empty" colspan="4">No data available</td></tr>'}
           </tbody></table></div>
           <div class="group-toolbar">
             <nav class="pagination" aria-label="UserGroup pages">
@@ -287,7 +322,6 @@
               ${pageButtons}
               <button class="btn page-button" type="button" data-action="group-page" data-page="${groupPage + 1}" aria-label="Next page"${groupPage === pageCount ? " disabled" : ""}>›</button>
             </nav>
-            <button class="btn primary" type="button" data-action="add-group">+ Add</button>
           </div>
           <p class="note">Mock data only. Changes last until the page is refreshed.</p>
         </section>`;
@@ -371,6 +405,14 @@
         renderUsers();
       }
     });
+    pageContent.addEventListener("change", (event) => {
+      const statusInput = event.target.closest("[data-group-status]");
+      if (!statusInput) return;
+      const group = groups.find((item) => item.id === Number(statusInput.dataset.groupStatus));
+      if (!group) return;
+      group.status = statusInput.checked ? "Enabled" : "Disabled";
+      statusInput.closest(".status-switch").querySelector(".status-switch-text").textContent = group.status;
+    });
     pageContent.addEventListener("click", (event) => {
       const button = event.target.closest("[data-action]");
       if (!button) return;
@@ -385,7 +427,8 @@
         groupForm.elements.groupName.setCustomValidity("");
         document.getElementById("dialogTitle").textContent = group ? "Edit UserGroup" : "Add UserGroup";
         groupForm.elements.groupName.value = group ? group.name : "";
-        groupForm.elements.status.value = group ? group.status : "Enabled";
+        groupForm.elements.status.checked = (group ? group.status : "Enabled") === "Enabled";
+        document.getElementById("groupStatusText").textContent = groupForm.elements.status.checked ? "Enabled" : "Disabled";
         groupDialog.showModal();
       }
       if (action === "delete-group") {
@@ -415,13 +458,17 @@
       }
     });
     groupDialog.addEventListener("click", (event) => { if (event.target.closest('[data-action="close-dialog"]')) groupDialog.close(); });
+    groupForm.elements.status.addEventListener("change", () => {
+      document.getElementById("groupStatusText").textContent = groupForm.elements.status.checked ? "Enabled" : "Disabled";
+    });
     groupForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const name = groupForm.elements.groupName.value.trim();
       if (!name) { groupForm.elements.groupName.setCustomValidity("Please enter a group name."); groupForm.elements.groupName.reportValidity(); return; }
       const group = groups.find((item) => item.id === editingGroupId);
-      if (group) { group.name = name; group.status = groupForm.elements.status.value; }
-      else groups.push({ id: nextGroupId++, name, status: groupForm.elements.status.value });
+      const status = groupForm.elements.status.checked ? "Enabled" : "Disabled";
+      if (group) { group.name = name; group.status = status; }
+      else groups.push({ id: nextGroupId++, name, status });
       groupDialog.close();
       renderGroups();
     });
