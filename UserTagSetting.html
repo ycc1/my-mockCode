@@ -233,7 +233,6 @@
           <label class="status-switch" for="groupStatus">
             <input id="groupStatus" name="status" type="checkbox" checked>
             <span class="status-slider"></span>
-            <span class="status-switch-text" id="groupStatusText">Enabled</span>
           </label>
         </div>
       </div>
@@ -313,7 +312,7 @@
         <section class="panel">
           <div class="panel-head"><h2>UserGroup Setting</h2><button class="btn primary" type="button" data-action="add-group">+ Add</button></div>
           <div class="table-wrap"><table><thead><tr><th>Id</th><th>Group Name</th><th>Status</th><th>Action</th></tr></thead><tbody>
-            ${visible.map((group) => `<tr><td>${group.id}</td><td>${escapeHtml(group.name)}</td><td><label class="status-switch"><input type="checkbox" role="switch" data-group-status="${group.id}" aria-label="Status for ${escapeHtml(group.name)}"${group.status === "Enabled" ? " checked" : ""}><span class="status-slider"></span><span class="status-switch-text">${group.status === "Enabled" ? "Enabled" : "Disabled"}</span></label></td><td><button class="link-button" type="button" data-action="edit-group" data-id="${group.id}">Edit</button><button class="link-button" type="button" data-action="view-users" data-id="${group.id}">ViewUser</button><button class="link-button danger" type="button" data-action="delete-group" data-id="${group.id}">Del</button></td></tr>`).join("") || '<tr><td class="table-empty" colspan="4">No data available</td></tr>'}
+            ${visible.map((group) => `<tr><td>${group.id}</td><td>${escapeHtml(group.name)}</td><td><label class="status-switch"><input type="checkbox" role="switch" data-group-status="${group.id}" aria-label="Status for ${escapeHtml(group.name)}"${group.status === "Enabled" ? " checked" : ""}><span class="status-slider"></span></label></td><td><button class="link-button" type="button" data-action="edit-group" data-id="${group.id}">Edit</button><button class="link-button" type="button" data-action="view-users" data-id="${group.id}">ViewUser</button><button class="link-button danger" type="button" data-action="delete-group" data-id="${group.id}">Del</button></td></tr>`).join("") || '<tr><td class="table-empty" colspan="4">No data available</td></tr>'}
           </tbody></table></div>
           <div class="group-toolbar">
             <nav class="pagination" aria-label="UserGroup pages">
@@ -411,7 +410,6 @@
       const group = groups.find((item) => item.id === Number(statusInput.dataset.groupStatus));
       if (!group) return;
       group.status = statusInput.checked ? "Enabled" : "Disabled";
-      statusInput.closest(".status-switch").querySelector(".status-switch-text").textContent = group.status;
     });
     pageContent.addEventListener("click", (event) => {
       const button = event.target.closest("[data-action]");
@@ -428,7 +426,6 @@
         document.getElementById("dialogTitle").textContent = group ? "Edit UserGroup" : "Add UserGroup";
         groupForm.elements.groupName.value = group ? group.name : "";
         groupForm.elements.status.checked = (group ? group.status : "Enabled") === "Enabled";
-        document.getElementById("groupStatusText").textContent = groupForm.elements.status.checked ? "Enabled" : "Disabled";
         groupDialog.showModal();
       }
       if (action === "delete-group") {
@@ -458,9 +455,6 @@
       }
     });
     groupDialog.addEventListener("click", (event) => { if (event.target.closest('[data-action="close-dialog"]')) groupDialog.close(); });
-    groupForm.elements.status.addEventListener("change", () => {
-      document.getElementById("groupStatusText").textContent = groupForm.elements.status.checked ? "Enabled" : "Disabled";
-    });
     groupForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const name = groupForm.elements.groupName.value.trim();
